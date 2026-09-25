@@ -1,0 +1,19 @@
+id: io.github.cleomenezesjr.WebOSRemote
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: io.github.cleomenezesjr.WebOSRemote
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets
+modules:
+  - name: WebOSRemote
+    buildsystem: meson
+    builddir: true
+    sources:
+      - type: dir
+        path: .

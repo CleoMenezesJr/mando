@@ -1,0 +1,11 @@
+build/
+builddir/
+.flatpak-builder/
+.flatpak/
+.pixiewood/
+subprojects/
+apks/
+requirements.txt
+vapi/
+__pycache__/
+*.swp

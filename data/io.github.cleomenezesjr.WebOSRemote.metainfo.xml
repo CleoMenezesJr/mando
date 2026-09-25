@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application" xmlns="https://specifications.freedesktop.org/metainfo/1.0">
+  <id>io.github.cleomenezesjr.WebOSRemote</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>WebOS Remote</name>
+  <summary>Control your LG WebOS TV</summary>
+  <developer_name>Cleo Menezes Jr.</developer_name>
+  <description>
+    <p>WebOS Remote turns your computer into a remote control for LG WebOS televisions, over the local network.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Pair once with your TV; reconnect automatically afterwards</li>
+      <li>Volume, channels and media playback controls</li>
+      <li>Navigation pad, back and home buttons</li>
+      <li>Launch any installed app from a grid</li>
+      <li>Type text on the TV</li>
+      <li>Power off, and power on with Wake-on-LAN</li>
+      <li>Automatic TV discovery on the local network</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.cleomenezesjr.WebOSRemote.desktop</launchable>
+  <provides>
+    <binary>io.github.cleomenezesjr.WebOSRemote</binary>
+  </provides>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </recommends>
+  <releases>
+    <release version="0.1.0" date="2026-12-21">
+      <description>
+        <p>First development release.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <url type="homepage">https://github.com/CleoMenezesJr/web-os-controller</url>
+  <url type="bugtracker">https://github.com/CleoMenezesJr/web-os-controller/issues</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#a689ff</color>
+    <color type="primary" scheme_preference="dark">#4636a3</color>
+  </branding>
+</component>

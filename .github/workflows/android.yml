@@ -1,0 +1,118 @@
+# Experimental GTK on Android build, modeled after Tuba's android.yml.
+# Pixiewood builds the dependency stack from the wrap files in
+# build-aux/android/subprojects/, so we need fresh VAPIs (Debian sid),
+# recent meson/ninja (pip) and the Android SDK.
+name: Android (experimental)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: "Android Builder"
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: sp1ritCS/gtk-android-builder
+          path: pixiewood
+
+      - uses: actions/checkout@v4
+        with:
+          repository: sp1ritCS/mini-studio
+          path: mini
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            openjdk-17-jdk \
+            libglib-perl \
+            libglib-object-introspection-perl \
+            libipc-run-perl \
+            libjson-perl \
+            libset-scalar-perl \
+            libxml-libxml-perl \
+            libxml-libxslt-perl \
+            build-essential \
+            glslc \
+            gobject-introspection \
+            gir1.2-appstream \
+            libglib2.0-dev-bin \
+            libxml2-utils \
+            sassc \
+            valac \
+            git \
+            libglib2.0-dev \
+            gettext \
+            desktop-file-utils \
+            apksigner
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Meson + Ninja from pip
+        run: |
+          echo "meson" > requirements.txt
+          echo "ninja" >> requirements.txt
+          echo "$PWD/pixiewood" >> "$GITHUB_PATH"
+          python -m pip install -r requirements.txt
+
+      - name: Fetch up-to-date VAPIs (Debian sid)
+        run: |
+          set -euo pipefail
+
+          VAPI_PACKAGES="libadwaita-1-dev libsecret-1-dev"
+          VAPI_TMP="${RUNNER_TEMP}/vapi-fetch"
+          rm -rf "$VAPI_TMP"
+          mkdir -p "$VAPI_TMP/lists" "$VAPI_TMP/archives" "$VAPI_TMP/extract" ./vapi
+          echo "deb [trusted=yes] http://deb.debian.org/debian sid main" > "$VAPI_TMP/sid.list"
+
+          sudo apt-get \
+            -o Dir::Etc::SourceList="$VAPI_TMP/sid.list" \
+            -o Dir::Etc::SourceParts=/dev/null \
+            -o Dir::State::Lists="$VAPI_TMP/lists" \
+            -o Acquire::AllowInsecureRepositories=true \
+            update
+
+          for pkg in $VAPI_PACKAGES; do
+            (
+              cd "$VAPI_TMP/archives"
+              sudo apt-get \
+                -o Dir::Etc::SourceList="$VAPI_TMP/sid.list" \
+                -o Dir::Etc::SourceParts=/dev/null \
+                -o Dir::State::Lists="$VAPI_TMP/lists" \
+                --yes --allow-unauthenticated download "$pkg"
+            )
+          done
+
+          for deb in "$VAPI_TMP"/archives/*.deb; do
+            dpkg-deb -x "$deb" "$VAPI_TMP/extract"
+          done
+
+          find "$VAPI_TMP/extract" -name '*.vapi' -exec cp -v {} ./vapi/ \;
+
+          rm -rf "$VAPI_TMP"
+
+      - name: Build APK
+        run: make android android_studio=./mini android_sdk="${ANDROID_HOME}" release=1
+
+      - name: Meson log (on failure)
+        if: always()
+        run: cat .pixiewood/bin-aarch64/meson-logs/meson-log.txt || true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: webos-remote-android
+          path: .pixiewood/android/app/build/outputs/apk/release/
+          if-no-files-found: warn

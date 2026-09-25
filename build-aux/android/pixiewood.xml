@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<app xmlns="https://sp1rit.arpa/pixiewood/" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <metainfo vercalc="sem121010">
+    <!-- <xi:include href="build://x86_64/data/io.github.cleomenezesjr.WebOSRemote.metainfo.xml" parse="xml" /> -->
+    <xi:include href="build://aarch64/data/io.github.cleomenezesjr.WebOSRemote.metainfo.xml" parse="xml" />
+  </metainfo>
+  <style>
+    <theme name="adw"/>
+    <icon type="generate">
+      <drawable target="foreground" scale=".5" type="svg" path="src://data/icons/hicolor/scalable/apps/io.github.cleomenezesjr.WebOSRemote.svg"/>
+      <color target="background">#FFFFFF</color>
+      <drawable target="monochrome" scale=".5" type="svg" path="src://data/icons/hicolor/symbolic/apps/io.github.cleomenezesjr.WebOSRemote-symbolic.svg"/>
+    </icon>
+  </style>
+  <dependencies>
+    <glib>
+      <patch>hack</patch>
+      <patch>pthread-restrictions</patch>
+    </glib>
+    <fontconfig />
+    <gtk />
+    <libadwaita />
+  </dependencies>
+  <build target="io.github.cleomenezesjr.WebOSRemote">
+    <architectures>
+      <arch>aarch64</arch>
+    </architectures>
+    <configure-options>
+      <option>-Dgtk:media-gstreamer=disabled</option>
+      <option>-Dgtk:buildtype=debugoptimized</option>
+      <option>-Dgtk:print-cups=disabled</option>
+      <option>-Dgtk:build-demos=false</option>
+      <option>-Dgtk:build-testsuite=false</option>
+      <option>-Dgtk:build-examples=false</option>
+      <option>-Dgtk:build-tests=false</option>
+
+      <option>-Dlibadwaita:tests=false</option>
+      <option>-Dlibadwaita:examples=false</option>
+
+      <option>-Dgobject-introspection:tests=false</option>
+
+      <option>-Djson-glib:documentation=disabled</option>
+      <option>-Djson-glib:gtk_doc=disabled</option>
+      <option>-Djson-glib:tests=false</option>
+      <option>-Djson-glib:conformance=false</option>
+      <option>-Djson-glib:installed_tests=false</option>
+
+      <option>-Dlibsecret:manpage=false</option>
+      <option>-Dlibsecret:crypto=disabled</option>
+      <option>-Dlibsecret:gtk_doc=false</option>
+      <option>-Dlibsecret:bash_completion=disabled</option>
+
+      <option>-Dharfbuzz:icu_builtin=true</option>
+
+      <option>-Dlibsoup:tls_check=true</option>
+      <option>-Dlibsoup:tests=false</option>
+      <option>-Dlibsoup:docs=disabled</option>
+
+      <!-- TLS for wss://:3001 on Android, via OpenSSL -->
+      <option>-Dglib-networking:gnome_proxy=disabled</option>
+      <option>-Dglib-networking:environment_proxy=disabled</option>
+      <option>-Dglib-networking:gnutls=disabled</option>
+      <option>-Dglib-networking:openssl=enabled</option>
+      <option>-Dglib-networking:libproxy=disabled</option>
+      <option>-Dglib-networking:default_library=static</option>
+
+      <option>-Dlibadwaita:introspection=disabled</option>
+      <option>-Dgtk:introspection=disabled</option>
+      <option>-Dlibsoup:introspection=disabled</option>
+      <option>-Djson-glib:introspection=disabled</option>
+      <option>-Dlibsecret:introspection=false</option>
+    </configure-options>
+  </build>
+</app>
