@@ -40,6 +40,9 @@ executable (
     vala_args: [
         '--target-glib=2.76',
     ],
+    link_args: [
+        '-lm',
+    ],
     install: true,
     kwargs: exe_kwargs,
 )

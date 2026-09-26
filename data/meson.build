@@ -6,7 +6,7 @@ install_data (
 desktop_file = configure_file (
     input: app_id + '.desktop.in',
     output: app_id + '.desktop',
-    configuration: configuration_data (),
+    copy: true,
 )
 install_data (
     desktop_file,

@@ -25,7 +25,7 @@ namespace Webos {
         public async void open (string socket_path) throws GLib.Error {
             var msg = new Soup.Message ("GET", socket_path);
             msg.accept_certificate.connect (() => { return true; });
-            ws = yield session.websocket_connect_async (msg, null, new string[] {}, null);
+            ws = yield session.websocket_connect_async (msg, null, new string[] {}, GLib.Priority.DEFAULT, null);
             ws.closed.connect (() => { ws = null; });
             ws.error.connect (() => { ws = null; });
             ready ();

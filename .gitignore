@@ -2,6 +2,8 @@ build/
 builddir/
 .flatpak-builder/
 .flatpak/
+.flatpak-user-build/
+.flatpak-user-repo/
 .pixiewood/
 subprojects/
 apks/

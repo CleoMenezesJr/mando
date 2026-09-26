@@ -101,7 +101,12 @@ namespace Webos {
         }
 
         private static Socket? create_socket () {
-            var socket = new Socket (SocketFamily.IPV4, SocketType.DATAGRAM, SocketProtocol.UDP);
+            Socket socket;
+            try {
+                socket = new Socket (SocketFamily.IPV4, SocketType.DATAGRAM, SocketProtocol.UDP);
+            } catch (GLib.Error e) {
+                return null;
+            }
             try {
                 // SOL_SOCKET=1, SO_BROADCAST=6 on Linux: needed for 255.255.255.255.
                 socket.set_option (1, 6, 1);

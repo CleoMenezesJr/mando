@@ -30,17 +30,18 @@
     <property name="content">
       <object class="AdwToolbarView">
         <child type="top">
-          <object class="Adw.HeaderBar">
+          <object class="AdwHeaderBar">
             <property name="title-widget">
-              <object class="Adw.ViewSwitcherTitle" id="switcher_title">
+              <object class="AdwViewSwitcher" id="top_switcher">
                 <property name="stack">view_stack</property>
+                
               </object>
             </property>
             <child type="start">
-              <object class="Gtk.Button" id="status_button">
+              <object class="GtkButton" id="status_button">
                 <property name="tooltip-text">TV connection</property>
                 <property name="child">
-                  <object class="Adw.ButtonContent" id="status_content">
+                  <object class="AdwButtonContent" id="status_content">
                     <property name="icon-name">network-wireless-offline-symbolic</property>
                     <property name="label">Not connected</property>
                   </object>
@@ -48,7 +49,7 @@
               </object>
             </child>
             <child type="end">
-              <object class="Gtk.Button" id="power_button">
+              <object class="GtkButton" id="power_button">
                 <property name="icon-name">system-shutdown-symbolic</property>
                 <property name="tooltip-text">Power</property>
                 <style>
@@ -57,7 +58,7 @@
               </object>
             </child>
             <child type="end">
-              <object class="Gtk.MenuButton" id="menu_button">
+              <object class="GtkMenuButton" id="menu_button">
                 <property name="icon-name">open-menu-symbolic</property>
                 <property name="tooltip-text">Main menu</property>
                 <property name="menu-model">primary_menu</property>
@@ -65,24 +66,36 @@
             </child>
           </object>
         </child>
-        <property name="content">
-          <object class="Adw.ToastOverlay" id="toast_overlay">
+        <child type="bottom">
+          <object class="GtkRevealer" id="bottom_switcher_revealer">
+            <property name="reveal-child">false</property>
+            
             <property name="child">
-              <object class="Gtk.Overlay" id="main_overlay">
+              <object class="AdwViewSwitcher" id="bottom_switcher">
+                <property name="stack">view_stack</property>
+                
+              </object>
+            </property>
+          </object>
+        </child>
+        <property name="content">
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="GtkOverlay" id="main_overlay">
                 <property name="child">
-                  <object class="Gtk.Box" id="main_box">
+                  <object class="GtkBox" id="main_box">
                     <property name="orientation">vertical</property>
                     <property name="visible">false</property>
                     <child>
-                      <object class="Adw.ViewStack" id="view_stack">
+                      <object class="AdwViewStack" id="view_stack">
                         <property name="vexpand">true</property>
                         <child>
-                          <object class="Adw.ViewStackPage">
+                          <object class="AdwViewStackPage">
                             <property name="name">remote</property>
                             <property name="title">Remote</property>
                             <property name="icon-name">input-dialpad-symbolic</property>
                             <property name="child">
-                              <object class="Gtk.Box" id="remote_page">
+                              <object class="GtkBox" id="remote_page">
                                 <property name="orientation">vertical</property>
                                 <property name="spacing">20</property>
                                 <property name="margin-top">12</property>
@@ -92,7 +105,7 @@
                                 <property name="halign">center</property>
                                 <property name="valign">center</property>
                                 <child>
-                                  <object class="Gtk.Label" id="now_playing_label">
+                                  <object class="GtkLabel" id="now_playing_label">
                                     <property name="label">–</property>
                                     <property name="ellipsize">end</property>
                                     <property name="max-width-chars">30</property>
@@ -103,12 +116,12 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Grid" id="dpad_grid">
+                                  <object class="GtkGrid" id="dpad_grid">
                                     <property name="row-spacing">10</property>
                                     <property name="column-spacing">10</property>
                                     <property name="halign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="dpad_up_button">
+                                      <object class="GtkButton" id="dpad_up_button">
                                         <property name="icon-name">go-up-symbolic</property>
                                         <property name="tooltip-text">Up</property>
                                         <property name="width-request">64</property>
@@ -124,7 +137,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="dpad_left_button">
+                                      <object class="GtkButton" id="dpad_left_button">
                                         <property name="icon-name">go-previous-symbolic</property>
                                         <property name="tooltip-text">Left</property>
                                         <property name="width-request">64</property>
@@ -140,7 +153,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="dpad_ok_button">
+                                      <object class="GtkButton" id="dpad_ok_button">
                                         <property name="label">OK</property>
                                         <property name="tooltip-text">Select</property>
                                         <property name="width-request">64</property>
@@ -156,7 +169,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="dpad_right_button">
+                                      <object class="GtkButton" id="dpad_right_button">
                                         <property name="icon-name">go-next-symbolic</property>
                                         <property name="tooltip-text">Right</property>
                                         <property name="width-request">64</property>
@@ -172,7 +185,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="dpad_down_button">
+                                      <object class="GtkButton" id="dpad_down_button">
                                         <property name="icon-name">go-down-symbolic</property>
                                         <property name="tooltip-text">Down</property>
                                         <property name="width-request">64</property>
@@ -190,12 +203,12 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Box" id="back_home_box">
+                                  <object class="GtkBox" id="back_home_box">
                                     <property name="orientation">horizontal</property>
                                     <property name="spacing">10</property>
                                     <property name="halign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="back_button">
+                                      <object class="GtkButton" id="back_button">
                                         <property name="icon-name">view-restore-symbolic</property>
                                         <property name="tooltip-text">Back</property>
                                         <property name="width-request">56</property>
@@ -207,7 +220,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="home_button">
+                                      <object class="GtkButton" id="home_button">
                                         <property name="icon-name">go-home-symbolic</property>
                                         <property name="tooltip-text">Home</property>
                                         <property name="width-request">56</property>
@@ -221,13 +234,13 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Box" id="volume_box">
+                                  <object class="GtkBox" id="volume_box">
                                     <property name="orientation">horizontal</property>
                                     <property name="spacing">10</property>
                                     <property name="halign">center</property>
                                     <property name="valign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="mute_button">
+                                      <object class="GtkButton" id="mute_button">
                                         <property name="icon-name">audio-volume-high-symbolic</property>
                                         <property name="tooltip-text">Mute</property>
                                         <property name="width-request">48</property>
@@ -239,13 +252,13 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Scale" id="volume_scale">
+                                      <object class="GtkScale" id="volume_scale">
                                         <property name="orientation">horizontal</property>
                                         <property name="draw-value">true</property>
                                         <property name="digits">0</property>
                                         <property name="width-request">220</property>
                                         <property name="adjustment">
-                                          <object class="Gtk.Adjustment" id="volume_adjustment">
+                                          <object class="GtkAdjustment" id="volume_adjustment">
                                             <property name="lower">0</property>
                                             <property name="upper">100</property>
                                             <property name="value">0</property>
@@ -261,14 +274,14 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Box" id="channel_box">
+                                  <object class="GtkBox" id="channel_box">
                                     <property name="orientation">horizontal</property>
                                     <property name="spacing">10</property>
                                     <property name="halign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="channel_down_button">
+                                      <object class="GtkButton" id="channel_down_button">
                                         <property name="child">
-                                          <object class="Adw.ButtonContent">
+                                          <object class="AdwButtonContent">
                                             <property name="icon-name">go-down-symbolic</property>
                                             <property name="label">CH−</property>
                                           </object>
@@ -282,9 +295,9 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="channel_up_button">
+                                      <object class="GtkButton" id="channel_up_button">
                                         <property name="child">
-                                          <object class="Adw.ButtonContent">
+                                          <object class="AdwButtonContent">
                                             <property name="icon-name">go-up-symbolic</property>
                                             <property name="label">CH+</property>
                                           </object>
@@ -300,12 +313,12 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Box" id="media_box">
+                                  <object class="GtkBox" id="media_box">
                                     <property name="orientation">horizontal</property>
                                     <property name="spacing">10</property>
                                     <property name="halign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="rewind_button">
+                                      <object class="GtkButton" id="rewind_button">
                                         <property name="icon-name">media-seek-backward-symbolic</property>
                                         <property name="tooltip-text">Rewind</property>
                                         <property name="width-request">48</property>
@@ -317,7 +330,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="play_button">
+                                      <object class="GtkButton" id="play_button">
                                         <property name="icon-name">media-playback-start-symbolic</property>
                                         <property name="tooltip-text">Play</property>
                                         <property name="width-request">48</property>
@@ -329,7 +342,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="pause_button">
+                                      <object class="GtkButton" id="pause_button">
                                         <property name="icon-name">media-playback-pause-symbolic</property>
                                         <property name="tooltip-text">Pause</property>
                                         <property name="width-request">48</property>
@@ -341,7 +354,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="stop_button">
+                                      <object class="GtkButton" id="stop_button">
                                         <property name="icon-name">media-playback-stop-symbolic</property>
                                         <property name="tooltip-text">Stop</property>
                                         <property name="width-request">48</property>
@@ -353,7 +366,7 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="forward_button">
+                                      <object class="GtkButton" id="forward_button">
                                         <property name="icon-name">media-seek-forward-symbolic</property>
                                         <property name="tooltip-text">Fast forward</property>
                                         <property name="width-request">48</property>
@@ -371,20 +384,20 @@
                           </object>
                         </child>
                         <child>
-                          <object class="Adw.ViewStackPage">
+                          <object class="AdwViewStackPage">
                             <property name="name">apps</property>
                             <property name="title">Apps</property>
                             <property name="icon-name">view-grid-symbolic</property>
                             <property name="child">
-                              <object class="Gtk.Stack" id="apps_stack">
+                              <object class="GtkStack" id="apps_stack">
                                 <property name="vexpand">true</property>
                                 <child>
-                                  <object class="Gtk.StackPage">
+                                  <object class="GtkStackPage">
                                     <property name="name">spinner</property>
                                     <property name="child">
-                                      <object class="Adw.StatusPage">
+                                      <object class="AdwStatusPage">
                                         <property name="child">
-                                          <object class="Gtk.Spinner" id="apps_spinner">
+                                          <object class="GtkSpinner" id="apps_spinner">
                                             <property name="width-request">24</property>
                                             <property name="height-request">24</property>
                                           </object>
@@ -394,13 +407,13 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.StackPage">
+                                  <object class="GtkStackPage">
                                     <property name="name">apps</property>
                                     <property name="child">
-                                      <object class="Gtk.ScrolledWindow" id="apps_scroller">
+                                      <object class="GtkScrolledWindow" id="apps_scroller">
                                         <property name="hscrollbar-policy">never</property>
                                         <property name="child">
-                                          <object class="Gtk.FlowBox" id="app_flowbox">
+                                          <object class="GtkFlowBox" id="app_flowbox">
                                             <property name="valign">start</property>
                                             <property name="homogeneous">true</property>
                                             <property name="min-children-per-line">3</property>
@@ -417,10 +430,10 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.StackPage">
+                                  <object class="GtkStackPage">
                                     <property name="name">empty</property>
                                     <property name="child">
-                                      <object class="Adw.StatusPage">
+                                      <object class="AdwStatusPage">
                                         <property name="icon-name">view-grid-symbolic</property>
                                         <property name="title">No Apps</property>
                                         <property name="description">The app list could not be loaded.</property>
@@ -433,12 +446,12 @@
                           </object>
                         </child>
                         <child>
-                          <object class="Adw.ViewStackPage">
+                          <object class="AdwViewStackPage">
                             <property name="name">text</property>
                             <property name="title">Text</property>
                             <property name="icon-name">input-keyboard-symbolic</property>
                             <property name="child">
-                              <object class="Gtk.Box" id="text_page">
+                              <object class="GtkBox" id="text_page">
                                 <property name="orientation">vertical</property>
                                 <property name="spacing">12</property>
                                 <property name="margin-top">12</property>
@@ -447,7 +460,7 @@
                                 <property name="margin-end">18</property>
                                 <property name="valign">start</property>
                                 <child>
-                                  <object class="Gtk.Label" id="text_hint">
+                                  <object class="GtkLabel" id="text_hint">
                                     <property name="label">Open a text field on the TV first, e.g. a search box, then type here.</property>
                                     <property name="wrap">true</property>
                                     <property name="justify">center</property>
@@ -457,18 +470,18 @@
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Entry" id="text_entry">
+                                  <object class="GtkEntry" id="text_entry">
                                     <property name="placeholder-text">Text to send…</property>
                                     <property name="hexpand">true</property>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="Gtk.Box" id="text_buttons_box">
+                                  <object class="GtkBox" id="text_buttons_box">
                                     <property name="orientation">horizontal</property>
                                     <property name="spacing">8</property>
                                     <property name="halign">center</property>
                                     <child>
-                                      <object class="Gtk.Button" id="text_send_button">
+                                      <object class="GtkButton" id="text_send_button">
                                         <property name="label">Send</property>
                                         <style>
                                           <class name="suggested-action"/>
@@ -477,12 +490,12 @@
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="text_enter_button">
+                                      <object class="GtkButton" id="text_enter_button">
                                         <property name="label">Enter</property>
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="Gtk.Button" id="text_backspace_button">
+                                      <object class="GtkButton" id="text_backspace_button">
                                         <property name="label">Backspace</property>
                                       </object>
                                     </child>
@@ -494,25 +507,20 @@
                         </child>
                       </object>
                     </child>
-                    <child>
-                      <object class="Adw.ViewSwitcherBar" id="switcher_bar">
-                        <property name="stack">view_stack</property>
-                      </object>
-                    </child>
                   </object>
                 </property>
                 <child type="overlay">
-                  <object class="Adw.StatusPage" id="status_page">
+                  <object class="AdwStatusPage" id="status_page">
                     <property name="icon-name">network-wireless-offline-symbolic</property>
                     <property name="title">Not Connected</property>
                     <property name="description">Connect to an LG WebOS TV on your network.</property>
                     <property name="child">
-                      <object class="Gtk.Box" id="status_page_box">
+                      <object class="GtkBox" id="status_page_box">
                         <property name="orientation">vertical</property>
                         <property name="spacing">12</property>
                         <property name="halign">center</property>
                         <child>
-                          <object class="Gtk.Button" id="status_page_button">
+                          <object class="GtkButton" id="status_page_button">
                             <property name="label">Set Up TV</property>
                             <style>
                               <class name="suggested-action"/>
@@ -521,7 +529,7 @@
                           </object>
                         </child>
                         <child>
-                          <object class="Gtk.Spinner" id="status_spinner">
+                          <object class="GtkSpinner" id="status_spinner">
                             <property name="visible">false</property>
                             <property name="width-request">24</property>
                             <property name="height-request">24</property>

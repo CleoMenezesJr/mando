@@ -72,7 +72,7 @@ namespace Webos {
                     var msg = new Soup.Message ("GET", url);
                     // The TV uses a self-signed certificate.
                     msg.accept_certificate.connect (() => { return true; });
-                    conn = yield session.websocket_connect_async (msg, null, new string[] {}, null);
+                    conn = yield session.websocket_connect_async (msg, null, new string[] {}, GLib.Priority.DEFAULT, null);
                     break;
                 } catch (GLib.Error e) {
                     last_error = e;
@@ -119,8 +119,9 @@ namespace Webos {
             ws.send_text (serialize (root));
         }
 
-        private void on_message (Soup.WebsocketDataType type, GLib.Bytes message) {
-            if (message.get_size () == 0) {
+        private void on_message (int type, GLib.Bytes message) {
+            // 1 == SOUP_WEBSOCKET_DATA_TEXT; the TV only sends text frames.
+            if (type != 1 || message.get_size () == 0) {
                 return;
             }
 
@@ -345,7 +346,7 @@ namespace Webos {
 
         public async string? load (string host) {
             try {
-                return yield Secret.password_lookup (null, attributes (host), null);
+                return yield Secret.password_lookupv (null, attributes (host), null);
             } catch (GLib.Error e) {
                 return null;
             }
@@ -353,7 +354,7 @@ namespace Webos {
 
         public async void save (string host, string key) {
             try {
-                yield Secret.password_store (
+                yield Secret.password_storev (
                     null, attributes (host), Secret.COLLECTION_DEFAULT,
                     "WebOS Remote pairing key", key, null
                 );
@@ -364,7 +365,7 @@ namespace Webos {
 
         public async void clear (string host) {
             try {
-                yield Secret.password_clear (null, attributes (host), null);
+                yield Secret.password_clearv (null, attributes (host), null);
             } catch (GLib.Error e) {
                 // Nothing to clear.
             }

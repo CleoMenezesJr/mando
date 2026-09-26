@@ -15,7 +15,7 @@ namespace Webos {
          * App icons are served from https://<tv>:3001 with the TV's
          * self-signed certificate, so they must be fetched manually.
          */
-        public async Gdk.Paintable? load_icon () {
+        public async Gdk.Texture? load_icon () {
             if (icon_url == "") {
                 return null;
             }
@@ -28,7 +28,7 @@ namespace Webos {
                 if (msg.status_code != 200) {
                     return null;
                 }
-                return new Gdk.Texture.from_bytes (bytes);
+                return Gdk.Texture.from_bytes (bytes);
             } catch (GLib.Error e) {
                 return null;
             }

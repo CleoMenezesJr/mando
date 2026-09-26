@@ -2,6 +2,5 @@
 <gresources>
   <gresource prefix="/io/github/cleomenezesjr/WebOSRemote/">
     <file preprocess="xml-stripblanks" alias="window.ui">window.ui</file>
-    <file preprocess="xml-stripblanks" alias="setup-dialog.ui">setup-dialog.ui</file>
   </gresource>
 </gresources>

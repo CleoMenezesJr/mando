@@ -1,7 +1,7 @@
 [GtkTemplate (ui = "/io/github/cleomenezesjr/WebOSRemote/window.ui")]
 public class AppWindow : Adw.ApplicationWindow {
-    [GtkChild] private unowned Adw.ViewSwitcherTitle switcher_title;
-    [GtkChild] private unowned Adw.ViewSwitcherBar switcher_bar;
+    [GtkChild] private unowned Adw.ViewSwitcher top_switcher;
+    [GtkChild] private unowned Gtk.Revealer bottom_switcher_revealer;
     [GtkChild] private unowned Adw.ButtonContent status_content;
     [GtkChild] private unowned Gtk.Button status_button;
     [GtkChild] private unowned Gtk.Button power_button;
@@ -66,8 +66,12 @@ public class AppWindow : Adw.ApplicationWindow {
         connection = new Webos.Connection ();
         app_titles = new HashTable<string, string> (GLib.str_hash, GLib.str_equal);
 
-        // Adaptive view switching, per the HIG.
-        switcher_title.bind_property ("title-visible", switcher_bar, "reveal", GLib.BindingFlags.SYNC_CREATE);
+        // Adaptive view switching, per the HIG: a wide switcher in the
+        // header on large windows, a narrow one at the bottom on small ones.
+        var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 450sp"));
+        breakpoint.add_setter (top_switcher, "visible", false);
+        breakpoint.add_setter (bottom_switcher_revealer, "reveal-child", true);
+        add_breakpoint (breakpoint);
 
         wire_connection ();
         wire_buttons ();
@@ -458,7 +462,7 @@ public class AppWindow : Adw.ApplicationWindow {
         if (info.icon_url != "") {
             info.load_icon.begin ((paintable) => {
                 if (paintable != null) {
-                    image.paintable = paintable;
+                    image.paintable = (Gdk.Paintable) paintable;
                 }
             });
         }

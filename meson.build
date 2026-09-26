@@ -1,6 +1,6 @@
 project (
     'WebOSRemote',
-    'c',
+    ['c', 'vala'],
     version: '0.1.0',
     license: 'GPL-3.0-or-later',
     meson_version: '>= 1.0.0',
@@ -17,7 +17,7 @@ conf.set ('APP_ID', app_id)
 conf.set ('VERSION', meson.project_version ())
 config_vapi = configure_file (
     input: 'src' / 'config.vapi.in',
-    output: 'config.vapi',
+    output: 'config.vala',
     configuration: conf,
 )
 
