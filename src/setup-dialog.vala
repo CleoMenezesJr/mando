@@ -39,7 +39,7 @@ public class SetupDialog : Adw.Dialog {
         tv_list.activate_on_single_click = true;
         tv_list.add_css_class ("boxed-list");
 
-        status_label = new Gtk.Label ("Enter the TV address or search the network.");
+        status_label = new Gtk.Label ("Searching the network for TVs…");
         status_label.wrap = true;
         status_label.justify = Gtk.Justification.CENTER;
         status_label.add_css_class ("dimmed");
@@ -89,6 +89,9 @@ public class SetupDialog : Adw.Dialog {
         toolbar_view.content = content_box;
 
         child = toolbar_view;
+
+        // Discover TVs automatically; manual entry stays available.
+        find_tvs.begin ();
     }
 
     public void set_status (string message, bool busy) {
