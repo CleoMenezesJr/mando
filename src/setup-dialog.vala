@@ -11,7 +11,7 @@ public class SetupDialog : Adw.Dialog {
 
     private Adw.PreferencesGroup tvs_group;
     private Adw.ActionRow searching_row;
-    private Gtk.Spinner searching_spinner;
+    private Adw.Spinner searching_spinner;
     private Adw.ActionRow search_again_row;
     private Adw.ExpanderRow manual_row;
     private Adw.EntryRow host_row;
@@ -25,10 +25,7 @@ public class SetupDialog : Adw.Dialog {
         content_width = 440;
 
         // Nearby TVs -------------------------------------------------------
-        searching_spinner = new Gtk.Spinner ();
-        searching_spinner.spinning = true;
-        searching_spinner.width_request = 16;
-        searching_spinner.height_request = 16;
+        searching_spinner = new Adw.Spinner ();
 
         searching_row = new Adw.ActionRow ();
         searching_row.title = "Searching the network…";
@@ -94,7 +91,6 @@ public class SetupDialog : Adw.Dialog {
 
     public void set_status (string message, bool busy) {
         status_label.label = message;
-        searching_spinner.spinning = busy || searching_row.visible;
     }
 
     private void on_apply () {
@@ -104,7 +100,6 @@ public class SetupDialog : Adw.Dialog {
     private async void find_tvs () {
         clear_tv_rows ();
         searching_row.visible = true;
-        searching_spinner.spinning = true;
 
         Webos.DiscoveredTv[] tvs = {};
         try {
@@ -116,7 +111,6 @@ public class SetupDialog : Adw.Dialog {
         }
 
         searching_row.visible = false;
-        searching_spinner.spinning = false;
 
         if (tvs.length == 0) {
             set_status (
@@ -132,7 +126,7 @@ public class SetupDialog : Adw.Dialog {
         foreach (var tv in tvs) {
             var row = new Adw.ActionRow ();
             row.title = tv.host;
-            row.subtitle = "Tap to connect";
+            row.subtitle = tv.location.replace ("http://", "").replace ("https://", "");
 
             string found_host = tv.host;
             string found_location = tv.location;
@@ -146,12 +140,11 @@ public class SetupDialog : Adw.Dialog {
             tv_rows.add (row);
             tvs_group.add (search_again_row);
 
-            // Replace the raw IP with the TV's friendly name once fetched.
+            // Show the TV's friendly name as the title once fetched.
             Webos.Discovery.fetch_tv_name.begin (found_location, (obj, res) => {
                 var name = Webos.Discovery.fetch_tv_name.end (res);
                 if (name != null && row.get_parent () != null) {
                     row.title = name;
-                    row.subtitle = found_host;
                 }
             });
         }

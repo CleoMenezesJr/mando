@@ -9,7 +9,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Box main_box;
     [GtkChild] private unowned Adw.StatusPage status_page;
     [GtkChild] private unowned Gtk.Button status_page_button;
-    [GtkChild] private unowned Gtk.Spinner status_spinner;
+    [GtkChild] private unowned Adw.Spinner status_spinner;
     [GtkChild] private unowned Gtk.Label now_playing_label;
     [GtkChild] private unowned Gtk.Button mute_button;
     [GtkChild] private unowned Gtk.Scale volume_scale;
@@ -32,7 +32,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button text_enter_button;
     [GtkChild] private unowned Gtk.Button text_backspace_button;
     [GtkChild] private unowned Gtk.Stack apps_stack;
-    [GtkChild] private unowned Gtk.Spinner apps_spinner;
+    [GtkChild] private unowned Adw.Spinner apps_spinner;
     [GtkChild] private unowned Gtk.FlowBox app_flowbox;
 
     private enum UiState {
@@ -404,7 +404,6 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void load_apps () {
         apps_stack.visible_child_name = "spinner";
-        apps_spinner.spinning = true;
 
         connection.send.begin (Webos.Commands.LIST_APPS, null, (obj, res) => {
             try {
@@ -429,7 +428,6 @@ public class AppWindow : Adw.ApplicationWindow {
             } catch (GLib.Error e) {
                 apps_stack.visible_child_name = "empty";
             }
-            apps_spinner.spinning = false;
         });
     }
 
@@ -537,7 +535,6 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_page.description = message;
                 status_page_button.sensitive = false;
                 status_spinner.visible = true;
-                status_spinner.spinning = true;
                 status_content.icon_name = "network-wireless-offline-symbolic";
                 status_content.label = "Connecting…";
                 power_button.tooltip_text = "Power";
@@ -551,7 +548,6 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_page.description = message;
                 status_page_button.sensitive = false;
                 status_spinner.visible = true;
-                status_spinner.spinning = true;
                 status_content.icon_name = "network-wireless-offline-symbolic";
                 status_content.label = "Pairing…";
                 power_button.tooltip_text = "Power";
@@ -566,7 +562,6 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_page.description = message != "" ? message : "Connect to an LG WebOS TV on your network.";
                 status_page_button.sensitive = true;
                 status_spinner.visible = false;
-                status_spinner.spinning = false;
                 status_content.icon_name = "network-wireless-offline-symbolic";
                 status_content.label = "Not connected";
                 power_button.tooltip_text = "Power on";
