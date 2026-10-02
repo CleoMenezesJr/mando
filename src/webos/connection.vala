@@ -125,14 +125,13 @@ namespace Webos {
                 return;
             }
 
+            // The parser takes an explicit length: bytes.get_data() is not
+            // NUL-terminated and must never be resized in place.
             var raw = message.get_data ();
-            raw.resize (raw.length + 1);
-            raw[raw.length - 1] = '\0';
             var text = (string) raw;
-
             var parser = new Json.Parser ();
             try {
-                parser.load_from_data (text, -1);
+                parser.load_from_data (text, (ssize_t) message.get_size ());
             } catch (GLib.Error e) {
                 return;
             }

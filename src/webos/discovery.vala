@@ -86,6 +86,9 @@ namespace Webos {
                     if (size <= 0) {
                         break;
                     }
+                    if (size >= buffer.length) {
+                        size = buffer.length - 1;
+                    }
 
                     buffer[size] = '\0';
                     var response = (string) buffer;
@@ -128,10 +131,18 @@ namespace Webos {
                 if (msg.status_code != 200) {
                     return null;
                 }
+
+                // Copy into an owned, NUL-terminated buffer: bytes.get_data()
+                // is unowned and must never be resized in place.
                 var raw = bytes.get_data ();
-                raw.resize (raw.length + 1);
-                raw[raw.length - 1] = '\0';
-                var xml = (string) raw;
+                var size = bytes.get_size ();
+                var copy = new uint8[size + 1];
+                for (int i = 0; i < size; i++) {
+                    copy[i] = raw[i];
+                }
+                copy[size] = '\0';
+                var xml = (string) copy;
+
                 var name = extract_tag (xml, "friendlyName");
                 if (name == null || name == "") {
                     name = extract_tag (xml, "modelName");
