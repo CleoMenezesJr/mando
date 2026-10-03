@@ -12,7 +12,7 @@ public class SetupDialog : Adw.Dialog {
     private Adw.PreferencesGroup tvs_group;
     private Adw.ActionRow searching_row;
     private Adw.Spinner searching_spinner;
-    private Adw.ActionRow search_again_row;
+    private Adw.ButtonRow search_again_row;
     private Adw.ExpanderRow manual_row;
     private Adw.EntryRow host_row;
     private Adw.EntryRow mac_row;
@@ -31,9 +31,9 @@ public class SetupDialog : Adw.Dialog {
         searching_row.title = "Searching the network…";
         searching_row.add_suffix (searching_spinner);
 
-        search_again_row = new Adw.ActionRow ();
+        search_again_row = new Adw.ButtonRow ();
         search_again_row.title = "Search Again";
-        search_again_row.add_prefix (new Gtk.Image.from_icon_name ("view-refresh-symbolic"));
+        search_again_row.start_icon_name = "view-refresh-symbolic";
         search_again_row.activated.connect (() => {
             find_tvs.begin ();
         });
@@ -127,10 +127,12 @@ public class SetupDialog : Adw.Dialog {
             var row = new Adw.ActionRow ();
             row.title = tv.host;
             row.subtitle = tv.location.replace ("http://", "").replace ("https://", "");
+            row.add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
 
             string found_host = tv.host;
             string found_location = tv.location;
             row.activated.connect (() => {
+                print ("webos: TV row activated: %s\n", found_host);
                 connect_requested (found_host, "");
             });
 

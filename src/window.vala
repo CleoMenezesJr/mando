@@ -97,16 +97,19 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void wire_connection () {
         connection.registered.connect (() => {
+            print ("webos: registered (paired)\n");
             on_registered ();
         });
 
         connection.pairing_required.connect (() => {
+            print ("webos: pairing required (confirm on TV)\n");
             update_ui_state (UiState.PAIRING, "Confirm the pairing request on your TV screen.");
             setup_dialog?.set_status ("Confirm the pairing request on your TV screen.", true);
             show_toast ("Confirm pairing on your TV");
         });
 
         connection.disconnected.connect ((reason) => {
+            print ("webos: disconnected: %s\n", reason);
             pointer = null;
             if (expect_disconnect) {
                 expect_disconnect = false;
@@ -269,11 +272,14 @@ public class AppWindow : Adw.ApplicationWindow {
 
         update_ui_state (UiState.CONNECTING, "Connecting to %s…".printf (host));
         setup_dialog?.set_status ("Connecting to %s…".printf (host), true);
+        print ("webos: connecting to %s\n", host);
 
         connection.open.begin (host, (obj, res) => {
             try {
                 connection.open.end (res);
+                print ("webos: websocket open, register sent\n");
             } catch (GLib.Error e) {
+                print ("webos: connect failed: %s\n", e.message);
                 update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (host, e.message));
                 setup_dialog?.set_status ("Could not reach %s: %s".printf (host, e.message), false);
             }
@@ -504,6 +510,8 @@ public class AppWindow : Adw.ApplicationWindow {
         if (setup_dialog == null) {
             setup_dialog = new SetupDialog ();
             setup_dialog.connect_requested.connect ((host, mac) => {
+                // Close the dialog so the window shows the connection state.
+                setup_dialog.close ();
                 connect_to_tv (host, mac);
             });
         }
