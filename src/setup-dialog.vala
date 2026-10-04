@@ -125,6 +125,9 @@ public class SetupDialog : Adw.Dialog {
 
         foreach (var tv in tvs) {
             var row = new Adw.ActionRow ();
+            // Adw.ActionRow is not activatable by default: without this it
+            // has no hover feedback and the activated signal never fires.
+            row.activatable = true;
             row.title = tv.host;
             row.subtitle = tv.location.replace ("http://", "").replace ("https://", "");
             row.add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
