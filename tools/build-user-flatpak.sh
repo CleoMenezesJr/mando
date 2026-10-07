@@ -9,7 +9,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-APP=io.github.cleomenezesjr.WebOSRemote
+APP=io.github.cleomenezesjr.Mando
 BUILD_DIR=.flatpak-user-build
 REPO_DIR="$(pwd)/.flatpak-user-repo"
 

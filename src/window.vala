@@ -1,4 +1,4 @@
-[GtkTemplate (ui = "/io/github/cleomenezesjr/WebOSRemote/window.ui")]
+[GtkTemplate (ui = "/io/github/cleomenezesjr/Mando/window.ui")]
 public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Adw.ViewSwitcher top_switcher;
     [GtkChild] private unowned Gtk.Revealer bottom_switcher_revealer;

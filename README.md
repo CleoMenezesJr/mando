@@ -1,4 +1,4 @@
-# WebOS Remote
+# Mando
 
 Control an LG WebOS TV from your GNOME desktop — or from an Android phone, with
 the experimental GTK Android build.
@@ -31,10 +31,10 @@ protocol directly, over the local network. No cloud, no account, no telemetry.
 # Build and install locally (requires org.gnome.Sdk//51 and flatpak-builder,
 # e.g. via the org.flatpak.Builder app)
 flatpak run --command=flatpak-builder org.flatpak.Builder \
-    --user --install --force-clean build io.github.cleomenezesjr.WebOSRemote.yml
+    --user --install --force-clean build io.github.cleomenezesjr.Mando.yml
 
 # Run
-flatpak run io.github.cleomenezesjr.WebOSRemote
+flatpak run io.github.cleomenezesjr.Mando
 ```
 
 Or build from source:

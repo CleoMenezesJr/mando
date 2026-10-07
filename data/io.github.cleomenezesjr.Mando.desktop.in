@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=WebOS Remote
+Name=Mando
 GenericName=Remote Control
 Comment=Control your LG WebOS TV over the network
-Exec=io.github.cleomenezesjr.WebOSRemote
-Icon=io.github.cleomenezesjr.WebOSRemote
+Exec=io.github.cleomenezesjr.Mando
+Icon=io.github.cleomenezesjr.Mando
 Terminal=false
 Categories=Network;GTK;
 Keywords=TV;Remote;WebOS;LG;Control;

@@ -30,15 +30,15 @@ public class App : Adw.Application {
 
     private void show_about () {
         var dialog = new Adw.AboutDialog ();
-        dialog.application_name = "WebOS Remote";
+        dialog.application_name = "Mando";
         dialog.application_icon = Config.APP_ID;
         dialog.version = Config.VERSION;
         dialog.developer_name = "Cleo Menezes Jr.";
         dialog.developers = {"Cleo Menezes Jr."};
         dialog.copyright = "© 2026 Cleo Menezes Jr.";
         dialog.license_type = Gtk.License.GPL_3_0;
-        dialog.website = "https://github.com/CleoMenezesJr/web-os-controller";
-        dialog.issue_url = "https://github.com/CleoMenezesJr/web-os-controller/issues";
+        dialog.website = "https://github.com/CleoMenezesJr/mando";
+        dialog.issue_url = "https://github.com/CleoMenezesJr/mando/issues";
         dialog.present (active_window);
     }
 }

@@ -1,8 +1,8 @@
-id: io.github.cleomenezesjr.WebOSRemote
+id: io.github.cleomenezesjr.Mando
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
-command: io.github.cleomenezesjr.WebOSRemote
+command: io.github.cleomenezesjr.Mando
 finish-args:
   - --share=ipc
   - --share=network
@@ -11,7 +11,7 @@ finish-args:
   - --device=dri
   - --talk-name=org.freedesktop.secrets
 modules:
-  - name: WebOSRemote
+  - name: Mando
     buildsystem: meson
     builddir: true
     sources:

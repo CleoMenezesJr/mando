@@ -1,5 +1,5 @@
 project (
-    'WebOSRemote',
+    'Mando',
     ['c', 'vala'],
     version: '0.1.0',
     license: 'GPL-3.0-or-later',
@@ -9,7 +9,7 @@ project (
     ],
 )
 
-app_id = 'io.github.cleomenezesjr.WebOSRemote'
+app_id = 'io.github.cleomenezesjr.Mando'
 gnome = import ('gnome')
 
 conf = configuration_data ()

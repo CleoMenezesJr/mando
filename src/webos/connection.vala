@@ -355,7 +355,7 @@ namespace Webos {
             try {
                 yield Secret.password_storev (
                     null, attributes (host), Secret.COLLECTION_DEFAULT,
-                    "WebOS Remote pairing key", key, null
+                    "Mando pairing key", key, null
                 );
             } catch (GLib.Error e) {
                 warning ("Could not store pairing key: %s", e.message);

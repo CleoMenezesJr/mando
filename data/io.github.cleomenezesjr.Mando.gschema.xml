@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="io.github.cleomenezesjr.WebOSRemote" path="/io/github/cleomenezesjr/WebOSRemote/">
+  <schema id="io.github.cleomenezesjr.Mando" path="/io/github/cleomenezesjr/Mando/">
     <key name="tv-host" type="s">
       <default>''</default>
       <summary>TV host</summary>

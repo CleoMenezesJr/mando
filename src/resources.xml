@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/io/github/cleomenezesjr/WebOSRemote/">
+  <gresource prefix="/io/github/cleomenezesjr/Mando/">
     <file preprocess="xml-stripblanks" alias="window.ui">window.ui</file>
   </gresource>
 </gresources>
