@@ -97,26 +97,129 @@ namespace Webos {
             if (client_key != null && client_key != "") {
                 payload.set_string_member ("client-key", client_key);
             }
+
+            string[] signed_permissions = {
+                "TEST_SECURE",
+                "CONTROL_INPUT_TEXT",
+                "CONTROL_MOUSE_AND_KEYBOARD",
+                "READ_INSTALLED_APPS",
+                "READ_LGE_SDX",
+                "READ_NOTIFICATIONS",
+                "SEARCH",
+                "WRITE_SETTINGS",
+                "WRITE_NOTIFICATION_ALERT",
+                "CONTROL_POWER",
+                "READ_CURRENT_CHANNEL",
+                "READ_RUNNING_APPS",
+                "READ_UPDATE_INFO",
+                "UPDATE_FROM_REMOTE_APP",
+                "READ_LGE_TV_INPUT_EVENTS",
+                "READ_TV_CURRENT_TIME"
+            };
+            var signed = new Json.Object ();
+            signed.set_string_member ("created", "20140509");
+            signed.set_string_member ("appId", "com.lge.test");
+            signed.set_string_member ("vendorId", "com.lge");
+            var app_names = new Json.Object ();
+            app_names.set_string_member ("", "LG Remote App");
+            app_names.set_string_member ("ko-KR", "리모컨 앱");
+            app_names.set_string_member ("zxx-XX", "ЛГ Rэмotэ AПП");
+            signed.set_object_member ("localizedAppNames", app_names);
+            var vendor_names = new Json.Object ();
+            vendor_names.set_string_member ("", "LG Electronics");
+            signed.set_object_member ("localizedVendorNames", vendor_names);
+            signed.set_array_member ("permissions", string_array (signed_permissions));
+            signed.set_string_member ("serial", "2f930e2d2cfe083771f68e4fe7bb07");
+
+            string[] permissions = {
+                "LAUNCH",
+                "LAUNCH_WEBAPP",
+                "APP_TO_APP",
+                "CLOSE",
+                "TEST_OPEN",
+                "TEST_PROTECTED",
+                "CONTROL_AUDIO",
+                "CONTROL_DISPLAY",
+                "CONTROL_INPUT_JOYSTICK",
+                "CONTROL_INPUT_MEDIA_RECORDING",
+                "CONTROL_INPUT_MEDIA_PLAYBACK",
+                "CONTROL_INPUT_TV",
+                "CONTROL_INPUT_TEXT",
+                "CONTROL_MOUSE_AND_KEYBOARD",
+                "CONTROL_POWER",
+                "READ_APP_STATUS",
+                "READ_CURRENT_CHANNEL",
+                "READ_INPUT_DEVICE_LIST",
+                "READ_INSTALLED_APPS",
+                "READ_NETWORK_STATE",
+                "READ_RUNNING_APPS",
+                "READ_TV_CHANNEL_LIST",
+                "WRITE_NOTIFICATION_TOAST",
+                "READ_POWER_STATE",
+                "READ_COUNTRY_INFO",
+                "READ_SETTINGS",
+                "CONTROL_TV_SCREEN",
+                "CONTROL_TV_STANBY",
+                "CONTROL_FAVORITE_GROUP",
+                "CONTROL_USER_INFO",
+                "CHECK_BLUETOOTH_DEVICE",
+                "CONTROL_BLUETOOTH",
+                "CONTROL_TIMER_INFO",
+                "STB_INTERNAL_CONNECTION",
+                "CONTROL_RECORDING",
+                "READ_RECORDING_STATE",
+                "WRITE_RECORDING_LIST",
+                "READ_RECORDING_LIST",
+                "READ_RECORDING_SCHEDULE",
+                "READ_STORAGE_DEVICE_LIST",
+                "READ_TV_PROGRAM_INFO",
+                "CONTROL_BOX_CHANNEL",
+                "READ_TV_ACR_AUTH_TOKEN",
+                "READ_TV_CONTENT_STATE",
+                "READ_TV_CURRENT_TIME",
+                "ADD_LAUNCHER_CHANNEL",
+                "SET_CHANNEL_SKIP",
+                "RELEASE_CHANNEL_SKIP",
+                "CONTROL_CHANNEL_BLOCK",
+                "DELETE_SELECT_CHANNEL",
+                "CONTROL_CHANNEL_GROUP",
+                "SCAN_TV_CHANNELS",
+                "CONTROL_TV_POWER",
+                "CONTROL_WOL"
+            };
+
+            var signature = new Json.Object ();
+            signature.set_int_member ("signatureVersion", 1);
+            signature.set_string_member ("signature",
+                "eyJhbGdvcml0aG0iOiJSU0EtU0hBMjU2Iiwia2V5SWQiOiJ0ZXN0LXNpZ25pbmctY2VydCIsInNpZ25hdHVyZVZlcnNpb24iOjF9." +
+                "hrVRgjCwXVvE2OOSpDZ58hR+59aFNwYDyjQgKk3auukd7pcegmE2CzPCa0bJ0ZsRAcKkCTJrWo5iDzNhMBWRyaMOv5zWSrthlf7G128qvIlpMT0YNY+n/FaOHE73uLrS/g7swl3/qH/BGFG2Hu4RlL48eb3lLKqTt2xKHdCs6Cd4RMfJPYnzgvI4BNrFUKsjkcu+WD4OO2A27Pq1n50cMchmcaXadJhGrOqH5YmHdOCj5NSHzJYrsW0HPlpuAx/ECMeIZYDh6RMqaFM2DXzdKX9NmmyqzJ3o/0lkk/N97gfVRLW5hA29yeAwaCViZNCP8iC9aO0q9fQojoa7NQnAtw=="
+            );
+            var signatures = new Json.Array ();
+            signatures.add_object_element (signature);
+
             var manifest = new Json.Object ();
             manifest.set_int_member ("manifestVersion", 1);
-            manifest.set_string_member (
-                "permissions",
-                "LAUNCH,LAUNCH_WEBAPP,APP_TO_APP,CONTROL_AUDIO,CONTROL_DISPLAY," +
-                "CONTROL_INPUT_JOYSTICK,CONTROL_INPUT_MEDIA_PLAYBACK,CONTROL_INPUT_MEDIA_RECORDING," +
-                "CONTROL_INPUT_TEXT,CONTROL_INPUT_TV,CONTROL_POWER,READ_APP_STATUS," +
-                "READ_CURRENT_CHANNEL,READ_INPUT_DEVICE_LIST,READ_INSTALLED_APPS," +
-                "READ_NETWORK_STATE,READ_RUNNING_APPS,READ_TV_CHANNEL_LIST," +
-                "READ_UPDATE_INFO,UPDATE_FROM_REMOTE_APP,WRITE_NOTIFICATION_TOAST,WRITE_SETTINGS"
-            );
+            manifest.set_string_member ("appVersion", "1.1");
+            manifest.set_object_member ("signed", signed);
+            manifest.set_array_member ("permissions", string_array (permissions));
+            manifest.set_array_member ("signatures", signatures);
             payload.set_object_member ("manifest", manifest);
-            payload.set_array_member ("signatures", new Json.Array ());
 
             var root = new Json.Object ();
             root.set_string_member ("type", "register");
             root.set_string_member ("id", "register_0");
             root.set_object_member ("payload", payload);
 
+            GLib.debug ("mando: register sent\n");
             ws.send_text (serialize (root));
+        }
+
+        private Json.Array string_array (string[] values) {
+            var array = new Json.Array ();
+            foreach (var value in values) {
+                array.add_string_element (value);
+            }
+            return array;
         }
 
         private void on_message (int type, GLib.Bytes message) {
@@ -148,31 +251,38 @@ namespace Webos {
 
             switch (msg_type) {
                 case "registered":
-                    var key = payload != null ? payload.get_string_member ("client-key") : null;
-                    if (key != null && key != "") {
-                        client_key = key;
-                        Keyring.save.begin (host, key);
-                    }
-                    registered (client_key ?? "");
+                    handle_registered (payload);
                     break;
 
                 case "error":
+                    GLib.debug ("mando: error message id=%s payload=%s\n",
+                        id,
+                        payload != null ? Json.to_string (payload_node (payload), false) : "(null)"
+                    );
                     if (id == "register_0") {
-                        // The pairing prompt is shown on the TV; keep waiting
-                        // for the user to accept it.
-                        if (!register_emitted_pairing) {
-                            register_emitted_pairing = true;
-                            pairing_required ();
-                        }
+                        fail_registration (
+                            obj.get_string_member_with_default ("error", "Pairing failed")
+                        );
                     } else {
                         complete_pending_error (
                             id,
-                            payload != null ? payload.get_string_member_with_default ("message", "TV error") : "TV error"
+                            obj.get_string_member_with_default ("error", "TV error")
                         );
                     }
                     break;
 
                 case "response":
+                    if (id == "register_0") {
+                        var key = payload != null ? payload.get_string_member_with_default ("client-key", "") : "";
+                        if (key != "") {
+                            handle_registered (payload);
+                        } else if (!register_emitted_pairing) {
+                            // Interim response: the TV is showing a pairing prompt.
+                            register_emitted_pairing = true;
+                            pairing_required ();
+                        }
+                        break;
+                    }
                     complete_pending (id, payload);
                     // Subscriptions answer with the current state once.
                     if (uri_by_id.contains (id) && payload != null) {
@@ -186,6 +296,24 @@ namespace Webos {
                     }
                     break;
             }
+        }
+
+        private void handle_registered (Json.Object? payload) {
+            var key = payload != null ? payload.get_string_member_with_default ("client-key", "") : "";
+            if (key != "" && key != client_key) {
+                client_key = key;
+                Keyring.save.begin (host, key);
+            }
+            registered (client_key ?? "");
+        }
+
+        private void fail_registration (string reason) {
+            var sock = ws;
+            ws = null;
+            if (sock != null) {
+                sock.close (1000, "register failed");
+            }
+            disconnected (reason);
         }
 
         /**
@@ -307,6 +435,12 @@ namespace Webos {
             if (p.callback != null) {
                 p.callback ();
             }
+        }
+
+        private Json.Node payload_node (Json.Object payload) {
+            var node = new Json.Node (Json.NodeType.OBJECT);
+            node.set_object (payload);
+            return node;
         }
 
         private void cleanup (string reason) {
