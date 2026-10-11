@@ -4,13 +4,12 @@ namespace Webos {
      *
      * The pointer socket is a second WebSocket whose URL comes from
      * `ssap://com.webos.service.networkinput/getPointerInputSocket`.
-     * Messages are plain text of the form `<type><len> <payload>`, where
-     * len is the payload length plus one (the space) — the same encoding
-     * used by lgtv2 and friends.
+     * Messages are newline-delimited `key:value` pairs terminated by a
+     * blank line, e.g.:
      *
-     *   b : button press  (payload e.g. KEY_ENTER, KEY_HOME, KEY_BACK, KEY_UP)
-     *   d : relative drag (payload "dx,dy")
-     *   c : click         (empty payload)
+     *   type:button\nname:HOME\n\n
+     *   type:move\ndx:10\ndy:0\ndown:0\n\n
+     *   type:click\n\n
      */
     public class Pointer : GLib.Object {
         public signal void ready ();
@@ -31,26 +30,28 @@ namespace Webos {
             ready ();
         }
 
-        public void button (string key) {
+        public void button (string name) {
             if (is_ready) {
-                ws.send_text (build ("b", key));
+                ws.send_text ("type:button\nname:%s\n\n".printf (name));
             }
         }
 
         public void click () {
             if (is_ready) {
-                ws.send_text (build ("c", ""));
+                ws.send_text ("type:click\n\n");
             }
         }
 
-        public void drag (int dx, int dy) {
+        public void move (int dx, int dy, bool down = false) {
             if (is_ready) {
-                ws.send_text (build ("d", "%d,%d".printf (dx, dy)));
+                ws.send_text ("type:move\ndx:%d\ndy:%d\ndown:%d\n\n".printf (dx, dy, down ? 1 : 0));
             }
         }
 
-        private static string build (string type, string payload) {
-            return type + (payload.length + 1).to_string () + " " + payload;
+        public void scroll (int dx, int dy) {
+            if (is_ready) {
+                ws.send_text ("type:scroll\ndx:%d\ndy:%d\n\n".printf (dx, dy));
+            }
         }
     }
 }

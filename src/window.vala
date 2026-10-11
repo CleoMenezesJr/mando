@@ -155,13 +155,13 @@ public class AppWindow : Adw.ApplicationWindow {
         channel_up_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_UP));
         channel_down_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_DOWN));
 
-        dpad_up_button.clicked.connect (() => send_pointer_button ("KEY_UP"));
-        dpad_down_button.clicked.connect (() => send_pointer_button ("KEY_DOWN"));
-        dpad_left_button.clicked.connect (() => send_pointer_button ("KEY_LEFT"));
-        dpad_right_button.clicked.connect (() => send_pointer_button ("KEY_RIGHT"));
-        dpad_ok_button.clicked.connect (() => send_pointer_button ("KEY_ENTER"));
-        back_button.clicked.connect (() => send_pointer_button ("KEY_BACK"));
-        home_button.clicked.connect (() => send_pointer_button ("KEY_HOME"));
+        dpad_up_button.clicked.connect (() => send_pointer_button ("UP"));
+        dpad_down_button.clicked.connect (() => send_pointer_button ("DOWN"));
+        dpad_left_button.clicked.connect (() => send_pointer_button ("LEFT"));
+        dpad_right_button.clicked.connect (() => send_pointer_button ("RIGHT"));
+        dpad_ok_button.clicked.connect (() => send_pointer_button ("ENTER"));
+        back_button.clicked.connect (() => send_pointer_button ("BACK"));
+        home_button.clicked.connect (() => send_pointer_button ("HOME"));
 
         rewind_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_REWIND));
         play_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_PLAY));
