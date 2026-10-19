@@ -16,7 +16,7 @@
     </section>
     <section>
       <item>
-        <attribute name="label">About Mando</attribute>
+        <attribute name="label">About</attribute>
         <attribute name="action">app.about</attribute>
       </item>
     </section>
@@ -25,16 +25,37 @@
   <template class="AppWindow" parent="AdwApplicationWindow">
     <property name="default-width">440</property>
     <property name="default-height">760</property>
+    <property name="title">Mando</property>
     <property name="width-request">360</property>
     <property name="height-request">540</property>
     <property name="content">
       <object class="AdwToolbarView">
         <child type="top">
-          <object class="AdwHeaderBar">
+          <object class="AdwHeaderBar" id="header_bar">
             <property name="title-widget">
-              <object class="AdwViewSwitcher" id="top_switcher">
-                <property name="stack">view_stack</property>
-                
+              <object class="GtkStack" id="title_stack">
+                <property name="hhomogeneous">false</property>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">switcher</property>
+                    <property name="child">
+                      <object class="AdwViewSwitcher" id="top_switcher">
+                        <property name="stack">view_stack</property>
+                        <property name="policy">wide</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="name">title</property>
+                    <property name="child">
+                      <object class="AdwWindowTitle" id="narrow_title">
+                        <property name="title">Mando</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
               </object>
             </property>
             <child type="start">
@@ -49,6 +70,15 @@
               </object>
             </child>
             <child type="end">
+              <object class="GtkButton" id="settings_button">
+                <property name="icon-name">emblem-system-symbolic</property>
+                <property name="tooltip-text">Settings</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child type="end">
               <object class="GtkButton" id="power_button">
                 <property name="icon-name">system-shutdown-symbolic</property>
                 <property name="tooltip-text">Power</property>
@@ -60,22 +90,15 @@
             <child type="end">
               <object class="GtkMenuButton" id="menu_button">
                 <property name="icon-name">open-menu-symbolic</property>
-                <property name="tooltip-text">Main menu</property>
+                <property name="tooltip-text">Menu</property>
                 <property name="menu-model">primary_menu</property>
               </object>
             </child>
           </object>
         </child>
         <child type="bottom">
-          <object class="GtkRevealer" id="bottom_switcher_revealer">
-            <property name="reveal-child">false</property>
-            
-            <property name="child">
-              <object class="AdwViewSwitcher" id="bottom_switcher">
-                <property name="stack">view_stack</property>
-                
-              </object>
-            </property>
+          <object class="AdwViewSwitcherBar" id="bottom_switcher_bar">
+            <property name="stack">view_stack</property>
           </object>
         </child>
         <property name="content">
@@ -95,290 +118,426 @@
                             <property name="title">Remote</property>
                             <property name="icon-name">input-dialpad-symbolic</property>
                             <property name="child">
-                              <object class="GtkBox" id="remote_page">
-                                <property name="orientation">vertical</property>
-                                <property name="spacing">20</property>
-                                <property name="margin-top">12</property>
-                                <property name="margin-bottom">24</property>
-                                <property name="margin-start">12</property>
-                                <property name="margin-end">12</property>
-                                <property name="halign">center</property>
-                                <property name="valign">center</property>
-                                <child>
-                                  <object class="GtkLabel" id="now_playing_label">
-                                    <property name="label">–</property>
-                                    <property name="ellipsize">end</property>
-                                    <property name="max-width-chars">30</property>
-                                    <style>
-                                      <class name="dimmed"/>
-                                      <class name="caption"/>
-                                    </style>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkGrid" id="dpad_grid">
-                                    <property name="row-spacing">10</property>
-                                    <property name="column-spacing">10</property>
+                              <object class="GtkScrolledWindow">
+                                <property name="hscrollbar-policy">never</property>
+                                <property name="child">
+                                  <object class="GtkBox" id="remote_page">
+                                    <property name="orientation">vertical</property>
+                                    <property name="spacing">16</property>
+                                    <property name="margin-top">12</property>
+                                    <property name="margin-bottom">16</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="margin-end">12</property>
                                     <property name="halign">center</property>
+                                    <property name="valign">start</property>
+
+                                    <!-- Input Selector + Mode Toggle -->
                                     <child>
-                                      <object class="GtkButton" id="dpad_up_button">
-                                        <property name="icon-name">go-up-symbolic</property>
-                                        <property name="tooltip-text">Up</property>
-                                        <property name="width-request">64</property>
-                                        <property name="height-request">64</property>
-                                        <layout>
-                                          <property name="column">1</property>
-                                          <property name="row">0</property>
-                                        </layout>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="dpad_left_button">
-                                        <property name="icon-name">go-previous-symbolic</property>
-                                        <property name="tooltip-text">Left</property>
-                                        <property name="width-request">64</property>
-                                        <property name="height-request">64</property>
-                                        <layout>
-                                          <property name="column">0</property>
-                                          <property name="row">1</property>
-                                        </layout>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="dpad_ok_button">
-                                        <property name="label">OK</property>
-                                        <property name="tooltip-text">Select</property>
-                                        <property name="width-request">64</property>
-                                        <property name="height-request">64</property>
-                                        <layout>
-                                          <property name="column">1</property>
-                                          <property name="row">1</property>
-                                        </layout>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="dpad_right_button">
-                                        <property name="icon-name">go-next-symbolic</property>
-                                        <property name="tooltip-text">Right</property>
-                                        <property name="width-request">64</property>
-                                        <property name="height-request">64</property>
-                                        <layout>
-                                          <property name="column">2</property>
-                                          <property name="row">1</property>
-                                        </layout>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="dpad_down_button">
-                                        <property name="icon-name">go-down-symbolic</property>
-                                        <property name="tooltip-text">Down</property>
-                                        <property name="width-request">64</property>
-                                        <property name="height-request">64</property>
-                                        <layout>
-                                          <property name="column">1</property>
-                                          <property name="row">2</property>
-                                        </layout>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkBox" id="back_home_box">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="spacing">10</property>
-                                    <property name="halign">center</property>
-                                    <child>
-                                      <object class="GtkButton" id="back_button">
-                                        <property name="icon-name">view-restore-symbolic</property>
-                                        <property name="tooltip-text">Back</property>
-                                        <property name="width-request">56</property>
-                                        <property name="height-request">56</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="home_button">
-                                        <property name="icon-name">go-home-symbolic</property>
-                                        <property name="tooltip-text">Home</property>
-                                        <property name="width-request">56</property>
-                                        <property name="height-request">56</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkBox" id="volume_box">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="spacing">10</property>
-                                    <property name="halign">center</property>
-                                    <property name="valign">center</property>
-                                    <child>
-                                      <object class="GtkButton" id="mute_button">
-                                        <property name="icon-name">audio-volume-high-symbolic</property>
-                                        <property name="tooltip-text">Mute</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkScale" id="volume_scale">
+                                      <object class="GtkBox">
                                         <property name="orientation">horizontal</property>
-                                        <property name="draw-value">true</property>
-                                        <property name="digits">0</property>
-                                        <property name="width-request">220</property>
-                                        <property name="adjustment">
-                                          <object class="GtkAdjustment" id="volume_adjustment">
-                                            <property name="lower">0</property>
-                                            <property name="upper">100</property>
-                                            <property name="value">0</property>
-                                            <property name="step-increment">1</property>
-                                            <property name="page-increment">5</property>
+                                        <property name="spacing">12</property>
+                                        <property name="halign">center</property>
+                                        <property name="valign">center</property>
+                                        <child>
+                                          <object class="GtkMenuButton" id="input_button">
+                                            <property name="label">Live TV</property>
+                                            <property name="always-show-arrow">true</property>
+                                            <property name="tooltip-text">Choose TV input</property>
+                                            <style>
+                                              <class name="pill"/>
+                                            </style>
                                           </object>
-                                        </property>
-                                        <style>
-                                          <class name="osd"/>
-                                        </style>
+                                        </child>
                                       </object>
                                     </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkBox" id="channel_box">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="spacing">10</property>
-                                    <property name="halign">center</property>
+
+                                    <!-- D-Pad / Touchpad Mode Toggle + Area -->
                                     <child>
-                                      <object class="GtkButton" id="channel_down_button">
-                                        <property name="child">
-                                          <object class="AdwButtonContent">
-                                            <property name="icon-name">go-down-symbolic</property>
-                                            <property name="label">CH−</property>
+                                      <object class="GtkBox">
+                                        <property name="orientation">vertical</property>
+                                        <property name="spacing">12</property>
+                                        <property name="halign">center</property>
+                                        <property name="width-request">280</property>
+                                        <child>
+                                          <object class="AdwToggleGroup" id="mode_toggle">
+                                            <property name="active">0</property>
+                                            <property name="orientation">horizontal</property>
+                                            <property name="homogeneous">true</property>
+                                            <style>
+                                              <class name="round"/>
+                                            </style>
+                                            <child>
+                                              <object class="AdwToggle">
+                                                <property name="icon-name">input-dialpad-symbolic</property>
+                                                <property name="tooltip">D-Pad mode for directional navigation</property>
+                                                <property name="name">dpad</property>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="AdwToggle">
+                                                <property name="icon-name">input-touchpad-symbolic</property>
+                                                <property name="tooltip">Touchpad mode for cursor control</property>
+                                                <property name="name">touchpad</property>
+                                              </object>
+                                            </child>
                                           </object>
-                                        </property>
-                                        <property name="tooltip-text">Channel down</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="pill"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="channel_up_button">
-                                        <property name="child">
-                                          <object class="AdwButtonContent">
+                                        </child>
+                                        <child>
+                                          <object class="GtkGrid" id="dpad_grid">
+                                            <property name="row-spacing">10</property>
+                                            <property name="column-spacing">10</property>
+                                            <property name="halign">center</property>
+                                            <child>
+                                          <object class="GtkButton" id="dpad_up_button">
                                             <property name="icon-name">go-up-symbolic</property>
-                                            <property name="label">CH+</property>
+                                            <property name="tooltip-text">Up</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <layout>
+                                              <property name="column">1</property>
+                                              <property name="row">0</property>
+                                            </layout>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="dpad_left_button">
+                                            <property name="icon-name">go-previous-symbolic</property>
+                                            <property name="tooltip-text">Left</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <layout>
+                                              <property name="column">0</property>
+                                              <property name="row">1</property>
+                                            </layout>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="dpad_ok_button">
+                                            <property name="label">OK</property>
+                                            <property name="tooltip-text">Select</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <layout>
+                                              <property name="column">1</property>
+                                              <property name="row">1</property>
+                                            </layout>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="dpad_right_button">
+                                            <property name="icon-name">go-next-symbolic</property>
+                                            <property name="tooltip-text">Right</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <layout>
+                                              <property name="column">2</property>
+                                              <property name="row">1</property>
+                                            </layout>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="dpad_down_button">
+                                            <property name="icon-name">go-down-symbolic</property>
+                                            <property name="tooltip-text">Down</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <layout>
+                                              <property name="column">1</property>
+                                              <property name="row">2</property>
+                                            </layout>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+
+                                    <!-- Touchpad Area (hidden by default) -->
+                                    <child>
+                                      <object class="GtkDrawingArea" id="touchpad_area">
+                                        <property name="visible">false</property>
+                                        <property name="width-request">280</property>
+                                        <property name="height-request">160</property>
+                                        <style>
+                                          <class name="touchpad"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+
+                                    <!-- Back / Home -->
+                                    <child>
+                                      <object class="GtkBox" id="back_home_box">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">12</property>
+                                        <property name="halign">center</property>
+                                        <child>
+                                          <object class="GtkButton" id="back_button">
+                                            <property name="icon-name">edit-undo-symbolic</property>
+                                            <property name="tooltip-text">Back</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="home_button">
+                                            <property name="icon-name">go-home-symbolic</property>
+                                            <property name="tooltip-text">Home</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+
+                                    <!-- Volume + Channels -->
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">24</property>
+                                        <property name="halign">center</property>
+                                        <property name="valign">center</property>
+                                        <child>
+                                          <object class="GtkBox" id="volume_box">
+                                            <property name="orientation">horizontal</property>
+                                            <property name="spacing">0</property>
+                                            <style>
+                                              <class name="linked"/>
+                                            </style>
+                                            <child>
+                                              <object class="GtkButton" id="volume_down_button">
+                                                <property name="icon-name">list-remove-symbolic</property>
+                                                <property name="tooltip-text">Volume down</property>
+                                                <property name="width-request">56</property>
+                                                <property name="height-request">56</property>
+                                                <style>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkButton" id="mute_button">
+                                                <property name="icon-name">audio-volume-muted-symbolic</property>
+                                                <property name="tooltip-text">Mute</property>
+                                                <property name="width-request">56</property>
+                                                <property name="height-request">56</property>
+                                                <style>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkButton" id="volume_up_button">
+                                                <property name="icon-name">list-add-symbolic</property>
+                                                <property name="tooltip-text">Volume up</property>
+                                                <property name="width-request">56</property>
+                                                <property name="height-request">56</property>
+                                                <style>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox" id="channel_box">
+                                            <property name="orientation">horizontal</property>
+                                            <property name="spacing">0</property>
+                                            <style>
+                                              <class name="linked"/>
+                                            </style>
+                                            <child>
+                                              <object class="GtkButton" id="channel_down_button">
+                                                <property name="icon-name">go-down-symbolic</property>
+                                                <property name="tooltip-text">Channel down</property>
+                                                <property name="width-request">56</property>
+                                                <property name="height-request">56</property>
+                                                <style>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkButton" id="channel_up_button">
+                                                <property name="icon-name">go-up-symbolic</property>
+                                                <property name="tooltip-text">Channel up</property>
+                                                <property name="width-request">56</property>
+                                                <property name="height-request">56</property>
+                                                <style>
+                                                  <class name="circular"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+
+                                    <!-- Media -->
+                                    <child>
+                                      <object class="GtkBox" id="media_box">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">12</property>
+                                        <property name="halign">center</property>
+                                        <child>
+                                          <object class="GtkButton" id="rewind_button">
+                                            <property name="icon-name">media-seek-backward-symbolic</property>
+                                            <property name="tooltip-text">Rewind</property>
+                                            <property name="width-request">48</property>
+                                            <property name="height-request">48</property>
+                                            <style>
+                                              <class name="circular"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="play_button">
+                                            <property name="icon-name">media-playback-start-symbolic</property>
+                                            <property name="tooltip-text">Play</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="suggested-action"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="pause_button">
+                                            <property name="icon-name">media-playback-pause-symbolic</property>
+                                            <property name="tooltip-text">Pause</property>
+                                            <property name="width-request">48</property>
+                                            <property name="height-request">48</property>
+                                            <style>
+                                              <class name="circular"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="stop_button">
+                                            <property name="icon-name">media-playback-stop-symbolic</property>
+                                            <property name="tooltip-text">Stop</property>
+                                            <property name="width-request">48</property>
+                                            <property name="height-request">48</property>
+                                            <style>
+                                              <class name="circular"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="forward_button">
+                                            <property name="icon-name">media-seek-forward-symbolic</property>
+                                            <property name="tooltip-text">Fast forward</property>
+                                            <property name="width-request">48</property>
+                                            <property name="height-request">48</property>
+                                            <style>
+                                              <class name="circular"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+
+                                    <!-- Color Buttons (always visible at bottom) -->
+                                    <child>
+                                      <object class="GtkBox" id="color_box">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">8</property>
+                                        <property name="halign">center</property>
+                                        <child>
+                                          <object class="GtkButton" id="red_button">
+                                            <property name="tooltip-text">Red button</property>
+                                            <property name="width-request">70</property>
+                                            <property name="height-request">40</property>
+                                            <style>
+                                              <class name="color-button"/>
+                                              <class name="color-red"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="green_button">
+                                            <property name="tooltip-text">Green button</property>
+                                            <property name="width-request">70</property>
+                                            <property name="height-request">40</property>
+                                            <style>
+                                              <class name="color-button"/>
+                                              <class name="color-green"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="yellow_button">
+                                            <property name="tooltip-text">Yellow button</property>
+                                            <property name="width-request">70</property>
+                                            <property name="height-request">40</property>
+                                            <style>
+                                              <class name="color-button"/>
+                                              <class name="color-yellow"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="blue_button">
+                                            <property name="tooltip-text">Blue button</property>
+                                            <property name="width-request">70</property>
+                                            <property name="height-request">40</property>
+                                            <style>
+                                              <class name="color-button"/>
+                                              <class name="color-blue"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+
+                                    <!-- Numbers Button -->
+                                    <child>
+                                      <object class="GtkButton" id="numbers_button">
+                                        <property name="halign">center</property>
+                                        <property name="tooltip-text">Open the number pad and color buttons</property>
+                                        <property name="child">
+                                          <object class="AdwButtonContent">
+                                            <property name="icon-name">input-dialpad-symbolic</property>
+                                            <property name="label">Numbers</property>
                                           </object>
                                         </property>
-                                        <property name="tooltip-text">Channel up</property>
                                         <property name="height-request">48</property>
                                         <style>
-                                          <class name="osd"/>
                                           <class name="pill"/>
                                         </style>
                                       </object>
                                     </child>
+
                                   </object>
-                                </child>
-                                <child>
-                                  <object class="GtkBox" id="media_box">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="spacing">10</property>
-                                    <property name="halign">center</property>
-                                    <child>
-                                      <object class="GtkButton" id="rewind_button">
-                                        <property name="icon-name">media-seek-backward-symbolic</property>
-                                        <property name="tooltip-text">Rewind</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="play_button">
-                                        <property name="icon-name">media-playback-start-symbolic</property>
-                                        <property name="tooltip-text">Play</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="pause_button">
-                                        <property name="icon-name">media-playback-pause-symbolic</property>
-                                        <property name="tooltip-text">Pause</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="stop_button">
-                                        <property name="icon-name">media-playback-stop-symbolic</property>
-                                        <property name="tooltip-text">Stop</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="forward_button">
-                                        <property name="icon-name">media-seek-forward-symbolic</property>
-                                        <property name="tooltip-text">Fast forward</property>
-                                        <property name="width-request">48</property>
-                                        <property name="height-request">48</property>
-                                        <style>
-                                          <class name="osd"/>
-                                          <class name="circular"/>
-                                        </style>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
+                                </property>
                               </object>
                             </property>
                           </object>
@@ -396,6 +555,8 @@
                                     <property name="name">spinner</property>
                                     <property name="child">
                                       <object class="AdwStatusPage">
+                                        <property name="title">Loading Apps</property>
+                                        <property name="description">Fetching installed applications from your TV…</property>
                                         <property name="child">
                                           <object class="AdwSpinner" id="apps_spinner"/>
                                         </property>
@@ -420,6 +581,8 @@
                                             <property name="margin-bottom">24</property>
                                             <property name="margin-start">12</property>
                                             <property name="margin-end">12</property>
+                                            <property name="row-spacing">12</property>
+                                            <property name="column-spacing">12</property>
                                           </object>
                                         </property>
                                       </object>
@@ -432,8 +595,18 @@
                                     <property name="child">
                                       <object class="AdwStatusPage">
                                         <property name="icon-name">view-grid-symbolic</property>
-                                        <property name="title">No Apps</property>
-                                        <property name="description">The app list could not be loaded.</property>
+                                        <property name="title">No Apps Found</property>
+                                        <property name="description">The app list could not be loaded from your TV.</property>
+                                        <property name="child">
+                                          <object class="GtkButton" id="apps_retry_button">
+                                            <property name="label">Try Again</property>
+                                            <property name="halign">center</property>
+                                            <style>
+                                              <class name="pill"/>
+                                              <class name="suggested-action"/>
+                                            </style>
+                                          </object>
+                                        </property>
                                       </object>
                                     </property>
                                   </object>
@@ -448,52 +621,32 @@
                             <property name="title">Text</property>
                             <property name="icon-name">input-keyboard-symbolic</property>
                             <property name="child">
-                              <object class="GtkBox" id="text_page">
-                                <property name="orientation">vertical</property>
-                                <property name="spacing">12</property>
-                                <property name="margin-top">12</property>
-                                <property name="margin-bottom">24</property>
-                                <property name="margin-start">18</property>
-                                <property name="margin-end">18</property>
-                                <property name="valign">start</property>
+                              <object class="AdwPreferencesPage" id="text_page">
                                 <child>
-                                  <object class="GtkLabel" id="text_hint">
-                                    <property name="label">Open a text field on the TV first, e.g. a search box, then type here.</property>
-                                    <property name="wrap">true</property>
-                                    <property name="justify">center</property>
-                                    <style>
-                                      <class name="dimmed"/>
-                                    </style>
+                                  <object class="AdwPreferencesGroup">
+                                    <property name="title">Send Text</property>
+                                    <property name="description">Open a text field on the TV first, then type below and press Enter.</property>
+                                    <child>
+                                      <object class="AdwEntryRow" id="text_entry">
+                                        <property name="title">Text to send</property>
+                                        <property name="show-apply-button">true</property>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkEntry" id="text_entry">
-                                    <property name="placeholder-text">Text to send…</property>
-                                    <property name="hexpand">true</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkBox" id="text_buttons_box">
-                                    <property name="orientation">horizontal</property>
-                                    <property name="spacing">8</property>
-                                    <property name="halign">center</property>
+                                  <object class="AdwPreferencesGroup">
+                                    <property name="title">TV Keys</property>
                                     <child>
-                                      <object class="GtkButton" id="text_send_button">
-                                        <property name="label">Send</property>
-                                        <style>
-                                          <class name="suggested-action"/>
-                                          <class name="pill"/>
-                                        </style>
+                                      <object class="AdwButtonRow" id="text_enter_row">
+                                        <property name="title">Enter</property>
+                                        <property name="start-icon-name">input-keyboard-symbolic</property>
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="GtkButton" id="text_enter_button">
-                                        <property name="label">Enter</property>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="GtkButton" id="text_backspace_button">
-                                        <property name="label">Backspace</property>
+                                      <object class="AdwButtonRow" id="text_backspace_row">
+                                        <property name="title">Backspace</property>
+                                        <property name="start-icon-name">edit-clear-symbolic</property>
                                       </object>
                                     </child>
                                   </object>
@@ -514,8 +667,24 @@
                     <property name="child">
                       <object class="GtkBox" id="status_page_box">
                         <property name="orientation">vertical</property>
-                        <property name="spacing">12</property>
+                        <property name="spacing">18</property>
                         <property name="halign">center</property>
+                        <child>
+                          <object class="GtkBox" id="status_busy_box">
+                            <property name="orientation">horizontal</property>
+                            <property name="spacing">10</property>
+                            <property name="halign">center</property>
+                            <property name="visible">false</property>
+                            <child>
+                              <object class="AdwSpinner" id="status_spinner"/>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="status_spinner_label">
+                                <property name="label">Connecting…</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
                         <child>
                           <object class="GtkButton" id="status_page_button">
                             <property name="label">Set Up TV</property>
@@ -523,11 +692,6 @@
                               <class name="suggested-action"/>
                               <class name="pill"/>
                             </style>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="AdwSpinner" id="status_spinner">
-                            <property name="visible">false</property>
                           </object>
                         </child>
                       </object>

@@ -2,5 +2,6 @@
 <gresources>
   <gresource prefix="/io/github/cleomenezesjr/Mando/">
     <file preprocess="xml-stripblanks" alias="window.ui">window.ui</file>
+    <file alias="style.css">style.css</file>
   </gresource>
 </gresources>

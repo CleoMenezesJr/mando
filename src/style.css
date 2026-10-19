@@ -1,0 +1,32 @@
+/* Tint the window with the user's accent color, as Dippi does. */
+:root {
+  --window-bg-color: color-mix(in oklab, var(--accent-color), var(--view-bg-color) 95%);
+}
+
+/* The physical remote's colored buttons: fixed colors, not the user's accent. */
+.color-red { --button-color: var(--accent-red); }
+.color-green { --button-color: var(--accent-green); }
+.color-yellow { --button-color: var(--accent-yellow); }
+.color-blue { --button-color: var(--accent-blue); }
+
+button.color-button {
+  border-radius: 9999px;
+  padding: 0 8px;
+  background-color: var(--button-color);
+}
+
+button.color-button:hover { background-color: color-mix(in srgb, var(--button-color), white 12%); }
+button.color-button:active { background-color: color-mix(in srgb, var(--button-color), black 15%); }
+
+.color-dot {
+  border-radius: 9999px;
+  background-color: white;
+}
+
+.touchpad {
+  background-color: var(--view-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.touchpad:focus { border-color: var(--accent-color); }

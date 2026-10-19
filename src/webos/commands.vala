@@ -15,6 +15,9 @@ namespace Webos {
         public const string CHANNEL_DOWN = "ssap://tv/channelDown";
         public const string CURRENT_CHANNEL = "ssap://tv/getCurrentChannel";
 
+        public const string EXTERNAL_INPUTS = "ssap://tv/getExternalInputList";
+        public const string SWITCH_INPUT = "ssap://tv/switchInput";
+
         public const string MEDIA_PLAY = "ssap://media.controls/play";
         public const string MEDIA_PAUSE = "ssap://media.controls/pause";
         public const string MEDIA_STOP = "ssap://media.controls/stop";
@@ -23,11 +26,12 @@ namespace Webos {
 
         public const string POWER_OFF = "ssap://system/turnOff";
 
+        public const string LIVE_TV_APP = "com.webos.app.livetv";
         public const string LAUNCH_APP = "ssap://system.launcher/open";
         public const string LIST_APPS = "ssap://com.webos.applicationManager/listLaunchPoints";
         public const string FOREGROUND_APP = "ssap://com.webos.applicationManager/getForegroundAppInfo";
 
-        public const string SEND_TEXT = "ssap://com.webos.service.ime/sendText";
+        public const string SEND_TEXT = "ssap://com.webos.service.ime/insertText";
         public const string SEND_ENTER = "ssap://com.webos.service.ime/sendEnterKey";
         public const string DELETE_CHARS = "ssap://com.webos.service.ime/deleteCharacters";
 

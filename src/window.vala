@@ -1,18 +1,40 @@
+private class TvInput : GLib.Object {
+    public string label;
+    public string app_id;
+    public string input_id;
+    public bool connected;
+    public bool is_live;
+
+    public TvInput (string label, string app_id, string input_id, bool connected, bool is_live) {
+        this.label = label;
+        this.app_id = app_id;
+        this.input_id = input_id;
+        this.connected = connected;
+        this.is_live = is_live;
+    }
+}
+
 [GtkTemplate (ui = "/io/github/cleomenezesjr/Mando/window.ui")]
 public class AppWindow : Adw.ApplicationWindow {
-    [GtkChild] private unowned Adw.ViewSwitcher top_switcher;
-    [GtkChild] private unowned Gtk.Revealer bottom_switcher_revealer;
+    [GtkChild] private unowned Gtk.Stack title_stack;
+    [GtkChild] private unowned Adw.ViewSwitcherBar bottom_switcher_bar;
     [GtkChild] private unowned Adw.ButtonContent status_content;
     [GtkChild] private unowned Gtk.Button status_button;
+    [GtkChild] private unowned Gtk.Button settings_button;
     [GtkChild] private unowned Gtk.Button power_button;
+    [GtkChild] private unowned Gtk.MenuButton input_button;
     [GtkChild] private unowned Adw.ToastOverlay toast_overlay;
     [GtkChild] private unowned Gtk.Box main_box;
     [GtkChild] private unowned Adw.StatusPage status_page;
     [GtkChild] private unowned Gtk.Button status_page_button;
-    [GtkChild] private unowned Adw.Spinner status_spinner;
-    [GtkChild] private unowned Gtk.Label now_playing_label;
+    [GtkChild] private unowned Gtk.Box status_busy_box;
+    [GtkChild] private unowned Gtk.Label status_spinner_label;
     [GtkChild] private unowned Gtk.Button mute_button;
-    [GtkChild] private unowned Gtk.Scale volume_scale;
+    [GtkChild] private unowned Gtk.Button volume_down_button;
+    [GtkChild] private unowned Gtk.Button volume_up_button;
+    [GtkChild] private unowned Gtk.Grid dpad_grid;
+    [GtkChild] private unowned Gtk.DrawingArea touchpad_area;
+    [GtkChild] private unowned Adw.ToggleGroup mode_toggle;
     [GtkChild] private unowned Gtk.Button channel_up_button;
     [GtkChild] private unowned Gtk.Button channel_down_button;
     [GtkChild] private unowned Gtk.Button dpad_up_button;
@@ -27,13 +49,17 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button pause_button;
     [GtkChild] private unowned Gtk.Button stop_button;
     [GtkChild] private unowned Gtk.Button forward_button;
-    [GtkChild] private unowned Gtk.Entry text_entry;
-    [GtkChild] private unowned Gtk.Button text_send_button;
-    [GtkChild] private unowned Gtk.Button text_enter_button;
-    [GtkChild] private unowned Gtk.Button text_backspace_button;
+    [GtkChild] private unowned Gtk.Button red_button;
+    [GtkChild] private unowned Gtk.Button green_button;
+    [GtkChild] private unowned Gtk.Button yellow_button;
+    [GtkChild] private unowned Gtk.Button blue_button;
+    [GtkChild] private unowned Gtk.Button numbers_button;
+    [GtkChild] private unowned Adw.EntryRow text_entry;
+    [GtkChild] private unowned Adw.ButtonRow text_enter_row;
+    [GtkChild] private unowned Adw.ButtonRow text_backspace_row;
     [GtkChild] private unowned Gtk.Stack apps_stack;
-    [GtkChild] private unowned Adw.Spinner apps_spinner;
     [GtkChild] private unowned Gtk.FlowBox app_flowbox;
+    [GtkChild] private unowned Gtk.Button apps_retry_button;
 
     private enum UiState {
         DISCONNECTED,
@@ -46,16 +72,20 @@ public class AppWindow : Adw.ApplicationWindow {
     private Webos.Connection connection;
     private Webos.Pointer? pointer = null;
     private SetupDialog? setup_dialog = null;
+    private KeypadDialog? keypad_dialog = null;
 
     private UiState ui_state = UiState.DISCONNECTED;
-    private bool updating_volume = false;
-    private uint volume_send_id = 0;
     private bool expect_disconnect = false;
     private bool muted = false;
+    private bool touchpad_mode = false;
+    private int touchpad_last_x = 0;
+    private int touchpad_last_y = 0;
 
     private HashTable<string, string> app_titles;
-    private string current_app = "";
-    private string current_channel = "";
+    private GenericArray<TvInput> inputs = new GenericArray<TvInput> ();
+    private Gtk.Popover input_popover;
+    private Gtk.ListBox input_listbox;
+    private string current_app_id = "";
 
     public AppWindow (Gtk.Application app) {
         Object (application: app);
@@ -66,11 +96,23 @@ public class AppWindow : Adw.ApplicationWindow {
         connection = new Webos.Connection ();
         app_titles = new HashTable<string, string> (GLib.str_hash, GLib.str_equal);
 
+        input_listbox = new Gtk.ListBox ();
+        input_listbox.selection_mode = Gtk.SelectionMode.NONE;
+        input_listbox.width_request = 220;
+        input_listbox.row_activated.connect (on_input_row_activated);
+
+        input_popover = new Gtk.Popover ();
+        input_popover.child = input_listbox;
+        input_button.popover = input_popover;
+
         // Adaptive view switching, per the HIG: a wide switcher in the
-        // header on large windows, a narrow one at the bottom on small ones.
+        // header on large windows, a view switcher bar at the bottom on
+        // narrow ones (AdwViewSwitcherBar supplies the bar styling/padding).
         var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 450sp"));
-        breakpoint.add_setter (top_switcher, "visible", false);
-        breakpoint.add_setter (bottom_switcher_revealer, "reveal-child", true);
+        var title_value = GLib.Value (typeof (string));
+        title_value.set_string ("title");
+        breakpoint.add_setter (title_stack, "visible-child-name", title_value);
+        breakpoint.add_setter (bottom_switcher_bar, "reveal", true);
         add_breakpoint (breakpoint);
 
         wire_connection ();
@@ -85,7 +127,7 @@ public class AppWindow : Adw.ApplicationWindow {
             connect_to_tv (host, app_settings.get_string ("tv-mac"));
         } else {
             GLib.Timeout.add (200, () => {
-                open_setup ();
+                open_setup (false);
                 return Source.REMOVE;
             });
         }
@@ -97,19 +139,18 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void wire_connection () {
         connection.registered.connect (() => {
-            print ("webos: registered (paired)\n");
+            GLib.debug ("mando: registered (paired)\n");
             on_registered ();
         });
 
         connection.pairing_required.connect (() => {
-            print ("webos: pairing required (confirm on TV)\n");
-            update_ui_state (UiState.PAIRING, "Confirm the pairing request on your TV screen.");
+            GLib.debug ("mando: pairing required (confirm on TV)\n");
+            update_ui_state (UiState.PAIRING, "Accept the pairing request on your TV screen.");
             setup_dialog?.set_status ("Confirm the pairing request on your TV screen.", true);
-            show_toast ("Confirm pairing on your TV");
         });
 
         connection.disconnected.connect ((reason) => {
-            print ("webos: disconnected: %s\n", reason);
+            GLib.debug ("mando: disconnected: %s\n", reason);
             pointer = null;
             if (expect_disconnect) {
                 expect_disconnect = false;
@@ -124,31 +165,20 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void wire_buttons () {
-        status_button.clicked.connect (open_setup);
-        status_page_button.clicked.connect (open_setup);
+        status_button.clicked.connect (() => open_setup (false));
+        settings_button.clicked.connect (() => open_setup (true));
+        status_page_button.clicked.connect (on_status_action);
 
         power_button.clicked.connect (on_power_clicked);
 
-        volume_scale.value_changed.connect (() => {
-            if (updating_volume) {
-                return;
-            }
-            // Coalesce slider changes into one request.
-            if (volume_send_id != 0) {
-                Source.remove (volume_send_id);
-            }
-            volume_send_id = GLib.Timeout.add (150, () => {
-                volume_send_id = 0;
-                var payload = new Json.Object ();
-                payload.set_int_member ("volume", (int) Math.round (volume_scale.get_value ()));
-                connection.send_forget (Webos.Commands.SET_VOLUME, payload);
-                return Source.REMOVE;
-            });
-        });
+        volume_down_button.clicked.connect (() => connection.send_forget (Webos.Commands.VOLUME_DOWN));
+        volume_up_button.clicked.connect (() => connection.send_forget (Webos.Commands.VOLUME_UP));
 
         mute_button.clicked.connect (() => {
+            muted = !muted;
+            update_mute_icon ();
             var payload = new Json.Object ();
-            payload.set_boolean_member ("mute", !muted);
+            payload.set_boolean_member ("mute", muted);
             connection.send_forget (Webos.Commands.SET_MUTE, payload);
         });
 
@@ -169,16 +199,30 @@ public class AppWindow : Adw.ApplicationWindow {
         stop_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_STOP));
         forward_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_FAST_FORWARD));
 
-        text_send_button.clicked.connect (send_text_from_entry);
-        text_entry.activate.connect (send_text_from_entry);
-        text_enter_button.clicked.connect (() => {
+        mode_toggle.notify["active"].connect (on_mode_changed);
+        setup_touchpad ();
+
+        keypad_dialog = new KeypadDialog ();
+        keypad_dialog.key_pressed.connect (send_pointer_button);
+        numbers_button.clicked.connect (() => keypad_dialog.present (this));
+
+        wire_color_button (red_button, "red");
+        wire_color_button (green_button, "green");
+        wire_color_button (yellow_button, "yellow");
+        wire_color_button (blue_button, "blue");
+
+        text_entry.apply.connect (send_text_from_entry);
+        text_entry.entry_activated.connect (send_text_from_entry);
+        text_enter_row.activated.connect (() => {
             connection.send_forget (Webos.Commands.SEND_ENTER, new Json.Object ());
         });
-        text_backspace_button.clicked.connect (() => {
+        text_backspace_row.activated.connect (() => {
             var payload = new Json.Object ();
             payload.set_int_member ("count", 1);
             connection.send_forget (Webos.Commands.DELETE_CHARS, payload);
         });
+
+        apps_retry_button.clicked.connect (() => load_apps ());
 
         app_flowbox.child_activated.connect ((child) => {
             var info = child.get_child ().get_data<Webos.AppInfo> ("app-info");
@@ -186,6 +230,69 @@ public class AppWindow : Adw.ApplicationWindow {
                 launch_app (info.id);
             }
         });
+    }
+
+    private void wire_color_button (Gtk.Button button, string color) {
+        button.child = ColorDots.create (color);
+        button.update_property (Gtk.AccessibleProperty.LABEL, button.tooltip_text, -1);
+        button.clicked.connect (() => send_pointer_button (color.up ()));
+    }
+
+    private void setup_touchpad () {
+        var drag = new Gtk.GestureDrag ();
+        drag.drag_begin.connect (on_touchpad_drag_begin);
+        drag.drag_update.connect (on_touchpad_drag_update);
+        drag.drag_end.connect (on_touchpad_drag_end);
+        touchpad_area.add_controller (drag);
+
+        var scroll = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.BOTH_AXES);
+        scroll.scroll.connect (on_touchpad_scroll);
+        touchpad_area.add_controller (scroll);
+
+        touchpad_area.set_can_focus (true);
+        touchpad_area.set_focusable (true);
+    }
+
+    private void on_mode_changed (GLib.Object obj, GLib.ParamSpec pspec) {
+        touchpad_mode = mode_toggle.active == 1; // 0 = dpad, 1 = touchpad
+        dpad_grid.visible = !touchpad_mode;
+        touchpad_area.visible = touchpad_mode;
+        if (touchpad_mode) {
+            touchpad_area.grab_focus ();
+        }
+    }
+
+    private void on_touchpad_drag_begin (Gtk.GestureDrag gesture, double x, double y) {
+        // Keep the page from scrolling while the finger moves the cursor.
+        gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+        // drag_update reports offsets from this point, not positions.
+        touchpad_last_x = 0;
+        touchpad_last_y = 0;
+    }
+
+    private void on_touchpad_drag_update (Gtk.GestureDrag gesture, double x, double y) {
+        if (pointer != null && pointer.is_ready) {
+            int dx = (int) x - touchpad_last_x;
+            int dy = (int) y - touchpad_last_y;
+            if (dx != 0 || dy != 0) {
+                pointer.move (dx, dy);
+                touchpad_last_x = (int) x;
+                touchpad_last_y = (int) y;
+            }
+        }
+    }
+
+    private void on_touchpad_drag_end (Gtk.GestureDrag gesture, double x, double y) {
+        // A press that did not travel is a tap.
+        if (!Gtk.drag_check_threshold (touchpad_area, 0, 0, (int) x, (int) y)) {
+            pointer?.click ();
+        }
+    }
+
+    private bool on_touchpad_scroll (double dx, double dy) {
+        // GTK scrolls down with positive dy, the TV with negative.
+        pointer?.scroll ((int) (dx * 10), (int) (-dy * 10));
+        return true;
     }
 
     private void wire_actions () {
@@ -256,30 +363,51 @@ public class AppWindow : Adw.ApplicationWindow {
         }
 
         expect_disconnect = false;
-        current_app = "";
-        current_channel = "";
-        update_now_playing ();
+        current_app_id = "";
 
         var effective_mac = mac;
         if (effective_mac == "") {
             var found = Webos.Wol.lookup_mac (host);
             if (found != null) {
                 effective_mac = found;
+            } else if (host == app_settings.get_string ("tv-host")) {
+                // A TV that is off is not in the ARP table: keep the saved MAC.
+                effective_mac = app_settings.get_string ("tv-mac");
             }
         }
         app_settings.set_string ("tv-host", host);
         app_settings.set_string ("tv-mac", effective_mac);
 
-        update_ui_state (UiState.CONNECTING, "Connecting to %s…".printf (host));
+        update_ui_state (UiState.CONNECTING, "Reaching the TV at %s…".printf (host));
         setup_dialog?.set_status ("Connecting to %s…".printf (host), true);
-        print ("webos: connecting to %s\n", host);
+        GLib.debug ("mando: connecting to %s\n", host);
 
+        do_websocket_connect (host, effective_mac);
+    }
+
+    /**
+     * Connects to the TV. If it does not answer and `mac` is known, it is
+     * probably off: wake it and try once more.
+     */
+    private void do_websocket_connect (string host, string mac) {
         connection.open.begin (host, (obj, res) => {
             try {
                 connection.open.end (res);
-                print ("webos: websocket open, register sent\n");
+                GLib.debug ("mando: websocket open, register sent\n");
             } catch (GLib.Error e) {
-                print ("webos: connect failed: %s\n", e.message);
+                GLib.debug ("mando: connect failed: %s\n", e.message);
+                if (mac != "") {
+                    Webos.Wol.send (mac, host);
+                    update_ui_state (UiState.CONNECTING, "The TV looks off. Turning it on…");
+                    GLib.Timeout.add_seconds (10, () => {
+                        // Skip if the pairing was removed or the TV changed meanwhile.
+                        if (ui_state == UiState.CONNECTING && app_settings.get_string ("tv-host") == host) {
+                            do_websocket_connect (host, "");
+                        }
+                        return Source.REMOVE;
+                    });
+                    return;
+                }
                 update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (host, e.message));
                 setup_dialog?.set_status ("Could not reach %s: %s".printf (host, e.message), false);
             }
@@ -288,49 +416,21 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void on_registered () {
         update_ui_state (UiState.CONNECTED, "");
-        setup_dialog?.close ();
-
         connection.subscribe (Webos.Commands.GET_VOLUME);
-        connection.subscribe (Webos.Commands.CURRENT_CHANNEL);
         connection.subscribe (Webos.Commands.FOREGROUND_APP);
 
         load_apps ();
+        load_inputs ();
         request_pointer ();
     }
 
     private void on_push (string uri, Json.Object payload) {
         if (uri == Webos.Commands.GET_VOLUME) {
-            var volume = payload.get_double_member_with_default ("volume", -1);
-            if (volume >= 0) {
-                updating_volume = true;
-                volume_scale.set_value (volume);
-                updating_volume = false;
-            }
             muted = payload.get_boolean_member_with_default ("muted", muted);
             update_mute_icon ();
-        } else if (uri == Webos.Commands.CURRENT_CHANNEL) {
-            var number = payload.get_string_member_with_default ("channelNumber", "");
-            if (number == "") {
-                var numeric = payload.get_int_member_with_default ("channelNumber", 0);
-                if (numeric > 0) {
-                    number = numeric.to_string ();
-                }
-            }
-            var name = payload.get_string_member_with_default ("channelName", "");
-            if (number != "") {
-                current_channel = "CH " + number + (name != "" ? " · " + name : "");
-            } else {
-                current_channel = "";
-            }
-            update_now_playing ();
         } else if (uri == Webos.Commands.FOREGROUND_APP) {
-            var app_id = payload.get_string_member_with_default ("appId", "");
-            if (app_id == "") {
-                current_app = "";
-            } else {
-                current_app = app_titles.get (app_id) ?? app_id;
-            }
-            update_now_playing ();
+            current_app_id = payload.get_string_member_with_default ("appId", "");
+            update_input_button ();
         }
     }
 
@@ -353,6 +453,7 @@ public class AppWindow : Adw.ApplicationWindow {
         }
         var payload = new Json.Object ();
         payload.set_string_member ("text", text);
+        payload.set_int_member ("replace", 0);
         connection.send_forget (Webos.Commands.SEND_TEXT, payload);
         text_entry.set_text ("");
     }
@@ -361,6 +462,15 @@ public class AppWindow : Adw.ApplicationWindow {
         var payload = new Json.Object ();
         payload.set_string_member ("id", id);
         connection.send_forget (Webos.Commands.LAUNCH_APP, payload);
+    }
+
+    private void on_status_action () {
+        var host = app_settings.get_string ("tv-host");
+        if (host != "") {
+            connect_to_tv (host, app_settings.get_string ("tv-mac"));
+        } else {
+            open_setup (false);
+        }
     }
 
     private void on_power_clicked () {
@@ -388,7 +498,7 @@ public class AppWindow : Adw.ApplicationWindow {
         var mac = app_settings.get_string ("tv-mac");
         if (mac == "") {
             show_toast ("Add your TV's MAC address in setup to wake it over Wi-Fi");
-            open_setup ();
+            open_setup (true);
             return;
         }
 
@@ -409,30 +519,195 @@ public class AppWindow : Adw.ApplicationWindow {
     // ------------------------------------------------------------------
 
     private void load_apps () {
+        if (!connection.is_connected) {
+            return;
+        }
         apps_stack.visible_child_name = "spinner";
 
         connection.send.begin (Webos.Commands.LIST_APPS, null, (obj, res) => {
             try {
                 var payload = connection.send.end (res);
+                var node = new Json.Node (Json.NodeType.OBJECT);
+                node.set_object (payload);
+                var json = Json.to_string (node, false);
+                GLib.debug ("mando: listApps: %s\n", json.length > 400 ? json.substring (0, 400) : json);
                 var launch_points = payload.get_array_member ("launchPoints");
+                if (launch_points == null) {
+                    apps_stack.visible_child_name = "empty";
+                    return;
+                }
                 var model = new GLib.ListStore (typeof (Webos.AppInfo));
 
                 for (uint i = 0; i < launch_points.get_length (); i++) {
                     var item = launch_points.get_object_element (i);
                     var id = item.get_string_member_with_default ("id", "");
                     if (id == "") {
+                        id = item.get_string_member_with_default ("appId", "");
+                    }
+                    if (id == "") {
                         continue;
                     }
                     var title = item.get_string_member_with_default ("title", id);
                     var icon = item.get_string_member_with_default ("icon", "");
+                    if (icon == "") {
+                        icon = item.get_string_member_with_default ("largeIcon", "");
+                    }
                     app_titles[id] = title;
                     model.append (new Webos.AppInfo (id, title, icon));
                 }
 
                 app_flowbox.bind_model (model, make_app_tile);
                 apps_stack.visible_child_name = model.n_items > 0 ? "apps" : "empty";
+                rebuild_input_popover ();
+                update_input_button ();
             } catch (GLib.Error e) {
+                GLib.debug ("mando: listApps failed: %s\n", e.message);
                 apps_stack.visible_child_name = "empty";
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // TV inputs (Live TV + external ports)
+    // ------------------------------------------------------------------
+
+    private void load_inputs () {
+        if (!connection.is_connected) {
+            return;
+        }
+
+        connection.send.begin (Webos.Commands.EXTERNAL_INPUTS, null, (obj, res) => {
+            try {
+                var payload = connection.send.end (res);
+                var devices = payload.get_array_member ("devices");
+                var loaded = new GenericArray<TvInput> ();
+                loaded.add (new TvInput ("Live TV", Webos.Commands.LIVE_TV_APP, "", true, true));
+
+                var parsed = new GenericArray<TvInput> ();
+                if (devices != null) {
+                    for (uint i = 0; i < devices.get_length (); i++) {
+                        var device = devices.get_object_element (i);
+                        var input_id = device.get_string_member_with_default ("id", "");
+                        var app_id = device.get_string_member_with_default ("appId", "");
+                        if (input_id == "" || app_id == "") {
+                            continue;
+                        }
+                        var label = device.get_string_member_with_default ("label", input_id);
+                        if (label == "") {
+                            label = input_id;
+                        }
+                        var connected = device.get_boolean_member_with_default ("connected", false);
+                        parsed.add (new TvInput (label, app_id, input_id, connected, false));
+                    }
+                }
+
+                // Live TV first, then HDMI ports, then any other inputs.
+                for (int pass = 0; pass < 2; pass++) {
+                    foreach (var input in parsed) {
+                        var is_hdmi = input.input_id.has_prefix ("HDMI_");
+                        if ((pass == 0) == is_hdmi) {
+                            loaded.add (input);
+                        }
+                    }
+                }
+
+                inputs = loaded;
+                rebuild_input_popover ();
+                update_input_button ();
+            } catch (GLib.Error e) {
+                GLib.debug ("mando: getExternalInputList failed: %s\n", e.message);
+            }
+        });
+    }
+
+    private string input_label (TvInput input) {
+        if (input.is_live) {
+            var title = app_titles.get (input.app_id);
+            if (title != null && title != "") {
+                return title;
+            }
+        }
+        return input.label;
+    }
+
+    private void update_input_button () {
+        foreach (var input in inputs) {
+            if (input.app_id == current_app_id) {
+                input_button.label = input_label (input);
+                return;
+            }
+        }
+        input_button.label = "Inputs";
+    }
+
+    private void rebuild_input_popover () {
+        Gtk.Widget? child = input_listbox.get_first_child ();
+        while (child != null) {
+            var next = child.get_next_sibling ();
+            input_listbox.remove (child);
+            child = next;
+        }
+
+        foreach (var input in inputs) {
+            var row = new Gtk.ListBoxRow ();
+            row.selectable = false;
+            row.activatable = true;
+            var available = input.is_live || input.connected || input.app_id == current_app_id;
+            row.sensitive = available;
+
+            var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 10);
+            box.margin_top = 8;
+            box.margin_bottom = 8;
+            box.margin_start = 10;
+            box.margin_end = 10;
+
+            var label = new Gtk.Label (input_label (input));
+            label.hexpand = true;
+            label.xalign = 0;
+            label.ellipsize = Pango.EllipsizeMode.END;
+            label.max_width_chars = 20;
+            box.append (label);
+
+            if (input.app_id == current_app_id) {
+                box.append (new Gtk.Image.from_icon_name ("object-select-symbolic"));
+            } else if (!available) {
+                var unavailable = new Gtk.Label ("Unavailable");
+                unavailable.add_css_class ("dim-label");
+                unavailable.add_css_class ("caption");
+                box.append (unavailable);
+            }
+
+            row.child = box;
+            row.update_property (Gtk.AccessibleProperty.LABEL, input_label (input), -1);
+            row.set_data<TvInput> ("input", input);
+            input_listbox.append (row);
+        }
+    }
+
+    private void on_input_row_activated (Gtk.ListBoxRow row) {
+        var input = row.get_data<TvInput> ("input");
+        if (input == null) {
+            return;
+        }
+        switch_input (input);
+    }
+
+    private void switch_input (TvInput input) {
+        input_popover.popdown ();
+        if (input.app_id == current_app_id) {
+            return;
+        }
+        if (input.is_live) {
+            launch_app (input.app_id);
+            return;
+        }
+        var payload = new Json.Object ();
+        payload.set_string_member ("inputId", input.input_id);
+        connection.send.begin (Webos.Commands.SWITCH_INPUT, payload, (obj, res) => {
+            try {
+                connection.send.end (res);
+            } catch (GLib.Error e) {
+                show_toast ("Could not switch input: %s".printf (e.message));
             }
         });
     }
@@ -464,9 +739,10 @@ public class AppWindow : Adw.ApplicationWindow {
         child.set_data<Webos.AppInfo> ("app-info", info);
 
         if (info.icon_url != "") {
-            info.load_icon.begin ((paintable) => {
-                if (paintable != null) {
-                    image.paintable = (Gdk.Paintable) paintable;
+            info.load_icon.begin ((obj, res) => {
+                var texture = info.load_icon.end (res);
+                if (texture != null) {
+                    image.paintable = texture;
                 }
             });
         }
@@ -484,6 +760,7 @@ public class AppWindow : Adw.ApplicationWindow {
             try {
                 var payload = connection.send.end (res);
                 var path = payload.get_string_member_with_default ("socketPath", "");
+                GLib.debug ("mando: pointer socket path: '%s'\n", path);
                 if (path == "") {
                     return;
                 }
@@ -492,12 +769,13 @@ public class AppWindow : Adw.ApplicationWindow {
                     try {
                         new_pointer.open.end (r2);
                         pointer = new_pointer;
+                        GLib.debug ("mando: pointer socket open\n");
                     } catch (GLib.Error e) {
-                        // Cursor navigation stays unavailable.
+                        GLib.debug ("mando: pointer socket failed: %s\n", e.message);
                     }
                 });
             } catch (GLib.Error e) {
-                // Cursor navigation stays unavailable.
+                GLib.debug ("mando: pointer request failed: %s\n", e.message);
             }
         });
     }
@@ -506,15 +784,22 @@ public class AppWindow : Adw.ApplicationWindow {
     // Setup dialog
     // ------------------------------------------------------------------
 
-    private void open_setup () {
+    private void open_setup (bool settings) {
         if (setup_dialog == null) {
             setup_dialog = new SetupDialog ();
             setup_dialog.connect_requested.connect ((host, mac) => {
                 // Close the dialog so the window shows the connection state.
-                setup_dialog.close ();
+                if (setup_dialog.visible) {
+                    setup_dialog.close ();
+                }
                 connect_to_tv (host, mac);
             });
         }
+        setup_dialog.prepare (
+            settings ? "Settings" : "Set Up TV",
+            app_settings.get_string ("tv-host"),
+            app_settings.get_string ("tv-mac")
+        );
         setup_dialog.set_status ("Enter the TV address or search the network.", false);
         setup_dialog.present (this);
     }
@@ -541,9 +826,10 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_page.icon_name = "network-wireless-symbolic";
                 status_page.title = "Connecting";
                 status_page.description = message;
-                status_page_button.sensitive = false;
-                status_spinner.visible = true;
-                status_content.icon_name = "network-wireless-offline-symbolic";
+                status_busy_box.visible = true;
+                status_spinner_label.label = "Connecting…";
+                status_page_button.visible = false;
+                status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = "Connecting…";
                 power_button.tooltip_text = "Power";
                 break;
@@ -551,12 +837,13 @@ public class AppWindow : Adw.ApplicationWindow {
             case UiState.PAIRING:
                 status_page.visible = true;
                 main_box.visible = false;
-                status_page.icon_name = "network-wireless-symbolic";
-                status_page.title = "Pairing";
+                status_page.icon_name = "dialog-password-symbolic";
+                status_page.title = "Confirm Pairing";
                 status_page.description = message;
-                status_page_button.sensitive = false;
-                status_spinner.visible = true;
-                status_content.icon_name = "network-wireless-offline-symbolic";
+                status_busy_box.visible = true;
+                status_spinner_label.label = "Waiting for confirmation on TV…";
+                status_page_button.visible = false;
+                status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = "Pairing…";
                 power_button.tooltip_text = "Power";
                 break;
@@ -567,9 +854,10 @@ public class AppWindow : Adw.ApplicationWindow {
                 main_box.visible = false;
                 status_page.icon_name = "network-wireless-offline-symbolic";
                 status_page.title = "Not Connected";
-                status_page.description = message != "" ? message : "Connect to an LG WebOS TV on your network.";
-                status_page_button.sensitive = true;
-                status_spinner.visible = false;
+                status_page.description = message != "" ? message : "Connect to an LG webOS TV on your network.";
+                status_busy_box.visible = false;
+                status_page_button.visible = true;
+                status_page_button.label = app_settings.get_string ("tv-host") != "" ? "Retry" : "Set Up TV";
                 status_content.icon_name = "network-wireless-offline-symbolic";
                 status_content.label = "Not connected";
                 power_button.tooltip_text = "Power on";
@@ -579,23 +867,11 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void update_mute_icon () {
         if (muted) {
-            mute_button.icon_name = "audio-volume-muted-symbolic";
+            mute_button.add_css_class ("suggested-action");
             mute_button.tooltip_text = "Unmute";
         } else {
-            mute_button.icon_name = "audio-volume-high-symbolic";
+            mute_button.remove_css_class ("suggested-action");
             mute_button.tooltip_text = "Mute";
-        }
-    }
-
-    private void update_now_playing () {
-        if (current_channel != "" && current_app != "") {
-            now_playing_label.label = current_channel + "  ·  " + current_app;
-        } else if (current_channel != "") {
-            now_playing_label.label = current_channel;
-        } else if (current_app != "") {
-            now_playing_label.label = current_app;
-        } else {
-            now_playing_label.label = "–";
         }
     }
 

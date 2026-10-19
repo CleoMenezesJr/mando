@@ -11,10 +11,5 @@
       <summary>TV MAC address</summary>
       <description>MAC address used to wake the TV with Wake-on-LAN.</description>
     </key>
-    <key name="tv-name" type="s">
-      <default>''</default>
-      <summary>TV name</summary>
-      <description>Friendly name shown for the TV.</description>
-    </key>
   </schema>
 </schemalist>

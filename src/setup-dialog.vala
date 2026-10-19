@@ -52,7 +52,8 @@ public class SetupDialog : Adw.Dialog {
 
         mac_row = new Adw.EntryRow ();
         mac_row.title = "TV MAC address (optional)";
-        mac_row.show_apply_button = false;
+        mac_row.show_apply_button = true;
+        mac_row.apply.connect (on_apply);
 
         manual_row = new Adw.ExpanderRow ();
         manual_row.title = "Manual Setup";
@@ -93,8 +94,20 @@ public class SetupDialog : Adw.Dialog {
         status_label.label = message;
     }
 
+    public void prepare (string title, string host, string mac) {
+        this.title = title;
+        host_row.text = host;
+        mac_row.text = mac;
+        manual_row.expanded = host != "" || mac != "";
+    }
+
     private void on_apply () {
-        connect_requested (host_row.text.strip (), mac_row.text.strip ());
+        var host = host_row.text.strip ();
+        if (host == "") {
+            set_status ("Enter the TV IP address.", false);
+            return;
+        }
+        connect_requested (host, mac_row.text.strip ());
     }
 
     private async void find_tvs () {
@@ -135,7 +148,7 @@ public class SetupDialog : Adw.Dialog {
             string found_host = tv.host;
             string found_location = tv.location;
             row.activated.connect (() => {
-                print ("webos: TV row activated: %s\n", found_host);
+                GLib.debug ("mando: TV row activated: %s\n", found_host);
                 connect_requested (found_host, "");
             });
 

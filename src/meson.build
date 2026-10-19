@@ -8,6 +8,8 @@ sources = files (
     'application.vala',
     'window.vala',
     'setup-dialog.vala',
+    'keypad-dialog.vala',
+    'color-dots.vala',
     'webos/connection.vala',
     'webos/commands.vala',
     'webos/pointer.vala',
@@ -18,7 +20,7 @@ sources = files (
 
 deps = [
     dependency ('gtk4'),
-    dependency ('libadwaita-1', version: '>= 1.4'),
+    dependency ('libadwaita-1', version: '>= 1.7'),
     dependency ('libsoup-3.0'),
     dependency ('json-glib-1.0'),
     dependency ('libsecret-1'),
