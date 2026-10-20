@@ -48,3 +48,15 @@ executable (
     install: true,
     kwargs: exe_kwargs,
 )
+
+test (
+    'protocol',
+    executable (
+        'protocol-test',
+        'protocol-test.vala',
+        'webos/commands.vala',
+        'webos/discovery.vala',
+        dependencies: [dependency ('gio-2.0'), dependency ('libsoup-3.0')],
+        build_by_default: false,
+    ),
+)
