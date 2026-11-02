@@ -4,20 +4,28 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Mando</name>
-  <summary>Control your LG WebOS TV</summary>
-  <developer_name>Cleo Menezes Jr.</developer_name>
+  <summary>Remote for LG WebOS TVs</summary>
+  <developer id="io.github.cleomenezesjr">
+    <name>Cleo Menezes Jr.</name>
+  </developer>
   <description>
-    <p>Mando turns your computer into a remote control for LG WebOS televisions, over the local network.</p>
+    <p>Mando is a remote control for LG WebOS televisions, connecting over the local network.</p>
+    <p>No cloud, no account, no telemetry — just your TV and this app.</p>
     <p>Features:</p>
     <ul>
-      <li>Pair once with your TV; reconnect automatically afterwards</li>
-      <li>Volume, channels and media playback controls</li>
-      <li>Navigation pad, back and home buttons</li>
+      <li>Pair once; the TV remembers the app afterwards</li>
+      <li>Volume, channels, and media playback controls</li>
+      <li>Navigation pad, Back and Home buttons</li>
       <li>Launch any installed app from a grid</li>
-      <li>Type text on the TV</li>
-      <li>Power off, and power on with Wake-on-LAN</li>
+      <li>Type text on the TV (focus a field there first)</li>
+      <li>Power off; power on with Wake-on-LAN</li>
       <li>Automatic TV discovery on the local network</li>
+      <li>Touchpad mode for cursor control</li>
+      <li>Number pad and color buttons (Red, Green, Yellow, Blue)</li>
     </ul>
+    <p>Requires an LG TV running webOS 3.0+ on the same network.</p>
+    <p>For power-on: enable Mobile TV On / Turn on via Wi-Fi (General -&gt; Devices -&gt; TV Management) on the TV.</p>
+    <p>Mando is not affiliated with or endorsed by LG Electronics Inc. "webOS" is a trademark of LG Electronics Inc.</p>
   </description>
   <launchable type="desktop-id">io.github.cleomenezesjr.Mando.desktop</launchable>
   <provides>
@@ -29,17 +37,19 @@
     <control>touch</control>
   </recommends>
   <releases>
-    <release version="0.1.0" date="2026-12-21">
+    <release version="0.1.0" date="2026-12-22">
       <description>
-        <p>First development release.</p>
+        <p>Initial release.</p>
       </description>
     </release>
   </releases>
   <content_rating type="oars-1.1"/>
   <url type="homepage">https://github.com/CleoMenezesJr/mando</url>
   <url type="bugtracker">https://github.com/CleoMenezesJr/mando/issues</url>
+  <url type="help">https://github.com/CleoMenezesJr/mando#readme</url>
+  <url type="donation">https://github.com/sponsors/CleoMenezesJr</url>
   <branding>
-    <color type="primary" scheme_preference="light">#a689ff</color>
-    <color type="primary" scheme_preference="dark">#4636a3</color>
+    <color type="primary" scheme_preference="light">#3584e4</color>
+    <color type="primary" scheme_preference="dark">#81d0ff</color>
   </branding>
 </component>
