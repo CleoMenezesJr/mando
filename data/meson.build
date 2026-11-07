@@ -28,3 +28,14 @@ install_data (
     'icons' / 'hicolor' / 'symbolic' / 'apps' / (app_id + '-symbolic.svg'),
     install_dir: get_option ('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps',
 )
+
+install_data (
+    '..' / 'NOTICE',
+    install_dir: get_option ('datadir') / 'metainfo',
+    rename: app_id + '.NOTICE'
+)
+install_data (
+    '..' / 'LICENSE',
+    install_dir: get_option ('datadir') / 'metainfo',
+    rename: app_id + '.LICENSE'
+)
