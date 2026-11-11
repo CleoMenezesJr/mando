@@ -5,7 +5,7 @@ builddir/
 .flatpak-user-build/
 .flatpak-user-repo/
 .pixiewood/
-subprojects/
+/subprojects/
 apks/
 requirements.txt
 vapi/

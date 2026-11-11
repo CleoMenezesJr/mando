@@ -12,7 +12,7 @@ protocol directly, over the local network. No cloud, no account, no telemetry.
 ## Features
 
 - Pair once; the TV remembers the app afterwards
-- Volume (slider + mute), channels, media transport controls
+- Volume (+/− and mute), channels, media transport controls
 - Navigation pad, Back and Home via the TV pointer socket
 - App grid with real icons; launch anything
 - Type text on the TV (focus a field there first)
