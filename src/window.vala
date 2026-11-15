@@ -225,7 +225,7 @@ public class AppWindow : Adw.ApplicationWindow {
         apps_retry_button.clicked.connect (() => load_apps ());
 
         app_flowbox.child_activated.connect ((child) => {
-            var info = child.get_child ().get_data<Webos.AppInfo> ("app-info");
+            var info = child.get_data<Webos.AppInfo> ("app-info");
             if (info != null) {
                 launch_app (info.id);
             }

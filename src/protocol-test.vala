@@ -7,5 +7,6 @@ void main () {
     assert (Webos.Commands.SEND_ENTER == "ssap://com.webos.service.ime/sendEnterKey");
     assert (Webos.Commands.DELETE_CHARS == "ssap://com.webos.service.ime/deleteCharacters");
     assert (Webos.Commands.POINTER_SOCKET == "ssap://com.webos.service.networkinput/getPointerInputSocket");
+    assert (Webos.Commands.LAUNCH_APP == "ssap://system.launcher/launch");
     assert (Webos.Commands.LIVE_TV_APP == "com.webos.app.livetv");
 }

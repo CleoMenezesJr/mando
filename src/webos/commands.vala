@@ -27,7 +27,7 @@ namespace Webos {
         public const string POWER_OFF = "ssap://system/turnOff";
 
         public const string LIVE_TV_APP = "com.webos.app.livetv";
-        public const string LAUNCH_APP = "ssap://system.launcher/open";
+        public const string LAUNCH_APP = "ssap://system.launcher/launch";
         public const string LIST_APPS = "ssap://com.webos.applicationManager/listLaunchPoints";
         public const string FOREGROUND_APP = "ssap://com.webos.applicationManager/getForegroundAppInfo";
 
