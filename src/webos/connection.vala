@@ -50,15 +50,22 @@ namespace Webos {
          * Connects to the TV and starts registration. Returns after the
          * register request is sent; the outcome arrives via signals.
          */
-        public async void open (string host) throws GLib.Error {
+        public async void open (string host, GLib.Cancellable cancellable) throws GLib.Error {
+            var key = yield Keyring.load (host);
+            var conn = yield connect_ws (host, cancellable);
+            cancellable.set_error_if_cancelled ();
+
             this.host = host;
+            client_key = key;
             register_emitted_pairing = false;
-            client_key = yield Keyring.load (host);
-            yield connect_ws ();
+            ws = conn;
+            ws.message.connect (on_message);
+            ws.closed.connect (() => { cleanup ("Connection closed"); });
+            ws.error.connect ((e) => { cleanup (e.message); });
             send_register ();
         }
 
-        private async void connect_ws () throws GLib.Error {
+        private async Soup.WebsocketConnection connect_ws (string host, GLib.Cancellable cancellable) throws GLib.Error {
             Soup.WebsocketConnection? conn = null;
             GLib.Error last_error = null;
 
@@ -72,7 +79,9 @@ namespace Webos {
                     var msg = new Soup.Message ("GET", url);
                     // The TV uses a self-signed certificate.
                     msg.accept_certificate.connect (() => { return true; });
-                    conn = yield session.websocket_connect_async (msg, null, new string[] {}, GLib.Priority.DEFAULT, null);
+                    conn = yield session.websocket_connect_async (
+                        msg, null, new string[] {}, GLib.Priority.DEFAULT, cancellable
+                    );
                     break;
                 } catch (GLib.Error e) {
                     last_error = e;
@@ -84,10 +93,7 @@ namespace Webos {
                 throw last_error != null ? last_error : new GLib.IOError.CONNECTION_REFUSED ("Could not reach the TV");
             }
 
-            ws = conn;
-            ws.message.connect (on_message);
-            ws.closed.connect (() => { cleanup ("Connection closed"); });
-            ws.error.connect ((e) => { cleanup (e.message); });
+            return conn;
         }
 
         private void send_register () {
@@ -386,6 +392,7 @@ namespace Webos {
                 ws.close (1000, "bye");
                 ws = null;
             }
+            cleanup ("Connection closed");
         }
 
         private Json.Object build_request (string type, string uri, string id, Json.Object? payload) {

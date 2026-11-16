@@ -75,6 +75,7 @@ public class AppWindow : Adw.ApplicationWindow {
     private KeypadDialog? keypad_dialog = null;
 
     private UiState ui_state = UiState.DISCONNECTED;
+    private GLib.Cancellable attempt = new GLib.Cancellable ();
     private bool expect_disconnect = false;
     private bool muted = false;
     private bool touchpad_mode = false;
@@ -300,7 +301,6 @@ public class AppWindow : Adw.ApplicationWindow {
         reconnect_action.activate.connect (() => {
             var host = app_settings.get_string ("tv-host");
             if (host != "") {
-                connection.disconnect_ws ();
                 connect_to_tv (host);
             }
         });
@@ -308,8 +308,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
         var forget_action = new GLib.SimpleAction ("forget", null);
         forget_action.activate.connect (() => {
-            expect_disconnect = true;
-            var host = connection.host;
+            attempt.cancel ();
+            var host = app_settings.get_string ("tv-host");
             Webos.Keyring.clear.begin (host, (obj, res) => {
                 try {
                     Webos.Keyring.clear.end (res);
@@ -358,10 +358,15 @@ public class AppWindow : Adw.ApplicationWindow {
     // ------------------------------------------------------------------
 
     public void connect_to_tv (string host, string mac = "") {
-        if (ui_state == UiState.CONNECTING || ui_state == UiState.PAIRING) {
+        var busy = ui_state == UiState.CONNECTING || ui_state == UiState.PAIRING;
+        if (busy && host == app_settings.get_string ("tv-host")) {
             return;
         }
 
+        attempt.cancel ();
+        attempt = new GLib.Cancellable ();
+        connection.disconnect_ws ();
+        pointer = null;
         expect_disconnect = false;
         current_app_id = "";
 
@@ -390,18 +395,21 @@ public class AppWindow : Adw.ApplicationWindow {
      * probably off: wake it and try once more.
      */
     private void do_websocket_connect (string host, string mac) {
-        connection.open.begin (host, (obj, res) => {
+        var cancellable = attempt;
+        connection.open.begin (host, cancellable, (obj, res) => {
             try {
                 connection.open.end (res);
                 GLib.debug ("mando: websocket open, register sent\n");
             } catch (GLib.Error e) {
+                if (cancellable.is_cancelled ()) {
+                    return;
+                }
                 GLib.debug ("mando: connect failed: %s\n", e.message);
                 if (mac != "") {
                     Webos.Wol.send (mac, host);
                     update_ui_state (UiState.CONNECTING, "The TV looks off. Turning it on…");
                     GLib.Timeout.add_seconds (10, () => {
-                        // Skip if the pairing was removed or the TV changed meanwhile.
-                        if (ui_state == UiState.CONNECTING && app_settings.get_string ("tv-host") == host) {
+                        if (!cancellable.is_cancelled ()) {
                             do_websocket_connect (host, "");
                         }
                         return Source.REMOVE;
