@@ -104,6 +104,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
         input_popover = new Gtk.Popover ();
         input_popover.child = input_listbox;
+        input_popover.map.connect (load_inputs);
         input_button.popover = input_popover;
 
         // Adaptive view switching, per the HIG: a wide switcher in the
@@ -438,6 +439,7 @@ public class AppWindow : Adw.ApplicationWindow {
             update_mute_icon ();
         } else if (uri == Webos.Commands.FOREGROUND_APP) {
             current_app_id = payload.get_string_member_with_default ("appId", "");
+            rebuild_input_popover ();
             update_input_button ();
         }
     }
