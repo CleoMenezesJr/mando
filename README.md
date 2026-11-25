@@ -71,8 +71,8 @@ Requirements: pixiewood installed, Android SDK, meson ≥ 1.9.
   the session; close it or use *Forget Pairing* and pair again.
 - **Wake doesn't work**: enable *Mobile TV On* on the TV; wired Ethernet is the
   most reliable.
-- **Cursor buttons do nothing**: the pointer socket needs a reconnect after
-  the TV sleeps; reconnect the app.
+- **Cursor buttons do nothing**: press one again; the app reopens the cursor
+  connection if the TV closed it.
 
 ## License
 

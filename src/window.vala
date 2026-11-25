@@ -453,6 +453,7 @@ public class AppWindow : Adw.ApplicationWindow {
             pointer.button (key);
         } else {
             show_toast ("The TV cursor is not ready yet");
+            request_pointer ();
         }
     }
 
