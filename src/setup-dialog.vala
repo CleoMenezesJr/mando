@@ -107,7 +107,12 @@ public class SetupDialog : Adw.Dialog {
             set_status ("Enter the TV IP address.", false);
             return;
         }
-        connect_requested (host, mac_row.text.strip ());
+        var mac = mac_row.text.strip ();
+        if (mac != "" && !Webos.Wol.is_mac (mac)) {
+            set_status ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF.", false);
+            return;
+        }
+        connect_requested (host, mac);
     }
 
     private async void find_tvs () {

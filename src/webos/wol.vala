@@ -140,7 +140,7 @@ namespace Webos {
             return result;
         }
 
-        private static bool is_mac (string value) {
+        public static bool is_mac (string value) {
             var clean = value.replace (":", "").replace ("-", "");
             if (clean.length != 12) {
                 return false;
