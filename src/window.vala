@@ -291,9 +291,10 @@ public class AppWindow : Adw.ApplicationWindow {
         }
     }
 
-    private bool on_touchpad_scroll (double dx, double dy) {
+    private bool on_touchpad_scroll (Gtk.EventControllerScroll controller, double dx, double dy) {
         // GTK scrolls down with positive dy, the TV with negative.
-        pointer?.scroll ((int) (dx * 10), (int) (-dy * 10));
+        var step = controller.get_unit () == Gdk.ScrollUnit.WHEEL ? 10 : 1;
+        pointer?.scroll ((int) (dx * step), (int) (-dy * step));
         return true;
     }
 
