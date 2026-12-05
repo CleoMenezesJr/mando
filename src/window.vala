@@ -79,6 +79,7 @@ public class AppWindow : Adw.ApplicationWindow {
     private bool expect_disconnect = false;
     private bool muted = false;
     private bool touchpad_mode = false;
+    private bool touchpad_dragged = false;
     private int touchpad_last_x = 0;
     private int touchpad_last_y = 0;
 
@@ -268,11 +269,15 @@ public class AppWindow : Adw.ApplicationWindow {
         // Keep the page from scrolling while the finger moves the cursor.
         gesture.set_state (Gtk.EventSequenceState.CLAIMED);
         // drag_update reports offsets from this point, not positions.
+        touchpad_dragged = false;
         touchpad_last_x = 0;
         touchpad_last_y = 0;
     }
 
     private void on_touchpad_drag_update (Gtk.GestureDrag gesture, double x, double y) {
+        if (Gtk.drag_check_threshold (touchpad_area, 0, 0, (int) x, (int) y)) {
+            touchpad_dragged = true;
+        }
         if (pointer != null && pointer.is_ready) {
             int dx = (int) x - touchpad_last_x;
             int dy = (int) y - touchpad_last_y;
@@ -285,8 +290,7 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void on_touchpad_drag_end (Gtk.GestureDrag gesture, double x, double y) {
-        // A press that did not travel is a tap.
-        if (!Gtk.drag_check_threshold (touchpad_area, 0, 0, (int) x, (int) y)) {
+        if (!touchpad_dragged) {
             pointer?.click ();
         }
     }
