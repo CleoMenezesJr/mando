@@ -6,17 +6,21 @@
   <menu id="primary_menu">
     <section>
       <item>
-        <attribute name="label">Reconnect</attribute>
+        <attribute name="label">_Reconnect</attribute>
         <attribute name="action">win.reconnect</attribute>
       </item>
       <item>
-        <attribute name="label">Forget Pairing</attribute>
+        <attribute name="label">_Forget Pairing</attribute>
         <attribute name="action">win.forget</attribute>
       </item>
     </section>
     <section>
       <item>
-        <attribute name="label">About</attribute>
+        <attribute name="label">TV _Settings</attribute>
+        <attribute name="action">win.settings</attribute>
+      </item>
+      <item>
+        <attribute name="label">_About Mando</attribute>
         <attribute name="action">app.about</attribute>
       </item>
     </section>
@@ -70,12 +74,11 @@
               </object>
             </child>
             <child type="end">
-              <object class="GtkButton" id="settings_button">
-                <property name="icon-name">emblem-system-symbolic</property>
-                <property name="tooltip-text">Settings</property>
-                <style>
-                  <class name="flat"/>
-                </style>
+              <object class="GtkMenuButton" id="menu_button">
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="tooltip-text">Menu</property>
+                <property name="menu-model">primary_menu</property>
+                <property name="primary">true</property>
               </object>
             </child>
             <child type="end">
@@ -85,13 +88,6 @@
                 <style>
                   <class name="flat"/>
                 </style>
-              </object>
-            </child>
-            <child type="end">
-              <object class="GtkMenuButton" id="menu_button">
-                <property name="icon-name">open-menu-symbolic</property>
-                <property name="tooltip-text">Menu</property>
-                <property name="menu-model">primary_menu</property>
               </object>
             </child>
           </object>

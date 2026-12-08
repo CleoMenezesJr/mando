@@ -14,6 +14,7 @@ public class App : Adw.Application {
         quit_action.activate.connect (() => quit ());
         add_action (quit_action);
         set_accels_for_action ("app.quit", {"<Primary>q"});
+        set_accels_for_action ("win.settings", {"<Primary>comma"});
 
         var about_action = new GLib.SimpleAction ("about", null);
         about_action.activate.connect (show_about);

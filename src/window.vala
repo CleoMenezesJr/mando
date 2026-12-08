@@ -20,7 +20,6 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Adw.ViewSwitcherBar bottom_switcher_bar;
     [GtkChild] private unowned Adw.ButtonContent status_content;
     [GtkChild] private unowned Gtk.Button status_button;
-    [GtkChild] private unowned Gtk.Button settings_button;
     [GtkChild] private unowned Gtk.Button power_button;
     [GtkChild] private unowned Gtk.MenuButton input_button;
     [GtkChild] private unowned Adw.ToastOverlay toast_overlay;
@@ -169,7 +168,6 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void wire_buttons () {
         status_button.clicked.connect (() => open_setup (false));
-        settings_button.clicked.connect (() => open_setup (true));
         status_page_button.clicked.connect (on_status_action);
 
         power_button.clicked.connect (on_power_clicked);
@@ -303,6 +301,10 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void wire_actions () {
+        var settings_action = new GLib.SimpleAction ("settings", null);
+        settings_action.activate.connect (() => open_setup (true));
+        add_action (settings_action);
+
         var reconnect_action = new GLib.SimpleAction ("reconnect", null);
         reconnect_action.activate.connect (() => {
             var host = app_settings.get_string ("tv-host");
