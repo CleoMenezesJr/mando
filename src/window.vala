@@ -23,6 +23,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button power_button;
     [GtkChild] private unowned Gtk.MenuButton input_button;
     [GtkChild] private unowned Adw.ToastOverlay toast_overlay;
+    [GtkChild] private unowned Gtk.Stack content_stack;
     [GtkChild] private unowned Gtk.Box main_box;
     [GtkChild] private unowned Adw.StatusPage status_page;
     [GtkChild] private unowned Gtk.Button status_page_button;
@@ -31,6 +32,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button mute_button;
     [GtkChild] private unowned Gtk.Button volume_down_button;
     [GtkChild] private unowned Gtk.Button volume_up_button;
+    [GtkChild] private unowned Gtk.Stack mode_stack;
     [GtkChild] private unowned Gtk.Grid dpad_grid;
     [GtkChild] private unowned Gtk.DrawingArea touchpad_area;
     [GtkChild] private unowned Adw.ToggleGroup mode_toggle;
@@ -77,7 +79,6 @@ public class AppWindow : Adw.ApplicationWindow {
     private GLib.Cancellable attempt = new GLib.Cancellable ();
     private bool expect_disconnect = false;
     private bool muted = false;
-    private bool touchpad_mode = false;
     private bool touchpad_dragged = false;
     private int touchpad_last_x = 0;
     private int touchpad_last_y = 0;
@@ -255,11 +256,11 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void on_mode_changed (GLib.Object obj, GLib.ParamSpec pspec) {
-        touchpad_mode = mode_toggle.active == 1; // 0 = dpad, 1 = touchpad
-        dpad_grid.visible = !touchpad_mode;
-        touchpad_area.visible = touchpad_mode;
-        if (touchpad_mode) {
+        if (mode_toggle.active_name == "touchpad") {
+            mode_stack.visible_child = touchpad_area;
             touchpad_area.grab_focus ();
+        } else {
+            mode_stack.visible_child = dpad_grid;
         }
     }
 
@@ -754,6 +755,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
         var child = new Gtk.FlowBoxChild ();
         child.child = box;
+        child.add_css_class ("app-tile");
         child.set_data<Webos.AppInfo> ("app-info", info);
 
         if (info.icon_url != "") {
@@ -831,16 +833,14 @@ public class AppWindow : Adw.ApplicationWindow {
 
         switch (state) {
             case UiState.CONNECTED:
-                status_page.visible = false;
-                main_box.visible = true;
+                content_stack.visible_child = main_box;
                 status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = connection.host != "" ? connection.host : "Connected";
                 power_button.tooltip_text = "Power off";
                 break;
 
             case UiState.CONNECTING:
-                status_page.visible = true;
-                main_box.visible = false;
+                content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-symbolic";
                 status_page.title = "Connecting";
                 status_page.description = message;
@@ -853,8 +853,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 break;
 
             case UiState.PAIRING:
-                status_page.visible = true;
-                main_box.visible = false;
+                content_stack.visible_child = status_page;
                 status_page.icon_name = "dialog-password-symbolic";
                 status_page.title = "Confirm Pairing";
                 status_page.description = message;
@@ -868,8 +867,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
             case UiState.DISCONNECTED:
             default:
-                status_page.visible = true;
-                main_box.visible = false;
+                content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-offline-symbolic";
                 status_page.title = "Not Connected";
                 status_page.description = message != "" ? message : "Connect to an LG webOS TV on your network.";
