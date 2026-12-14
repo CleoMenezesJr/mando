@@ -30,3 +30,32 @@ button.color-button:active { background-color: color-mix(in srgb, var(--button-c
 }
 
 .touchpad:focus { border-color: var(--accent-color); }
+
+box:not(.linked) > button.circular,
+grid > button.circular,
+button.pill,
+button.color-button {
+  transition: transform 150ms ease-out, background-color 200ms ease-out;
+}
+
+box:not(.linked) > button.circular:active,
+grid > button.circular:active,
+button.pill:active,
+button.color-button:active {
+  transform: scale(0.92);
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+
+.app-tile { animation: tile-in 350ms ease-out backwards; }
+.app-tile:nth-child(3n + 2) { animation-delay: 60ms; }
+.app-tile:nth-child(3n) { animation-delay: 120ms; }
+
+.app-tile image { transition: transform 200ms ease-out; }
+.app-tile:hover image { transform: scale(1.1); }
+.app-tile:active image { transform: scale(0.95); }
