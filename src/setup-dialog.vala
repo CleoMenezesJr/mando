@@ -90,7 +90,7 @@ public class SetupDialog : Adw.Dialog {
         find_tvs.begin ();
     }
 
-    public void set_status (string message, bool busy) {
+    public void set_status (string message) {
         status_label.label = message;
     }
 
@@ -104,12 +104,12 @@ public class SetupDialog : Adw.Dialog {
     private void on_apply () {
         var host = host_row.text.strip ();
         if (host == "") {
-            set_status ("Enter the TV IP address.", false);
+            set_status ("Enter the TV IP address.");
             return;
         }
         var mac = mac_row.text.strip ();
         if (mac != "" && !Webos.Wol.is_mac (mac)) {
-            set_status ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF.", false);
+            set_status ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF.");
             return;
         }
         connect_requested (host, mac);
@@ -124,7 +124,7 @@ public class SetupDialog : Adw.Dialog {
             tvs = yield Webos.Discovery.search ();
         } catch (GLib.Error e) {
             searching_row.visible = false;
-            set_status ("Search failed: %s".printf (e.message), false);
+            set_status ("Search failed: %s".printf (e.message));
             return;
         }
 
@@ -133,13 +133,11 @@ public class SetupDialog : Adw.Dialog {
         if (tvs.length == 0) {
             set_status (
                 "No TV found. Make sure the TV is on and on the same network, " +
-                "or add it in Manual Setup below.",
-                false
-            );
+                "or add it in Manual Setup below.");
             return;
         }
 
-        set_status ("Found %u TV(s). Tap one to connect.".printf (tvs.length), false);
+        set_status ("Found %u TV(s). Tap one to connect.".printf (tvs.length));
 
         foreach (var tv in tvs) {
             var row = new Adw.ActionRow ();

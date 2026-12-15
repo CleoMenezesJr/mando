@@ -7,13 +7,11 @@ namespace Webos {
     namespace Commands {
         public const string VOLUME_UP = "ssap://audio/volumeUp";
         public const string VOLUME_DOWN = "ssap://audio/volumeDown";
-        public const string SET_VOLUME = "ssap://audio/setVolume";
         public const string GET_VOLUME = "ssap://audio/getVolume";
         public const string SET_MUTE = "ssap://audio/setMute";
 
         public const string CHANNEL_UP = "ssap://tv/channelUp";
         public const string CHANNEL_DOWN = "ssap://tv/channelDown";
-        public const string CURRENT_CHANNEL = "ssap://tv/getCurrentChannel";
 
         public const string EXTERNAL_INPUTS = "ssap://tv/getExternalInputList";
         public const string SWITCH_INPUT = "ssap://tv/switchInput";

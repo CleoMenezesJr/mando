@@ -149,7 +149,7 @@ public class AppWindow : Adw.ApplicationWindow {
         connection.pairing_required.connect (() => {
             GLib.debug ("mando: pairing required (confirm on TV)\n");
             update_ui_state (UiState.PAIRING, "Accept the pairing request on your TV screen.");
-            setup_dialog?.set_status ("Confirm the pairing request on your TV screen.", true);
+            setup_dialog?.set_status ("Confirm the pairing request on your TV screen.");
         });
 
         connection.disconnected.connect ((reason) => {
@@ -161,7 +161,7 @@ public class AppWindow : Adw.ApplicationWindow {
             } else {
                 update_ui_state (UiState.DISCONNECTED, "Disconnected: %s".printf (reason));
             }
-            setup_dialog?.set_status ("Disconnected: %s".printf (reason), false);
+            setup_dialog?.set_status ("Disconnected: %s".printf (reason));
         });
 
         connection.push.connect (on_push);
@@ -393,7 +393,7 @@ public class AppWindow : Adw.ApplicationWindow {
         app_settings.set_string ("tv-mac", effective_mac);
 
         update_ui_state (UiState.CONNECTING, "Reaching the TV at %s…".printf (host));
-        setup_dialog?.set_status ("Connecting to %s…".printf (host), true);
+        setup_dialog?.set_status ("Connecting to %s…".printf (host));
         GLib.debug ("mando: connecting to %s\n", host);
 
         do_websocket_connect (host, effective_mac);
@@ -426,7 +426,7 @@ public class AppWindow : Adw.ApplicationWindow {
                     return;
                 }
                 update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (host, e.message));
-                setup_dialog?.set_status ("Could not reach %s: %s".printf (host, e.message), false);
+                setup_dialog?.set_status ("Could not reach %s: %s".printf (host, e.message));
             }
         });
     }
@@ -820,7 +820,7 @@ public class AppWindow : Adw.ApplicationWindow {
             app_settings.get_string ("tv-host"),
             app_settings.get_string ("tv-mac")
         );
-        setup_dialog.set_status ("Enter the TV address or search the network.", false);
+        setup_dialog.set_status ("Enter the TV address or search the network.");
         setup_dialog.present (this);
     }
 

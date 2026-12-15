@@ -12,8 +12,6 @@ namespace Webos {
      *   type:click\n\n
      */
     public class Pointer : GLib.Object {
-        public signal void ready ();
-
         private Soup.Session session = new Soup.Session ();
         private Soup.WebsocketConnection? ws = null;
 
@@ -27,7 +25,6 @@ namespace Webos {
             ws = yield session.websocket_connect_async (msg, null, new string[] {}, GLib.Priority.DEFAULT, null);
             ws.closed.connect (() => { ws = null; });
             ws.error.connect (() => { ws = null; });
-            ready ();
         }
 
         public void button (string name) {
@@ -42,9 +39,9 @@ namespace Webos {
             }
         }
 
-        public void move (int dx, int dy, bool down = false) {
+        public void move (int dx, int dy) {
             if (is_ready) {
-                ws.send_text ("type:move\ndx:%d\ndy:%d\ndown:%d\n\n".printf (dx, dy, down ? 1 : 0));
+                ws.send_text ("type:move\ndx:%d\ndy:%d\ndown:0\n\n".printf (dx, dy));
             }
         }
 

@@ -368,7 +368,6 @@ namespace Webos {
                 return;
             }
             var id = "req-%d".printf (++seq);
-            uri_by_id[id] = uri;
             ws.send_text (serialize (build_request ("request", uri, id, payload)));
         }
 
