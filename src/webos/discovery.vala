@@ -1,7 +1,4 @@
 namespace Webos {
-    /**
-     * A TV found on the local network via SSDP.
-     */
     public class DiscoveredTv : GLib.Object {
         public string host { get; construct; }
         public string location { get; construct; }
@@ -11,12 +8,6 @@ namespace Webos {
         }
     }
 
-    /**
-     * Discovers WebOS TVs on the local network via SSDP.
-     * TVs answer to a M-SEARCH for urn:lge-com:service:webos-second-screen:1
-     * with a LOCATION header pointing at their description document, which
-     * carries the friendly TV name.
-     */
     class Discovery {
         public const string SEARCH_TARGET = "urn:lge-com:service:webos-second-screen:1";
         public const int SEARCH_SECONDS = 6;
@@ -55,8 +46,7 @@ namespace Webos {
                     break;
                 }
 
-                // Retransmit the M-SEARCH every 2 seconds; a single
-                // datagram can be lost.
+                // A single datagram can be lost, so ask again every 2 seconds.
                 var now = GLib.get_monotonic_time ();
                 if (now >= next_send) {
                     try {
@@ -67,21 +57,19 @@ namespace Webos {
                     next_send = now + 2000000L;
                 }
 
-                // Wait briefly for incoming datagrams.
                 try {
                     socket.condition_timed_wait (GLib.IOCondition.IN, 250000, cancellable);
                 } catch (GLib.Error e) {
                     break;
                 }
 
-                // Drain everything that arrived.
                 while (true) {
                     SocketAddress sender;
                     ssize_t size;
                     try {
                         size = socket.receive_from (out sender, buffer, cancellable);
                     } catch (GLib.Error e) {
-                        break; // Nothing more to read right now.
+                        break;
                     }
                     if (size <= 0) {
                         break;
@@ -117,10 +105,6 @@ namespace Webos {
             return result;
         }
 
-        /**
-         * Fetches the TV's friendly name from its SSDP description document,
-         * e.g. "LG webOS TV UJ6200". Returns null when unavailable.
-         */
         public static async string? fetch_tv_name (string location) {
             var session = new Soup.Session ();
             session.timeout = 5;

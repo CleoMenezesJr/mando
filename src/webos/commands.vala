@@ -1,9 +1,4 @@
 namespace Webos {
-    /**
-     * SSAP endpoints used by the app.
-     * Reference: verified against LG 49NANO80VNA / webOS 5.0 by the
-     * lg-webos-laptop-remote project (MIT), and the lgtv2 library.
-     */
     namespace Commands {
         public const string VOLUME_UP = "ssap://audio/volumeUp";
         public const string VOLUME_DOWN = "ssap://audio/volumeDown";

@@ -1,6 +1,3 @@
-/**
- * Remote keypad dialog: numeric keys and the four colour buttons.
- */
 public class KeypadDialog : Adw.Dialog {
     public signal void key_pressed (string name);
 

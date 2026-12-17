@@ -1,11 +1,3 @@
-/**
- * TV setup dialog: automatic SSDP discovery with nearby TV list, plus a
- * collapsible manual section for the IP/MAC entry.
- *
- * Built in code instead of a GtkBuilder template because the Vala compiler's
- * template validation does not resolve template children nested inside an
- * Adw.Dialog with this vapi/toolchain combination.
- */
 public class SetupDialog : Adw.Dialog {
     public signal void connect_requested (string host, string mac);
 
@@ -24,7 +16,6 @@ public class SetupDialog : Adw.Dialog {
         title = "Set Up TV";
         content_width = 440;
 
-        // Nearby TVs -------------------------------------------------------
         searching_spinner = new Adw.Spinner ();
 
         searching_row = new Adw.ActionRow ();
@@ -44,7 +35,6 @@ public class SetupDialog : Adw.Dialog {
         tvs_group.add (searching_row);
         tvs_group.add (search_again_row);
 
-        // Manual setup -----------------------------------------------------
         host_row = new Adw.EntryRow ();
         host_row.title = "TV IP address";
         host_row.show_apply_button = true;
@@ -86,7 +76,6 @@ public class SetupDialog : Adw.Dialog {
 
         child = toolbar_view;
 
-        // Discover TVs automatically; manual entry stays available.
         find_tvs.begin ();
     }
 
@@ -141,8 +130,6 @@ public class SetupDialog : Adw.Dialog {
 
         foreach (var tv in tvs) {
             var row = new Adw.ActionRow ();
-            // Adw.ActionRow is not activatable by default: without this it
-            // has no hover feedback and the activated signal never fires.
             row.activatable = true;
             row.title = tv.host;
             row.subtitle = tv.location.replace ("http://", "").replace ("https://", "");
@@ -155,13 +142,11 @@ public class SetupDialog : Adw.Dialog {
                 connect_requested (found_host, "");
             });
 
-            // Move the Search Again row to the end after adding this TV.
             tvs_group.remove (search_again_row);
             tvs_group.add (row);
             tv_rows.add (row);
             tvs_group.add (search_again_row);
 
-            // Show the TV's friendly name as the title once fetched.
             Webos.Discovery.fetch_tv_name.begin (found_location, (obj, res) => {
                 var name = Webos.Discovery.fetch_tv_name.end (res);
                 if (name != null && row.get_parent () != null) {

@@ -108,9 +108,6 @@ public class AppWindow : Adw.ApplicationWindow {
         input_popover.map.connect (load_inputs);
         input_button.popover = input_popover;
 
-        // Adaptive view switching, per the HIG: a wide switcher in the
-        // header on large windows, a view switcher bar at the bottom on
-        // narrow ones (AdwViewSwitcherBar supplies the bar styling/padding).
         var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 450sp"));
         var title_value = GLib.Value (typeof (string));
         title_value.set_string ("title");
@@ -135,10 +132,6 @@ public class AppWindow : Adw.ApplicationWindow {
             });
         }
     }
-
-    // ------------------------------------------------------------------
-    // Wiring
-    // ------------------------------------------------------------------
 
     private void wire_connection () {
         connection.registered.connect (() => {
@@ -334,7 +327,6 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void wire_keybindings () {
-        // Desktop keyboard navigation, disabled while typing.
         var controller = new Gtk.ShortcutController ();
         add_controller (controller);
         add_keybinding (controller, "Up", dpad_up_button);
@@ -361,10 +353,6 @@ public class AppWindow : Adw.ApplicationWindow {
         );
         controller.add_shortcut (shortcut);
     }
-
-    // ------------------------------------------------------------------
-    // Connection lifecycle
-    // ------------------------------------------------------------------
 
     public void connect_to_tv (string host, string mac = "") {
         var busy = ui_state == UiState.CONNECTING || ui_state == UiState.PAIRING;
@@ -399,10 +387,6 @@ public class AppWindow : Adw.ApplicationWindow {
         do_websocket_connect (host, effective_mac);
     }
 
-    /**
-     * Connects to the TV. If it does not answer and `mac` is known, it is
-     * probably off: wake it and try once more.
-     */
     private void do_websocket_connect (string host, string mac) {
         var cancellable = attempt;
         connection.open.begin (host, cancellable, (obj, res) => {
@@ -451,10 +435,6 @@ public class AppWindow : Adw.ApplicationWindow {
             update_input_button ();
         }
     }
-
-    // ------------------------------------------------------------------
-    // Remote controls
-    // ------------------------------------------------------------------
 
     private void send_pointer_button (string key) {
         if (pointer != null && pointer.is_ready) {
@@ -533,10 +513,6 @@ public class AppWindow : Adw.ApplicationWindow {
         });
     }
 
-    // ------------------------------------------------------------------
-    // Apps grid
-    // ------------------------------------------------------------------
-
     private void load_apps () {
         if (!connection.is_connected) {
             return;
@@ -586,10 +562,6 @@ public class AppWindow : Adw.ApplicationWindow {
         });
     }
 
-    // ------------------------------------------------------------------
-    // TV inputs (Live TV + external ports)
-    // ------------------------------------------------------------------
-
     private void load_inputs () {
         if (!connection.is_connected) {
             return;
@@ -620,7 +592,6 @@ public class AppWindow : Adw.ApplicationWindow {
                     }
                 }
 
-                // Live TV first, then HDMI ports, then any other inputs.
                 for (int pass = 0; pass < 2; pass++) {
                     foreach (var input in parsed) {
                         var is_hdmi = input.input_id.has_prefix ("HDMI_");
@@ -770,10 +741,6 @@ public class AppWindow : Adw.ApplicationWindow {
         return child;
     }
 
-    // ------------------------------------------------------------------
-    // Pointer socket
-    // ------------------------------------------------------------------
-
     private void request_pointer () {
         pointer = null;
         connection.send.begin (Webos.Commands.POINTER_SOCKET, null, (obj, res) => {
@@ -800,15 +767,10 @@ public class AppWindow : Adw.ApplicationWindow {
         });
     }
 
-    // ------------------------------------------------------------------
-    // Setup dialog
-    // ------------------------------------------------------------------
-
     private void open_setup (bool settings) {
         if (setup_dialog == null) {
             setup_dialog = new SetupDialog ();
             setup_dialog.connect_requested.connect ((host, mac) => {
-                // Close the dialog so the window shows the connection state.
                 if (setup_dialog.visible) {
                     setup_dialog.close ();
                 }
@@ -823,10 +785,6 @@ public class AppWindow : Adw.ApplicationWindow {
         setup_dialog.set_status ("Enter the TV address or search the network.");
         setup_dialog.present (this);
     }
-
-    // ------------------------------------------------------------------
-    // UI state
-    // ------------------------------------------------------------------
 
     private void update_ui_state (UiState state, string message) {
         ui_state = state;

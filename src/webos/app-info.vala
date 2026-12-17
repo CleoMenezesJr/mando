@@ -1,7 +1,4 @@
 namespace Webos {
-    /**
-     * An installed TV app ("launch point") for the app grid.
-     */
     public class AppInfo : GLib.Object {
         public string id { get; construct; }
         public string title { get; construct; }
@@ -11,10 +8,6 @@ namespace Webos {
             Object (id: id, title: title, icon_url: icon_url);
         }
 
-        /**
-         * App icons are served from https://<tv>:3001 with the TV's
-         * self-signed certificate, so they must be fetched manually.
-         */
         public async Gdk.Texture? load_icon () {
             if (icon_url == "") {
                 return null;

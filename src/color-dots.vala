@@ -1,7 +1,3 @@
-/**
- * Colour-button dot patterns, as on the physical remote:
- * red = 1 dot, green = 2 in a row, yellow = 3 in a triangle, blue = 4 in a square.
- */
 namespace ColorDots {
     private Gtk.Box dot () {
         var dot = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);

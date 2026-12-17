@@ -1,15 +1,4 @@
 namespace Webos {
-    /**
-     * SSAP WebSocket connection to an LG WebOS TV.
-     *
-     * Flow:
-     *   open(host)  -> wss://host:3001 (fallback ws://host:3000)
-     *               -> register (pairingType PROMPT, client-key if known)
-     *               -> TV shows "Allow?" prompt (pairing_required signal)
-     *               -> "registered" message carries the client-key (registered signal)
-     *   send(uri)   -> request/response with pending map + timeout
-     *   subscribe(uri) -> push (uri, payload) signals
-     */
     public class Connection : GLib.Object {
         public signal void registered (string client_key);
         public signal void pairing_required ();
@@ -229,8 +218,7 @@ namespace Webos {
         }
 
         private void on_message (int type, GLib.Bytes message) {
-            // 1 == SOUP_WEBSOCKET_DATA_TEXT; the TV only sends text frames.
-            if (type != 1 || message.get_size () == 0) {
+            if (type != Soup.WebsocketDataType.TEXT || message.get_size () == 0) {
                 return;
             }
 
@@ -283,7 +271,7 @@ namespace Webos {
                         if (key != "") {
                             handle_registered (payload);
                         } else if (!register_emitted_pairing) {
-                            // Interim response: the TV is showing a pairing prompt.
+                            // The TV is showing a pairing prompt.
                             register_emitted_pairing = true;
                             pairing_required ();
                         }
@@ -322,9 +310,6 @@ namespace Webos {
             disconnected (reason);
         }
 
-        /**
-         * Sends a request and waits for the matching response.
-         */
         public async Json.Object send (string uri, Json.Object? payload = null) throws GLib.Error {
             if (!is_connected) {
                 throw new GLib.IOError.NOT_CONNECTED ("Not connected to the TV");
@@ -360,9 +345,6 @@ namespace Webos {
             return p.result;
         }
 
-        /**
-         * Sends a request without waiting for its response.
-         */
         public void send_forget (string uri, Json.Object? payload = null) {
             if (!is_connected) {
                 return;
@@ -371,9 +353,6 @@ namespace Webos {
             ws.send_text (serialize (build_request ("request", uri, id, payload)));
         }
 
-        /**
-         * Subscribes to state changes; updates arrive via the push signal.
-         */
         public void subscribe (string uri) {
             if (!is_connected) {
                 return;
@@ -383,9 +362,6 @@ namespace Webos {
             ws.send_text (serialize (build_request ("subscribe", uri, id, null)));
         }
 
-        /**
-         * Closes the connection deliberately.
-         */
         public void disconnect_ws () {
             if (ws != null) {
                 ws.close (1000, "bye");
@@ -472,9 +448,6 @@ namespace Webos {
         }
     }
 
-    /**
-     * Stores the pairing client-key in the system keyring, per TV.
-     */
     namespace Keyring {
         private GLib.HashTable<string, string> attributes (string host) {
             var attrs = new GLib.HashTable<string, string> (GLib.str_hash, GLib.str_equal);

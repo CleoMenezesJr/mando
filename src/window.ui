@@ -127,7 +127,6 @@
                                     <property name="margin-end">12</property>
                                     <property name="halign">center</property>
                                     <property name="valign">start</property>
-                                    <!-- Input Selector + Mode Toggle -->
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">horizontal</property>
@@ -146,7 +145,6 @@
                                         </child>
                                       </object>
                                     </child>
-                                    <!-- D-Pad / Touchpad Mode Toggle + Area -->
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">vertical</property>
@@ -278,10 +276,8 @@
                                             </child>
                                           </object>
                                         </child>
-                                        <!-- Touchpad Area (hidden by default) -->
                                       </object>
                                     </child>
-                                    <!-- Back / Home -->
                                     <child>
                                       <object class="GtkBox" id="back_home_box">
                                         <property name="orientation">horizontal</property>
@@ -313,7 +309,6 @@
                                         </child>
                                       </object>
                                     </child>
-                                    <!-- Volume + Channels -->
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">horizontal</property>
@@ -395,7 +390,6 @@
                                         </child>
                                       </object>
                                     </child>
-                                    <!-- Media -->
                                     <child>
                                       <object class="GtkBox" id="media_box">
                                         <property name="orientation">horizontal</property>
@@ -459,7 +453,6 @@
                                         </child>
                                       </object>
                                     </child>
-                                    <!-- Color Buttons (always visible at bottom) -->
                                     <child>
                                       <object class="GtkBox" id="color_box">
                                         <property name="orientation">horizontal</property>
@@ -511,7 +504,6 @@
                                         </child>
                                       </object>
                                     </child>
-                                    <!-- Numbers Button -->
                                     <child>
                                       <object class="GtkButton" id="numbers_button">
                                         <property name="halign">center</property>

@@ -7,10 +7,6 @@ namespace Webos {
      * (General -> Devices -> TV Management).
      */
     class Wol {
-        /**
-         * Sends a magic packet to the broadcast address and, when known,
-         * directly to the TV address.
-         */
         public static void send (string mac, string? tv_host = null) {
             var packet = magic_packet (mac);
             if (packet == null) {
@@ -37,9 +33,6 @@ namespace Webos {
             }
         }
 
-        /**
-         * Looks up the MAC address of `ip` in the ARP table, if available.
-         */
         public static string? lookup_mac (string ip) {
             if (ip == "") {
                 return null;
