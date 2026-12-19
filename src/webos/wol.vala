@@ -29,7 +29,7 @@ namespace Webos {
             try {
                 socket.close ();
             } catch (GLib.Error e) {
-                // Ignore close errors.
+                warning ("Could not close the Wake-on-LAN socket: %s", e.message);
             }
         }
 
@@ -117,13 +117,9 @@ namespace Webos {
                 list.add (new InetSocketAddress (broadcast, 7));
             }
             if (tv_host != null && tv_host != "") {
-                try {
-                    var host_addr = new InetAddress.from_string (tv_host);
-                    if (host_addr != null && host_addr.family == SocketFamily.IPV4) {
-                        list.add (new InetSocketAddress (host_addr, 9));
-                    }
-                } catch (GLib.Error e) {
-                    // Not a literal IP; skip the unicast target.
+                var host_addr = new InetAddress.from_string (tv_host);
+                if (host_addr != null && host_addr.family == SocketFamily.IPV4) {
+                    list.add (new InetSocketAddress (host_addr, 9));
                 }
             }
             SocketAddress[] result = new SocketAddress[list.length];

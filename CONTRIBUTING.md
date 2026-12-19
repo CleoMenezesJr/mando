@@ -1,0 +1,41 @@
+# Contributing
+
+## Code style
+
+- 4 spaces, no tabs, no trailing whitespace, lines up to 120 columns.
+- A space before every parenthesis in calls and declarations: `foo (bar)`.
+- Braces on every `if`, `for` and `while`, opening on the same line.
+- `PascalCase` for types, `snake_case` for methods and variables,
+  `UPPER_CASE` for constants and enum values.
+- `private` unless another file needs it.
+- Use `async` for network and keyring access. Never block the main loop.
+- Delete unused code. Do not comment it out.
+
+## Comments
+
+- Explain why, never what: a protocol quirk, a workaround, a unit.
+- If a comment repeats the code, delete it. If the code needs the comment to be
+  understood, rename or simplify first.
+- No section banners, no change history, no notes to the reader.
+
+## Interface
+
+- Follow the [GNOME HIG](https://developer.gnome.org/hig/).
+- Prefer libadwaita widgets and style classes to custom CSS.
+- Icon-only buttons need a tooltip.
+
+## TV protocol
+
+- `ssap://`, `com.webos.*` and `urn:lge-com:*` names belong to LG. Never rename
+  them. `src/protocol-test.vala` checks them.
+
+## Before opening a pull request
+
+```sh
+meson setup build
+meson compile -C build
+meson test -C build
+```
+
+One change per commit, with an imperative subject such as
+"Reject invalid MAC addresses".

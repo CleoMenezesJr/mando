@@ -260,8 +260,8 @@ public class AppWindow : Adw.ApplicationWindow {
     private void on_touchpad_drag_begin (Gtk.GestureDrag gesture, double x, double y) {
         // Keep the page from scrolling while the finger moves the cursor.
         gesture.set_state (Gtk.EventSequenceState.CLAIMED);
-        // drag_update reports offsets from this point, not positions.
         touchpad_dragged = false;
+        // drag_update reports offsets from this point, not positions.
         touchpad_last_x = 0;
         touchpad_last_y = 0;
     }
@@ -312,13 +312,7 @@ public class AppWindow : Adw.ApplicationWindow {
         forget_action.activate.connect (() => {
             attempt.cancel ();
             var host = app_settings.get_string ("tv-host");
-            Webos.Keyring.clear.begin (host, (obj, res) => {
-                try {
-                    Webos.Keyring.clear.end (res);
-                } catch (GLib.Error e) {
-                    warning ("Could not clear keyring entry: %s", e.message);
-                }
-            });
+            Webos.Keyring.clear.begin (host);
             connection.disconnect_ws ();
             update_ui_state (UiState.DISCONNECTED, "Pairing removed. Set up your TV again.");
             show_toast ("Pairing removed");
@@ -479,13 +473,9 @@ public class AppWindow : Adw.ApplicationWindow {
             dialog.add_response ("off", "Turn off");
             dialog.set_response_appearance ("off", Adw.ResponseAppearance.DESTRUCTIVE);
             dialog.choose.begin (this, null, (obj, res) => {
-                try {
-                    if (dialog.choose.end (res) == "off") {
-                        expect_disconnect = true;
-                        connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
-                    }
-                } catch (GLib.Error e) {
-                    // Dialog dismissed.
+                if (dialog.choose.end (res) == "off") {
+                    expect_disconnect = true;
+                    connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
                 }
             });
         } else if (ui_state == UiState.DISCONNECTED) {

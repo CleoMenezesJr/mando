@@ -54,7 +54,9 @@ namespace Webos {
             send_register ();
         }
 
-        private async Soup.WebsocketConnection connect_ws (string host, GLib.Cancellable cancellable) throws GLib.Error {
+        private async Soup.WebsocketConnection connect_ws (
+            string host, GLib.Cancellable cancellable
+        ) throws GLib.Error {
             Soup.WebsocketConnection? conn = null;
             GLib.Error last_error = null;
 
@@ -186,8 +188,12 @@ namespace Webos {
             var signature = new Json.Object ();
             signature.set_int_member ("signatureVersion", 1);
             signature.set_string_member ("signature",
-                "eyJhbGdvcml0aG0iOiJSU0EtU0hBMjU2Iiwia2V5SWQiOiJ0ZXN0LXNpZ25pbmctY2VydCIsInNpZ25hdHVyZVZlcnNpb24iOjF9." +
-                "hrVRgjCwXVvE2OOSpDZ58hR+59aFNwYDyjQgKk3auukd7pcegmE2CzPCa0bJ0ZsRAcKkCTJrWo5iDzNhMBWRyaMOv5zWSrthlf7G128qvIlpMT0YNY+n/FaOHE73uLrS/g7swl3/qH/BGFG2Hu4RlL48eb3lLKqTt2xKHdCs6Cd4RMfJPYnzgvI4BNrFUKsjkcu+WD4OO2A27Pq1n50cMchmcaXadJhGrOqH5YmHdOCj5NSHzJYrsW0HPlpuAx/ECMeIZYDh6RMqaFM2DXzdKX9NmmyqzJ3o/0lkk/N97gfVRLW5hA29yeAwaCViZNCP8iC9aO0q9fQojoa7NQnAtw=="
+                "eyJhbGdvcml0aG0iOiJSU0EtU0hBMjU2Iiwia2V5SWQiOiJ0ZXN0LXNpZ25" +
+                "pbmctY2VydCIsInNpZ25hdHVyZVZlcnNpb24iOjF9." +
+                "hrVRgjCwXVvE2OOSpDZ58hR+59aFNwYDyjQgKk3auukd7pcegmE2CzPCa0bJ0ZsRAcKkCTJrWo5iDzNhMBWRyaMO" +
+                "v5zWSrthlf7G128qvIlpMT0YNY+n/FaOHE73uLrS/g7swl3/qH/BGFG2Hu4RlL48eb3lLKqTt2xKHdCs6Cd4RMfJ" +
+                "PYnzgvI4BNrFUKsjkcu+WD4OO2A27Pq1n50cMchmcaXadJhGrOqH5YmHdOCj5NSHzJYrsW0HPlpuAx/ECMeIZYDh" +
+                "6RMqaFM2DXzdKX9NmmyqzJ3o/0lkk/N97gfVRLW5hA29yeAwaCViZNCP8iC9aO0q9fQojoa7NQnAtw=="
             );
             var signatures = new Json.Array ();
             signatures.add_object_element (signature);
