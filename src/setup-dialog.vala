@@ -2,13 +2,12 @@ private class TvRow : Adw.ActionRow {
     public signal void disconnect_clicked ();
 
     public string host;
-    private string location;
+    private string address = "";
     private Gtk.Button disconnect_button;
 
-    public TvRow (string host, string location) {
+    public TvRow (string host) {
         this.host = host;
         title = host;
-        this.location = location.replace ("http://", "").replace ("https://", "");
         add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
 
         disconnect_button = new Gtk.Button.with_label ("Disconnect");
@@ -19,8 +18,15 @@ private class TvRow : Adw.ActionRow {
 
     public void set_connected (bool connected) {
         activatable = !connected;
-        subtitle = connected ? "Connected" : location;
         disconnect_button.visible = connected;
+        subtitle = connected ? "Connected" : address;
+    }
+
+    public void set_location (string location) {
+        address = location.replace ("http://", "").replace ("https://", "");
+        if (activatable) {
+            subtitle = address;
+        }
     }
 }
 
@@ -37,6 +43,7 @@ public class SetupDialog : Adw.Dialog {
     private Adw.EntryRow mac_row;
     private Gtk.Label status_label;
     private string connected_host = "";
+    private string connected_name = "";
 
     private GenericArray<TvRow> tv_rows = new GenericArray<TvRow> ();
 
@@ -107,8 +114,13 @@ public class SetupDialog : Adw.Dialog {
         find_tvs.begin ();
     }
 
-    public void set_connected_host (string host) {
+    public void set_connected_tv (string host, string name) {
         connected_host = host;
+        connected_name = name;
+        searching_row.title = connected_host != "" ? "Searching for other TVs…" : "Searching the network…";
+        if (host != "") {
+            ensure_row (host).title = name;
+        }
         foreach (var row in tv_rows) {
             row.set_connected (row.host == host);
         }
@@ -141,6 +153,9 @@ public class SetupDialog : Adw.Dialog {
 
     private async void find_tvs () {
         clear_tv_rows ();
+        if (connected_host != "") {
+            ensure_row (connected_host).title = connected_name;
+        }
         searching_row.visible = true;
         search_again_row.sensitive = false;
 
@@ -157,7 +172,7 @@ public class SetupDialog : Adw.Dialog {
         searching_row.visible = false;
         search_again_row.sensitive = true;
 
-        if (tvs.length == 0) {
+        if (tv_rows.length == 0 && tvs.length == 0) {
             set_status (
                 "No TV found. Turn the TV on and connect it to this network, " +
                 "or add it in Manual Setup below.");
@@ -167,29 +182,39 @@ public class SetupDialog : Adw.Dialog {
         set_status ("");
 
         foreach (var tv in tvs) {
-            var row = new TvRow (tv.host, tv.location);
-            row.set_connected (tv.host == connected_host);
-            row.disconnect_clicked.connect (() => disconnect_requested ());
-
-            string found_host = tv.host;
-            string found_location = tv.location;
-            row.activated.connect (() => {
-                GLib.debug ("mando: TV row activated: %s\n", found_host);
-                connect_requested (found_host, "", row.title != found_host ? row.title : "");
-            });
-
-            tvs_group.remove (search_again_row);
-            tvs_group.add (row);
-            tv_rows.add (row);
-            tvs_group.add (search_again_row);
-
-            Webos.Discovery.fetch_tv_name.begin (found_location, (obj, res) => {
+            var row = ensure_row (tv.host);
+            row.set_location (tv.location);
+            Webos.Discovery.fetch_tv_name.begin (tv.location, (obj, res) => {
                 var name = Webos.Discovery.fetch_tv_name.end (res);
                 if (name != null && row.get_parent () != null) {
                     row.title = name;
                 }
             });
         }
+    }
+
+    private TvRow ensure_row (string host) {
+        foreach (var existing in tv_rows) {
+            if (existing.host == host) {
+                return existing;
+            }
+        }
+
+        var row = new TvRow (host);
+        row.set_connected (host == connected_host);
+        row.disconnect_clicked.connect (() => disconnect_requested ());
+        row.activated.connect (() => {
+            GLib.debug ("mando: TV row activated: %s\n", host);
+            connect_requested (host, "", row.title != host ? row.title : "");
+        });
+
+        tvs_group.remove (searching_row);
+        tvs_group.remove (search_again_row);
+        tvs_group.add (row);
+        tvs_group.add (searching_row);
+        tvs_group.add (search_again_row);
+        tv_rows.add (row);
+        return row;
     }
 
     private void clear_tv_rows () {

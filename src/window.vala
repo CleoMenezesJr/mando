@@ -440,6 +440,7 @@ public class AppWindow : Adw.ApplicationWindow {
                     app_settings.set_string ("tv-name", name);
                     if (ui_state == UiState.CONNECTED) {
                         status_content.label = tv_label ();
+                        setup_dialog?.set_connected_tv (host, name);
                     }
                 }
                 return;
@@ -812,7 +813,7 @@ public class AppWindow : Adw.ApplicationWindow {
     private void open_setup (bool settings) {
         if (setup_dialog == null) {
             setup_dialog = new SetupDialog ();
-            setup_dialog.set_connected_host (ui_state == UiState.CONNECTED ? connection.host : "");
+            setup_dialog.set_connected_tv (ui_state == UiState.CONNECTED ? connection.host : "", tv_label ());
             setup_dialog.connect_requested.connect ((host, mac, name) => {
                 if (setup_dialog.visible) {
                     setup_dialog.close ();
@@ -832,7 +833,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void update_ui_state (UiState state, string message) {
         ui_state = state;
-        setup_dialog?.set_connected_host (state == UiState.CONNECTED ? connection.host : "");
+        setup_dialog?.set_connected_tv (state == UiState.CONNECTED ? connection.host : "", tv_label ());
 
         switch (state) {
             case UiState.CONNECTED:
