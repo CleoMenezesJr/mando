@@ -59,6 +59,13 @@ push to `main`. It signs the APK when the repository has the secrets
 `ANDROID_KEYSTORE` (a PKCS12 file in base64) and `ANDROID_KEYSTORE_KEY` (its
 password).
 
+To follow the latest code, add this repository to the F-Droid app:
+
+    https://cleomenezesjr.github.io/mando/fdroid/repo
+
+Nightly builds have a higher version code than releases, so uninstall Mando
+before you switch from nightly to a release.
+
 ## Troubleshooting
 
 - **The TV shows no pairing prompt**: check the IP address and turn on

@@ -1,0 +1,10 @@
+repo_url: https://cleomenezesjr.github.io/mando/fdroid/repo
+repo_name: Mando Nightly
+repo_description: Test builds of Mando from the latest code. They may break.
+repo_icon: icon.png
+archive_older: 0
+repo_keyalias: mando
+keystore: mando.p12
+keystorepass: {env: ANDROID_KEYSTORE_KEY}
+keypass: {env: ANDROID_KEYSTORE_KEY}
+keydname: CN=Mando

@@ -75,7 +75,10 @@ jobs:
 
       - name: Build APK
         shell: bash
-        run: make android android_sdk="${ANDROID_HOME}" release=1 2>&1 | tee build.log
+        # Minutes since 1970 always grow, so each nightly updates the one before.
+        run: |
+          if [ "$GITHUB_REF_TYPE" = branch ]; then nightly=$(($(date +%s) / 60)); fi
+          make android android_sdk="${ANDROID_HOME}" release=1 nightly=$nightly 2>&1 | tee build.log
 
       - name: Show the error
         if: failure()
@@ -115,3 +118,50 @@ jobs:
           cp apks/*arm64*-signed.apk "mando-${GITHUB_REF_NAME}-arm64.apk"
           gh release create "$GITHUB_REF_NAME" --draft --title "Mando ${GITHUB_REF_NAME#v}" --generate-notes \
             "mando-${GITHUB_REF_NAME}-arm64.apk"
+
+  nightly:
+    name: "F-Droid nightly"
+    needs: android
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}fdroid/repo/
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: mando-android
+          path: apks
+
+      - name: Build the repository
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_KEY: ${{ secrets.ANDROID_KEYSTORE_KEY }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fdroidserver apksigner
+          cd build-aux/android/nightly
+          mkdir -p repo/icons metadata/io.github.cleomenezesjr.mando
+          # fdroid reads the icon from both places.
+          cp ../../../fastlane/metadata/android/en-US/images/icon.png .
+          cp icon.png repo/icons/
+          cp ../../../apks/*arm64*-signed.apk repo/mando-nightly.apk
+          cp -r ../../../fastlane/metadata/android/* metadata/io.github.cleomenezesjr.mando/
+          echo "$KEYSTORE" | base64 -d > mando.p12
+          chmod 600 mando.p12 config.yml
+          fdroid update
+          mkdir -p "$RUNNER_TEMP/site/fdroid"
+          cp -r repo "$RUNNER_TEMP/site/fdroid/"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+      - uses: actions/deploy-pages@v5
+        id: deploy
