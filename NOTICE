@@ -28,6 +28,9 @@ Mando follows the protocol documented by these projects:
    Copyright (c) 2026 mostafaebrahimi
    SSAP commands and connection flow.
 
+The icons in src/icons come from adwaita-icon-theme by the GNOME Project,
+under LGPL-3.0 or CC-BY-SA-3.0.
+
 Mando links to GTK 4, libadwaita, libsoup, json-glib and libsecret, all under
 LGPL-2.1-or-later.
 

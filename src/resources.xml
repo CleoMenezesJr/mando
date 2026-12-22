@@ -4,4 +4,18 @@
     <file preprocess="xml-stripblanks" alias="window.ui">window.ui</file>
     <file alias="style.css">style.css</file>
   </gresource>
+  <!-- Android has no icon theme, so ship the icons that GTK and libadwaita lack. -->
+  <gresource prefix="/io/github/cleomenezesjr/Mando/icons/scalable/actions/">
+    <file preprocess="xml-stripblanks" alias="edit-undo-symbolic.svg">icons/edit-undo-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="go-home-symbolic.svg">icons/go-home-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="input-dialpad-symbolic.svg">icons/input-dialpad-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="input-keyboard-symbolic.svg">icons/input-keyboard-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="input-touchpad-symbolic.svg">icons/input-touchpad-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="media-seek-backward-symbolic.svg">icons/media-seek-backward-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="media-seek-forward-symbolic.svg">icons/media-seek-forward-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="network-wireless-offline-symbolic.svg">icons/network-wireless-offline-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="network-wireless-symbolic.svg">icons/network-wireless-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="system-shutdown-symbolic.svg">icons/system-shutdown-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="video-display-symbolic.svg">icons/video-display-symbolic.svg</file>
+  </gresource>
 </gresources>

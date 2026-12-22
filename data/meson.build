@@ -18,6 +18,8 @@ i18n.merge_file (
 install_data (
     app_id + '.gschema.xml',
     install_dir: get_option ('datadir') / 'glib-2.0' / 'schemas',
+    # pixiewood only packs files with this tag, and the app aborts without its schema.
+    install_tag: 'runtime',
 )
 
 install_data (

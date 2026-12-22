@@ -1,8 +1,3 @@
-#if ANDROID
-[CCode (cname = "g_io_openssl_load")]
-extern void g_io_openssl_load (GLib.IOModule? module);
-#endif
-
 public class App : Adw.Application {
     public App () {
         Object (application_id: Config.APP_ID, flags: GLib.ApplicationFlags.DEFAULT_FLAGS);
@@ -10,11 +5,6 @@ public class App : Adw.Application {
 
     protected override void startup () {
         base.startup ();
-
-        #if ANDROID
-        // TLS is linked in statically, so GIO cannot find it as a module.
-        g_io_openssl_load (null);
-        #endif
 
         var quit_action = new GLib.SimpleAction ("quit", null);
         quit_action.activate.connect (() => quit ());
