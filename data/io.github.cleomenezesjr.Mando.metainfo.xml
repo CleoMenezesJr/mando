@@ -4,28 +4,25 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Mando</name>
-  <summary>Remote for LG WebOS TVs</summary>
+  <summary>Remote for LG webOS TVs</summary>
   <developer id="io.github.cleomenezesjr">
     <name>Cleo Menezes Jr.</name>
   </developer>
   <description>
-    <p>Mando is a remote control for LG WebOS televisions, connecting over the local network.</p>
-    <p>No cloud, no account, no telemetry — just your TV and this app.</p>
-    <p>Features:</p>
+    <p>Control your LG webOS TV from your computer. Mando talks to the TV over your local network, so you need no LG account and no cloud service. It collects no data.</p>
+    <p>With Mando you can:</p>
     <ul>
-      <li>Pair once; the TV remembers the app afterwards</li>
-      <li>Volume, channels, and media playback controls</li>
-      <li>Navigation pad, Back, Home and quick settings buttons</li>
-      <li>Launch any installed app from a grid</li>
-      <li>Type text on the TV (focus a field there first)</li>
-      <li>Power off; power on with Wake-on-LAN</li>
-      <li>Automatic TV discovery on the local network</li>
-      <li>Touchpad mode for cursor control</li>
-      <li>Number pad and color buttons (Red, Green, Yellow, Blue)</li>
+      <li>Find TVs on your network and pair once</li>
+      <li>Change volume and channel, mute, play, pause and seek</li>
+      <li>Move around with a D-pad or drive the TV cursor with a touchpad</li>
+      <li>Open the TV's quick settings and switch inputs</li>
+      <li>Launch the apps installed on the TV</li>
+      <li>Type text into the TV from your keyboard</li>
+      <li>Press number and color keys</li>
+      <li>Turn the TV off, and on again with Wake-on-LAN</li>
     </ul>
-    <p>Requires an LG TV running webOS 3.0+ on the same network.</p>
-    <p>For power-on: enable Mobile TV On / Turn on via Wi-Fi (General -&gt; Devices -&gt; TV Management) on the TV.</p>
-    <p>Mando is not affiliated with or endorsed by LG Electronics Inc. "webOS" is a trademark of LG Electronics Inc.</p>
+    <p>You need an LG TV with webOS 3.0 or newer on the same network. To turn the TV on from Mando, enable "Mobile TV On" or "Turn on via Wi-Fi" in the TV's settings.</p>
+    <p>LG Electronics does not make or endorse Mando. webOS is a trademark of LG Electronics Inc.</p>
   </description>
   <launchable type="desktop-id">io.github.cleomenezesjr.Mando.desktop</launchable>
   <provides>

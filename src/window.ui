@@ -162,14 +162,14 @@
                                             <child>
                                               <object class="AdwToggle">
                                                 <property name="icon-name">input-dialpad-symbolic</property>
-                                                <property name="tooltip">D-Pad mode for directional navigation</property>
+                                                <property name="tooltip">D-pad</property>
                                                 <property name="name">dpad</property>
                                               </object>
                                             </child>
                                             <child>
                                               <object class="AdwToggle">
                                                 <property name="icon-name">input-touchpad-symbolic</property>
-                                                <property name="tooltip">Touchpad mode for cursor control</property>
+                                                <property name="tooltip">Touchpad</property>
                                                 <property name="name">touchpad</property>
                                               </object>
                                             </child>
@@ -519,7 +519,7 @@
                                     <child>
                                       <object class="GtkButton" id="numbers_button">
                                         <property name="halign">center</property>
-                                        <property name="tooltip-text">Open the number pad and color buttons</property>
+                                        <property name="tooltip-text">Number and color keys</property>
                                         <property name="child">
                                           <object class="AdwButtonContent">
                                             <property name="icon-name">input-dialpad-symbolic</property>
@@ -553,7 +553,7 @@
                                     <property name="child">
                                       <object class="AdwStatusPage">
                                         <property name="title">Loading Apps</property>
-                                        <property name="description">Fetching installed applications from your TV…</property>
+                                        <property name="description">Reading the app list from the TV…</property>
                                         <property name="child">
                                           <object class="AdwSpinner" id="apps_spinner"/>
                                         </property>
@@ -593,7 +593,7 @@
                                       <object class="AdwStatusPage">
                                         <property name="icon-name">view-grid-symbolic</property>
                                         <property name="title">No Apps Found</property>
-                                        <property name="description">The app list could not be loaded from your TV.</property>
+                                        <property name="description">Mando could not read the app list from the TV.</property>
                                         <property name="child">
                                           <object class="GtkButton" id="apps_retry_button">
                                             <property name="label">Try Again</property>
@@ -660,7 +660,7 @@
                   <object class="AdwStatusPage" id="status_page">
                     <property name="icon-name">network-wireless-offline-symbolic</property>
                     <property name="title">Not Connected</property>
-                    <property name="description">Connect to an LG WebOS TV on your network.</property>
+                    <property name="description">Connect to an LG webOS TV on your network.</property>
                     <property name="child">
                       <object class="GtkBox" id="status_page_box">
                         <property name="orientation">vertical</property>

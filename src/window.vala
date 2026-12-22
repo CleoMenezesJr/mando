@@ -142,8 +142,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
         connection.pairing_required.connect (() => {
             GLib.debug ("mando: pairing required (confirm on TV)\n");
-            update_ui_state (UiState.PAIRING, "Accept the pairing request on your TV screen.");
-            setup_dialog?.set_status ("Confirm the pairing request on your TV screen.");
+            update_ui_state (UiState.PAIRING, "Accept the pairing request on the TV.");
+            setup_dialog?.set_status ("Accept the pairing request on the TV.");
         });
 
         connection.disconnected.connect ((reason) => {
@@ -317,7 +317,6 @@ public class AppWindow : Adw.ApplicationWindow {
             Webos.Keyring.clear.begin (host);
             connection.disconnect_ws ();
             update_ui_state (UiState.DISCONNECTED, "Pairing removed. Set up your TV again.");
-            show_toast ("Pairing removed");
         });
         add_action (forget_action);
     }
@@ -436,7 +435,7 @@ public class AppWindow : Adw.ApplicationWindow {
         if (pointer != null && pointer.is_ready) {
             pointer.button (key);
         } else {
-            show_toast ("The TV cursor is not ready yet");
+            show_toast ("Reconnecting to the TV cursor. Try again in a second.");
             request_pointer ();
         }
     }
@@ -470,7 +469,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void on_power_clicked () {
         if (ui_state == UiState.CONNECTED) {
-            var dialog = new Adw.AlertDialog ("Turn off the TV?", "The TV will switch off.");
+            var dialog = new Adw.AlertDialog ("Turn off the TV?", null);
             dialog.add_response ("cancel", "Cancel");
             dialog.add_response ("off", "Turn off");
             dialog.set_response_appearance ("off", Adw.ResponseAppearance.DESTRUCTIVE);
@@ -488,14 +487,13 @@ public class AppWindow : Adw.ApplicationWindow {
     private void wake_tv () {
         var mac = app_settings.get_string ("tv-mac");
         if (mac == "") {
-            show_toast ("Add your TV's MAC address in setup to wake it over Wi-Fi");
+            show_toast ("Enter the TV's MAC address to turn it on from here");
             open_setup (true);
             return;
         }
 
         Webos.Wol.send (mac, connection.host != "" ? connection.host : app_settings.get_string ("tv-host"));
-        update_ui_state (UiState.DISCONNECTED, "Wake-on-LAN packet sent. Waiting for the TV…");
-        show_toast ("Wake-on-LAN packet sent");
+        update_ui_state (UiState.DISCONNECTED, "Turning the TV on…");
 
         GLib.Timeout.add_seconds (12, () => {
             if (ui_state == UiState.DISCONNECTED) {
@@ -774,7 +772,7 @@ public class AppWindow : Adw.ApplicationWindow {
             app_settings.get_string ("tv-host"),
             app_settings.get_string ("tv-mac")
         );
-        setup_dialog.set_status ("Enter the TV address or search the network.");
+        setup_dialog.set_status ("");
         setup_dialog.present (this);
     }
 
@@ -808,7 +806,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_page.title = "Confirm Pairing";
                 status_page.description = message;
                 status_busy_box.visible = true;
-                status_spinner_label.label = "Waiting for confirmation on TV…";
+                status_spinner_label.label = "Waiting for you to accept…";
                 status_page_button.visible = false;
                 status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = "Pairing…";

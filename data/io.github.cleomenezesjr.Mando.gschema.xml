@@ -4,7 +4,7 @@
     <key name="tv-host" type="s">
       <default>''</default>
       <summary>TV host</summary>
-      <description>IP address or hostname of the LG WebOS TV.</description>
+      <description>IP address or hostname of the LG webOS TV.</description>
     </key>
     <key name="tv-mac" type="s">
       <default>''</default>

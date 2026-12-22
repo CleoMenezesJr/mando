@@ -1,10 +1,7 @@
 namespace Webos {
     /**
-     * Wake-on-LAN for powering the TV on, plus MAC lookup from the ARP table
-     * so the packet can be prepared automatically after pairing.
-     *
-     * Note: the TV must have "Mobile TV On" / "Turn on via Wi-Fi" enabled
-     * (General -> Devices -> TV Management).
+     * The TV ignores these packets unless "Mobile TV On" or "Turn on via Wi-Fi"
+     * is enabled under General -> Devices -> TV Management.
      */
     class Wol {
         public static void send (string mac, string? tv_host = null) {

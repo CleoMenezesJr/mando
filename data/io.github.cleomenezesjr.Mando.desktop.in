@@ -2,7 +2,7 @@
 Type=Application
 Name=Mando
 GenericName=Remote Control
-Comment=Control your LG WebOS TV over the network
+Comment=Control your LG webOS TV over the network
 Exec=io.github.cleomenezesjr.Mando
 Icon=io.github.cleomenezesjr.Mando
 Terminal=false

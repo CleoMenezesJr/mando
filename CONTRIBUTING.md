@@ -13,7 +13,7 @@
 
 ## Comments
 
-- Explain why, never what: a protocol quirk, a workaround, a unit.
+- Explain why: a protocol quirk, a workaround, a unit.
 - If a comment repeats the code, delete it. If the code needs the comment to be
   understood, rename or simplify first.
 - No section banners, no change history, no notes to the reader.
@@ -37,5 +37,5 @@ meson compile -C build
 meson test -C build
 ```
 
-One change per commit, with an imperative subject such as
+Put one change in each commit and write the subject as an order, such as
 "Reject invalid MAC addresses".

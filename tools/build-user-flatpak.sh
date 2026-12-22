@@ -30,18 +30,19 @@ flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \
 flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \
     meson install -C "$BUILD_DIR/_build"
 
-# 3. Permissions (mirror of the manifest's finish-args), once
-if ! grep -q "\[Context\]" "$BUILD_DIR/metadata" 2>/dev/null; then
-    flatpak build-finish \
-        --command="$APP" \
-        --share=ipc \
-        --share=network \
-        --socket=fallback-x11 \
-        --socket=wayland \
-        --device=dri \
-        --talk-name=org.freedesktop.secrets \
-        "$BUILD_DIR"
-fi
+# 3. Permissions (mirror of the manifest's finish-args)
+# build-finish copies the icon and desktop file into export/, but only when
+# export/ does not exist yet.
+rm -rf "$BUILD_DIR/export"
+flatpak build-finish \
+    --command="$APP" \
+    --share=ipc \
+    --share=network \
+    --socket=fallback-x11 \
+    --socket=wayland \
+    --device=dri \
+    --talk-name=org.freedesktop.secrets \
+    "$BUILD_DIR"
 
 # 4. Export into a local repo and install for the user
 flatpak build-export "$REPO_DIR" "$BUILD_DIR"

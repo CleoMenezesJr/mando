@@ -121,12 +121,12 @@ public class SetupDialog : Adw.Dialog {
 
         if (tvs.length == 0) {
             set_status (
-                "No TV found. Make sure the TV is on and on the same network, " +
+                "No TV found. Turn the TV on and connect it to this network, " +
                 "or add it in Manual Setup below.");
             return;
         }
 
-        set_status ("Found %u TV(s). Tap one to connect.".printf (tvs.length));
+        set_status ("");
 
         foreach (var tv in tvs) {
             var row = new Adw.ActionRow ();

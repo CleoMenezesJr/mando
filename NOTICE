@@ -1,4 +1,4 @@
-Mando - LG WebOS TV Remote Control
+Mando - LG webOS TV Remote Control
 Copyright (C) 2026 Cleo Menezes Jr.
 
 This program is free software: you can redistribute it and/or modify
@@ -16,36 +16,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 ---
 
-Third-party components and attribution:
+Mando follows the protocol documented by these projects:
 
 1. lgtv2 (MIT License)
-   Repository: https://github.com/hobbyquaker/lgtv2
+   https://github.com/hobbyquaker/lgtv2
    Copyright (c) Sebastian Raff
-   Used as reference for WebOS SSAP protocol, pairing manifest structure,
-   pointer socket protocol, and button names.
+   Pairing manifest, pointer socket and button names.
 
 2. lg-webos-laptop-remote (MIT License)
-   Repository: https://github.com/mostafaebrahimi/lg-webos-laptop-remote
+   https://github.com/mostafaebrahimi/lg-webos-laptop-remote
    Copyright (c) 2026 mostafaebrahimi
-   Used as reference for WebOS SSAP commands and connection flow.
+   SSAP commands and connection flow.
 
-3. GNOME/GTK/libadwaita (LGPL-2.1-or-later)
-   The application is built with GTK 4 and libadwaita.
-
-4. libsoup (LGPL-2.1-or-later)
-   Used for WebSocket connections.
-
-5. json-glib (LGPL-2.1-or-later)
-   Used for JSON parsing/serialization.
-
-6. libsecret (LGPL-2.1-or-later)
-   Used for secure keyring storage of pairing credentials.
+Mando links to GTK 4, libadwaita, libsoup, json-glib and libsecret, all under
+LGPL-2.1-or-later.
 
 ---
 
-Trademark notice:
-"Mando" is not affiliated with, endorsed by, or connected to LG Electronics Inc.
-"webOS" is a trademark of LG Electronics Inc.
-This application is an independent, open-source remote control that communicates
-with LG WebOS TVs over the local network using the public SSAP protocol.
-All trademarks are property of their respective owners.
+LG Electronics Inc. does not make or endorse Mando. webOS is a trademark of
+LG Electronics Inc.
