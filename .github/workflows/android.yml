@@ -18,14 +18,14 @@ jobs:
     name: "Android Builder"
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sp1ritCS/gtk-android-builder
           path: pixiewood
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sp1ritCS/mini-studio
           path: mini
@@ -57,7 +57,11 @@ jobs:
             apksigner
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
 
       - name: Meson + Ninja from pip
         run: |
@@ -110,7 +114,7 @@ jobs:
         run: cat .pixiewood/bin-aarch64/meson-logs/meson-log.txt || true
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: webos-remote-android
           path: .pixiewood/android/app/build/outputs/apk/release/
