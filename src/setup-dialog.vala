@@ -1,3 +1,24 @@
+private class TvRow : Adw.ActionRow {
+    public string host;
+    private Gtk.Label connected_label;
+
+    public TvRow (string host, string location) {
+        this.host = host;
+        title = host;
+        subtitle = location.replace ("http://", "").replace ("https://", "");
+        add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
+
+        connected_label = new Gtk.Label ("Connected");
+        connected_label.add_css_class ("accent");
+        add_suffix (connected_label);
+    }
+
+    public void set_connected (bool connected) {
+        activatable = !connected;
+        connected_label.visible = connected;
+    }
+}
+
 public class SetupDialog : Adw.Dialog {
     public signal void connect_requested (string host, string mac, string name);
 
@@ -9,8 +30,9 @@ public class SetupDialog : Adw.Dialog {
     private Adw.EntryRow host_row;
     private Adw.EntryRow mac_row;
     private Gtk.Label status_label;
+    private string connected_host = "";
 
-    private GenericArray<Adw.ActionRow> tv_rows = new GenericArray<Adw.ActionRow> ();
+    private GenericArray<TvRow> tv_rows = new GenericArray<TvRow> ();
 
     construct {
         title = "Set Up TV";
@@ -79,6 +101,13 @@ public class SetupDialog : Adw.Dialog {
         find_tvs.begin ();
     }
 
+    public void set_connected_host (string host) {
+        connected_host = host;
+        foreach (var row in tv_rows) {
+            row.set_connected (row.host == host);
+        }
+    }
+
     public void set_status (string message) {
         status_label.label = message;
     }
@@ -132,11 +161,8 @@ public class SetupDialog : Adw.Dialog {
         set_status ("");
 
         foreach (var tv in tvs) {
-            var row = new Adw.ActionRow ();
-            row.activatable = true;
-            row.title = tv.host;
-            row.subtitle = tv.location.replace ("http://", "").replace ("https://", "");
-            row.add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
+            var row = new TvRow (tv.host, tv.location);
+            row.set_connected (tv.host == connected_host);
 
             string found_host = tv.host;
             string found_location = tv.location;
@@ -163,6 +189,6 @@ public class SetupDialog : Adw.Dialog {
         foreach (var row in tv_rows) {
             tvs_group.remove (row);
         }
-        tv_rows = new GenericArray<Adw.ActionRow> ();
+        tv_rows = new GenericArray<TvRow> ();
     }
 }
