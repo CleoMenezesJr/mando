@@ -179,6 +179,9 @@ public class AppWindow : Adw.ApplicationWindow {
         channel_up_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_UP));
         channel_down_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_DOWN));
 
+            } else if (ui_state == UiState.CONNECTED) {
+                reconnect ();
+                return;
         dpad_up_button.clicked.connect (() => send_pointer_button ("UP"));
         dpad_down_button.clicked.connect (() => send_pointer_button ("DOWN"));
         dpad_left_button.clicked.connect (() => send_pointer_button ("LEFT"));
@@ -377,7 +380,7 @@ public class AppWindow : Adw.ApplicationWindow {
         do_websocket_connect (host, effective_mac);
     }
 
-    private void do_websocket_connect (string host, string mac) {
+    private void do_websocket_connect (string host, string mac, int retries = 0) {
         var cancellable = attempt;
         connection.open.begin (host, cancellable, (obj, res) => {
             try {
@@ -391,16 +394,14 @@ public class AppWindow : Adw.ApplicationWindow {
                 if (mac != "") {
                     Webos.Wol.send (mac, host);
                     update_ui_state (UiState.CONNECTING, _ ("The TV looks off. Turning it on…"));
-                    GLib.Timeout.add_seconds (10, () => {
-                        if (!cancellable.is_cancelled ()) {
-                            do_websocket_connect (host, "");
-                        }
-                        return Source.REMOVE;
-                    });
-                    return;
+                    connect_later (host, 10, 0);
+                } else if (retries > 0) {
+                    connect_later (host, 3, retries - 1);
+                } else {
+                    var message = _ ("Could not reach %s: %s").printf (tv_label (), e.message);
+                    update_ui_state (UiState.DISCONNECTED, message);
+                    setup_dialog?.set_status (message);
                 }
-                update_ui_state (UiState.DISCONNECTED, _ ("Could not reach %s: %s").printf (tv_label (), e.message));
-                setup_dialog?.set_status (_ ("Could not reach %s: %s").printf (tv_label (), e.message));
             }
         });
     }
@@ -434,6 +435,24 @@ public class AppWindow : Adw.ApplicationWindow {
                     app_settings.set_string ("tv-name", name);
                     if (ui_state == UiState.CONNECTED) {
                         status_content.label = tv_label ();
+    private void connect_later (string host, uint seconds, int retries) {
+        var cancellable = attempt;
+        GLib.Timeout.add_seconds (seconds, () => {
+            if (!cancellable.is_cancelled ()) {
+                do_websocket_connect (host, "", retries);
+            }
+            return Source.REMOVE;
+        });
+    }
+
+    // Does not wake the TV: someone may have just turned it off.
+    private void reconnect () {
+        attempt.cancel ();
+        attempt = new GLib.Cancellable ();
+        update_ui_state (UiState.CONNECTING, _ ("Connection lost. Reconnecting…"));
+        connect_later (connection.host, 1, 4);
+    }
+
                         setup_dialog?.set_connected_tv (host, name);
                     }
                 }

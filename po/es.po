@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Mando\n"
-"Report-Msgid-Bugs-To: https://github.com/CleoMenezesJr/mando/issues\n"
-"POT-Creation-Date: 2026-12-22 17:00-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 18:00-0300\n"
 "PO-Revision-Date: 2026-12-22 17:00-0300\n"
 "Last-Translator: Cleo Menezes Jr. <cleomenezesjr@users.noreply.github.com>\n"
 "Language-Team: Spanish\n"
@@ -100,7 +100,7 @@ msgstr ""
 "LG Electronics no produce ni respalda Mando. webOS es una marca registrada "
 "de LG Electronics Inc."
 
-#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:39
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:40
 msgid "Initial release."
 msgstr "Primera versión."
 
@@ -116,23 +116,23 @@ msgstr "Guion"
 msgid "Asterisk"
 msgstr "Asterisco"
 
-#: src/keypad-dialog.vala:29 src/window.ui:450
+#: src/keypad-dialog.vala:29 src/window.ui:419
 msgid "Red button"
 msgstr "Botón rojo"
 
-#: src/keypad-dialog.vala:30 src/window.ui:461
+#: src/keypad-dialog.vala:30 src/window.ui:428
 msgid "Green button"
 msgstr "Botón verde"
 
-#: src/keypad-dialog.vala:31 src/window.ui:472
+#: src/keypad-dialog.vala:31 src/window.ui:437
 msgid "Yellow button"
 msgstr "Botón amarillo"
 
-#: src/keypad-dialog.vala:32 src/window.ui:483
+#: src/keypad-dialog.vala:32 src/window.ui:446
 msgid "Blue button"
 msgstr "Botón azul"
 
-#: src/setup-dialog.vala:13 src/window.vala:519
+#: src/setup-dialog.vala:13 src/window.vala:567
 msgid "Disconnect"
 msgstr "Desconectar"
 
@@ -140,8 +140,8 @@ msgstr "Desconectar"
 msgid "Connected"
 msgstr "Conectada"
 
-#: src/setup-dialog.vala:51 src/window.ui:662 src/window.vala:826
-#: src/window.vala:883
+#: src/setup-dialog.vala:51 src/window.ui:622 src/window.vala:874
+#: src/window.vala:931
 msgid "Set Up TV"
 msgstr "Configurar TV"
 
@@ -242,7 +242,7 @@ msgstr "_Acerca de Mando"
 msgid "TV settings"
 msgstr "Ajustes de la TV"
 
-#: src/window.ui:46 src/window.vala:885
+#: src/window.ui:46 src/window.vala:933
 msgid "Not connected"
 msgstr "Sin conexión"
 
@@ -250,7 +250,7 @@ msgstr "Sin conexión"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/window.ui:62 src/window.vala:859 src/window.vala:872
+#: src/window.ui:62 src/window.vala:907 src/window.vala:920
 msgid "Power"
 msgstr "Encender o apagar"
 
@@ -258,23 +258,23 @@ msgstr "Encender o apagar"
 msgid "Remote"
 msgstr "Control"
 
-#: src/window.ui:113 src/window.vala:618
+#: src/window.ui:115 src/window.vala:666
 msgid "Live TV"
 msgstr "TV en vivo"
 
-#: src/window.ui:115
+#: src/window.ui:117
 msgid "Choose TV input"
 msgstr "Elegir entrada de la TV"
 
-#: src/window.ui:140
+#: src/window.ui:142
 msgid "D-pad"
 msgstr "Flechas"
 
-#: src/window.ui:147
+#: src/window.ui:149
 msgid "Touchpad"
 msgstr "Panel táctil"
 
-#: src/window.ui:164
+#: src/window.ui:166
 msgid "Up"
 msgstr "Arriba"
 
@@ -282,282 +282,286 @@ msgstr "Arriba"
 msgid "Left"
 msgstr "Izquierda"
 
-#: src/window.ui:195
+#: src/window.ui:193
 msgid "OK"
 msgstr "OK"
 
-#: src/window.ui:196
+#: src/window.ui:194
 msgid "Select"
 msgstr "Seleccionar"
 
-#: src/window.ui:212
+#: src/window.ui:208
 msgid "Right"
 msgstr "Derecha"
 
-#: src/window.ui:228
+#: src/window.ui:222
 msgid "Down"
 msgstr "Abajo"
 
-#: src/window.ui:264
+#: src/window.ui:256
 msgid "Back"
 msgstr "Volver"
 
-#: src/window.ui:276
+#: src/window.ui:266
 msgid "Home"
 msgstr "Inicio"
 
-#: src/window.ui:288
+#: src/window.ui:276
 msgid "Quick settings on the TV"
 msgstr "Ajustes rápidos en la TV"
 
-#: src/window.ui:315
+#: src/window.ui:301
 msgid "Volume down"
 msgstr "Bajar volumen"
 
-#: src/window.ui:326 src/window.vala:897
+#: src/window.ui:310 src/window.vala:945
 msgid "Mute"
 msgstr "Silenciar"
 
-#: src/window.ui:337
+#: src/window.ui:319
 msgid "Volume up"
 msgstr "Subir volumen"
 
-#: src/window.ui:357
+#: src/window.ui:337
 msgid "Channel down"
 msgstr "Canal anterior"
 
-#: src/window.ui:368
+#: src/window.ui:346
 msgid "Channel up"
 msgstr "Canal siguiente"
 
-#: src/window.ui:388
+#: src/window.ui:367
 msgid "Rewind"
 msgstr "Retroceder"
 
-#: src/window.ui:399
+#: src/window.ui:376
 msgid "Play"
 msgstr "Reproducir"
 
-#: src/window.ui:411
+#: src/window.ui:386
 msgid "Pause"
 msgstr "Pausar"
 
-#: src/window.ui:422
+#: src/window.ui:395
 msgid "Stop"
 msgstr "Detener"
 
-#: src/window.ui:433
+#: src/window.ui:404
 msgid "Fast forward"
 msgstr "Avanzar"
 
-#: src/window.ui:497
+#: src/window.ui:458
 msgid "Number and color keys"
 msgstr "Teclas numéricas y de colores"
 
-#: src/window.ui:501
+#: src/window.ui:462
 msgid "Numbers"
 msgstr "Números"
 
-#: src/window.ui:519
+#: src/window.ui:479
 msgid "Apps"
 msgstr "Aplicaciones"
 
-#: src/window.ui:530
+#: src/window.ui:490
 msgid "Loading Apps"
 msgstr "Cargando aplicaciones"
 
-#: src/window.ui:531
+#: src/window.ui:491
 msgid "Reading the app list from the TV…"
 msgstr "Leyendo la lista de aplicaciones de la TV…"
 
-#: src/window.ui:570
+#: src/window.ui:530
 msgid "No Apps Found"
 msgstr "No se encontraron aplicaciones"
 
-#: src/window.ui:571
+#: src/window.ui:531
 msgid "Mando could not read the app list from the TV."
 msgstr "Mando no pudo leer la lista de aplicaciones de la TV."
 
-#: src/window.ui:574
+#: src/window.ui:534
 msgid "Try Again"
 msgstr "Intentar de nuevo"
 
-#: src/window.ui:593
+#: src/window.ui:553
 msgid "Text"
 msgstr "Texto"
 
-#: src/window.ui:599
+#: src/window.ui:559
 msgid "Send Text"
 msgstr "Enviar texto"
 
-#: src/window.ui:600
+#: src/window.ui:560
 msgid "Open a text field on the TV first, then type below and press Enter."
 msgstr ""
 "Primero abre un campo de texto en la TV, luego escribe abajo y pulsa Intro."
 
-#: src/window.ui:603
+#: src/window.ui:563
 msgid "Text to send"
 msgstr "Texto para enviar"
 
-#: src/window.ui:611
+#: src/window.ui:571
 msgid "TV Keys"
 msgstr "Teclas de la TV"
 
-#: src/window.ui:614
+#: src/window.ui:574
 msgid "Enter"
 msgstr "Intro"
 
-#: src/window.ui:620
+#: src/window.ui:580
 msgid "Backspace"
 msgstr "Borrar"
 
-#: src/window.ui:637 src/window.vala:879
+#: src/window.ui:597 src/window.vala:927
 msgid "Not Connected"
 msgstr "Sin conexión"
 
-#: src/window.ui:638 src/window.vala:880
+#: src/window.ui:598 src/window.vala:928
 msgid "Connect to an LG webOS TV on your network."
 msgstr "Conéctate a una TV LG webOS de tu red."
 
-#: src/window.ui:655 src/window.vala:855 src/window.vala:858
+#: src/window.ui:615 src/window.vala:903 src/window.vala:906
 msgid "Connecting…"
 msgstr "Conectando…"
 
-#: src/window.vala:143 src/window.vala:144
+#: src/window.vala:172 src/window.vala:173
 msgid "Accept the pairing request on the TV."
 msgstr "Acepta la solicitud de emparejamiento en la TV."
 
-#: src/window.vala:152
+#: src/window.vala:181
 msgid "The TV is off. Press the power button to wake it."
 msgstr "La TV está apagada. Pulsa el botón de encendido para activarla."
 
-#: src/window.vala:154 src/window.vala:156
+#: src/window.vala:186 src/window.vala:188
 #, c-format
 msgid "Disconnected: %s"
 msgstr "Desconectado: %s"
 
-#: src/window.vala:374
+#: src/window.vala:406
 #, c-format
 msgid "Connecting to %s…"
 msgstr "Conectando a %s…"
 
-#: src/window.vala:393
+#: src/window.vala:425
 msgid "The TV looks off. Turning it on…"
 msgstr "La TV parece apagada. Encendiéndola…"
 
-#: src/window.vala:402 src/window.vala:403
+#: src/window.vala:430
 #, c-format
 msgid "Could not reach %s: %s"
 msgstr "No se pudo acceder a %s: %s"
 
-#: src/window.vala:462
+#: src/window.vala:452
+msgid "Connection lost. Reconnecting…"
+msgstr "Se perdió la conexión. Reconectando…"
+
+#: src/window.vala:510
 msgid "Reconnecting to the TV cursor. Try again in a second."
 msgstr "Reconectando con el cursor de la TV. Inténtalo de nuevo en un segundo."
 
-#: src/window.vala:504
+#: src/window.vala:552
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/window.vala:511
+#: src/window.vala:559
 msgid "Turn off the TV?"
 msgstr "¿Apagar la TV?"
 
-#: src/window.vala:511
+#: src/window.vala:559
 msgid "Turn Off"
 msgstr "Apagar"
 
-#: src/window.vala:518
+#: src/window.vala:566
 msgid "The TV stays paired, so you can connect again at any time."
 msgstr ""
 "La TV sigue emparejada, así que puedes volver a conectarte cuando quieras."
 
-#: src/window.vala:519
+#: src/window.vala:567
 #, c-format
 msgid "Disconnect from %s?"
 msgstr "¿Desconectar de %s?"
 
-#: src/window.vala:520
+#: src/window.vala:568
 #, c-format
 msgid "Disconnected from %s."
 msgstr "Desconectado de %s."
 
-#: src/window.vala:521
+#: src/window.vala:569
 msgid "Connect"
 msgstr "Conectar"
 
-#: src/window.vala:526
+#: src/window.vala:574
 msgid ""
 "To connect again, you will have to accept the pairing request on the TV."
 msgstr ""
 "Para volver a conectarte, tendrás que aceptar la solicitud de emparejamiento "
 "en la TV."
 
-#: src/window.vala:527
+#: src/window.vala:575
 #, c-format
 msgid "Forget %s?"
 msgstr "¿Olvidar %s?"
 
-#: src/window.vala:527
+#: src/window.vala:575
 msgid "Forget"
 msgstr "Olvidar"
 
-#: src/window.vala:529
+#: src/window.vala:577
 msgid "Pairing removed. Set up your TV again."
 msgstr "Emparejamiento eliminado. Configura tu TV de nuevo."
 
-#: src/window.vala:543
+#: src/window.vala:591
 msgid "Enter the TV's MAC address to turn it on from here"
 msgstr "Escribe la dirección MAC de la TV para encenderla desde aquí"
 
-#: src/window.vala:549
+#: src/window.vala:597
 msgid "Turning the TV on…"
 msgstr "Encendiendo la TV…"
 
-#: src/window.vala:673
+#: src/window.vala:721
 msgid "Inputs"
 msgstr "Entradas"
 
-#: src/window.vala:707
+#: src/window.vala:755
 msgid "Unavailable"
 msgstr "No disponible"
 
-#: src/window.vala:743
+#: src/window.vala:791
 #, c-format
 msgid "Could not switch input: %s"
 msgstr "No se pudo cambiar de entrada: %s"
 
-#: src/window.vala:826
+#: src/window.vala:874
 msgid "Settings"
 msgstr "Ajustes"
 
-#: src/window.vala:846
+#: src/window.vala:894
 msgid "Power off"
 msgstr "Apagar"
 
-#: src/window.vala:852
+#: src/window.vala:900
 msgid "Connecting"
 msgstr "Conectando"
 
-#: src/window.vala:865
+#: src/window.vala:913
 msgid "Confirm Pairing"
 msgstr "Confirmar emparejamiento"
 
-#: src/window.vala:868
+#: src/window.vala:916
 msgid "Waiting for you to accept…"
 msgstr "Esperando a que aceptes…"
 
-#: src/window.vala:871
+#: src/window.vala:919
 msgid "Pairing…"
 msgstr "Emparejando…"
 
-#: src/window.vala:883
+#: src/window.vala:931
 msgid "Retry"
 msgstr "Reintentar"
 
-#: src/window.vala:886
+#: src/window.vala:934
 msgid "Power on"
 msgstr "Encender"
 
-#: src/window.vala:894
+#: src/window.vala:942
 msgid "Unmute"
 msgstr "Activar sonido"
