@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mando\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 19:00-0300\n"
+"POT-Creation-Date: 2026-12-22 20:25-0300\n"
 "PO-Revision-Date: 2026-12-22 17:00-0300\n"
 "Last-Translator: Cleo Menezes Jr. <cleomenezesjr@users.noreply.github.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -37,13 +37,13 @@ msgstr "Controle para TVs LG webOS"
 
 #: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:12
 msgid ""
-"Control your LG webOS TV from your computer. Mando talks to the TV over your "
-"local network, so you need no LG account and no cloud service. It collects "
-"no data."
+"Control your LG webOS TV from your computer or phone. Mando talks to the TV "
+"over your local network, so you need no LG account and no cloud service. It "
+"collects no data."
 msgstr ""
-"Controle sua TV LG webOS pelo computador. O Mando fala com a TV pela rede "
-"local, então você não precisa de conta LG nem de serviço na nuvem. Ele não "
-"coleta dados."
+"Controle sua TV LG webOS pelo computador ou celular. O Mando fala com a TV "
+"pela rede local, então você não precisa de conta LG nem de serviço na nuvem. "
+"Ele não coleta dados."
 
 #: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:13
 msgid "With Mando you can:"
@@ -132,7 +132,7 @@ msgstr "Botão amarelo"
 msgid "Blue button"
 msgstr "Botão azul"
 
-#: src/setup-dialog.vala:13 src/window.vala:586
+#: src/setup-dialog.vala:13 src/window.vala:612
 msgid "Disconnect"
 msgstr "Desconectar"
 
@@ -140,8 +140,8 @@ msgstr "Desconectar"
 msgid "Connected"
 msgstr "Conectada"
 
-#: src/setup-dialog.vala:51 src/window.ui:622 src/window.vala:893
-#: src/window.vala:963
+#: src/setup-dialog.vala:51 src/window.ui:622 src/window.vala:919
+#: src/window.vala:989
 msgid "Set Up TV"
 msgstr "Configurar TV"
 
@@ -242,7 +242,7 @@ msgstr "_Sobre o Mando"
 msgid "TV settings"
 msgstr "Configurações da TV"
 
-#: src/window.ui:46 src/window.vala:965
+#: src/window.ui:46 src/window.vala:991
 msgid "Not connected"
 msgstr "Desconectado"
 
@@ -250,7 +250,7 @@ msgstr "Desconectado"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/window.ui:62 src/window.vala:926 src/window.vala:939
+#: src/window.ui:62 src/window.vala:952 src/window.vala:965
 msgid "Power"
 msgstr "Ligar ou desligar"
 
@@ -258,7 +258,7 @@ msgstr "Ligar ou desligar"
 msgid "Remote"
 msgstr "Controle"
 
-#: src/window.ui:115 src/window.vala:685
+#: src/window.ui:115 src/window.vala:711
 msgid "Live TV"
 msgstr "TV ao vivo"
 
@@ -314,7 +314,7 @@ msgstr "Configurações rápidas na TV"
 msgid "Volume down"
 msgstr "Diminuir volume"
 
-#: src/window.ui:310 src/window.vala:977
+#: src/window.ui:310 src/window.vala:1003
 msgid "Mute"
 msgstr "Silenciar"
 
@@ -412,164 +412,164 @@ msgstr "Enter"
 msgid "Backspace"
 msgstr "Apagar"
 
-#: src/window.ui:597 src/window.vala:959
+#: src/window.ui:597 src/window.vala:985
 msgid "Not Connected"
 msgstr "Desconectado"
 
-#: src/window.ui:598 src/window.vala:960
+#: src/window.ui:598 src/window.vala:986
 msgid "Connect to an LG webOS TV on your network."
 msgstr "Conecte-se a uma TV LG webOS na sua rede."
 
-#: src/window.ui:615 src/window.vala:922 src/window.vala:925
+#: src/window.ui:615 src/window.vala:948 src/window.vala:951
 msgid "Connecting…"
 msgstr "Conectando…"
 
-#: src/window.vala:173 src/window.vala:174
+#: src/window.vala:195 src/window.vala:196
 msgid "Accept the pairing request on the TV."
 msgstr "Aceite o pedido de pareamento na TV."
 
-#: src/window.vala:182
+#: src/window.vala:204
 msgid "The TV is off. Press the power button to wake it."
 msgstr "A TV está desligada. Pressione o botão de ligar para acordá-la."
 
-#: src/window.vala:187 src/window.vala:189
+#: src/window.vala:209 src/window.vala:211
 #, c-format
 msgid "Disconnected: %s"
 msgstr "Desconectado: %s"
 
-#: src/window.vala:407
+#: src/window.vala:429
 #, c-format
 msgid "Connecting to %s…"
 msgstr "Conectando a %s…"
 
-#: src/window.vala:426
+#: src/window.vala:448
 msgid "The TV looks off. Turning it on…"
 msgstr "A TV parece desligada. Ligando…"
 
-#: src/window.vala:431
+#: src/window.vala:453
 #, c-format
 msgid "Could not reach %s: %s"
 msgstr "Não foi possível acessar %s: %s"
 
-#: src/window.vala:453
+#: src/window.vala:475
 msgid "Connection lost. Reconnecting…"
 msgstr "A conexão caiu. Reconectando…"
 
-#: src/window.vala:524
+#: src/window.vala:550
 msgid "Reconnecting to the TV cursor. Try again in a second."
 msgstr "Reconectando ao cursor da TV. Tente de novo em um segundo."
 
-#: src/window.vala:571
+#: src/window.vala:597
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/window.vala:578
+#: src/window.vala:604
 msgid "Turn off the TV?"
 msgstr "Desligar a TV?"
 
-#: src/window.vala:578
+#: src/window.vala:604
 msgid "Turn Off"
 msgstr "Desligar"
 
-#: src/window.vala:585
+#: src/window.vala:611
 msgid "The TV stays paired, so you can connect again at any time."
 msgstr ""
 "A TV continua pareada, então você pode se conectar de novo quando quiser."
 
-#: src/window.vala:586
+#: src/window.vala:612
 #, c-format
 msgid "Disconnect from %s?"
 msgstr "Desconectar de %s?"
 
-#: src/window.vala:587
+#: src/window.vala:613
 #, c-format
 msgid "Disconnected from %s."
 msgstr "Desconectado de %s."
 
-#: src/window.vala:588
+#: src/window.vala:614
 msgid "Connect"
 msgstr "Conectar"
 
-#: src/window.vala:593
+#: src/window.vala:619
 msgid ""
 "To connect again, you will have to accept the pairing request on the TV."
 msgstr ""
 "Para se conectar de novo, você terá que aceitar o pedido de pareamento na TV."
 
-#: src/window.vala:594
+#: src/window.vala:620
 #, c-format
 msgid "Forget %s?"
 msgstr "Esquecer %s?"
 
-#: src/window.vala:594
+#: src/window.vala:620
 msgid "Forget"
 msgstr "Esquecer"
 
-#: src/window.vala:596
+#: src/window.vala:622
 msgid "Pairing removed. Set up your TV again."
 msgstr "Pareamento removido. Configure sua TV novamente."
 
-#: src/window.vala:610
+#: src/window.vala:636
 msgid "Enter the TV's MAC address to turn it on from here"
 msgstr "Digite o endereço MAC da TV para ligá-la por aqui"
 
-#: src/window.vala:616
+#: src/window.vala:642
 msgid "Turning the TV on…"
 msgstr "Ligando a TV…"
 
-#: src/window.vala:740
+#: src/window.vala:766
 msgid "Inputs"
 msgstr "Entradas"
 
-#: src/window.vala:774
+#: src/window.vala:800
 msgid "Unavailable"
 msgstr "Indisponível"
 
-#: src/window.vala:810
+#: src/window.vala:836
 #, c-format
 msgid "Could not switch input: %s"
 msgstr "Não foi possível trocar de entrada: %s"
 
-#: src/window.vala:893
+#: src/window.vala:919
 msgid "Settings"
 msgstr "Configurações"
 
-#: src/window.vala:913
+#: src/window.vala:939
 msgid "Power off"
 msgstr "Desligar"
 
-#: src/window.vala:919
+#: src/window.vala:945
 msgid "Connecting"
 msgstr "Conectando"
 
-#: src/window.vala:932
+#: src/window.vala:958
 msgid "Confirm Pairing"
 msgstr "Confirmar pareamento"
 
-#: src/window.vala:935
+#: src/window.vala:961
 msgid "Waiting for you to accept…"
 msgstr "Aguardando você aceitar…"
 
-#: src/window.vala:938
+#: src/window.vala:964
 msgid "Pairing…"
 msgstr "Pareando…"
 
-#: src/window.vala:945
+#: src/window.vala:971
 msgid "The TV Is Off"
 msgstr "A TV está desligada"
 
-#: src/window.vala:949
+#: src/window.vala:975
 msgid "Turn On"
 msgstr "Ligar"
 
-#: src/window.vala:952 src/window.vala:966
+#: src/window.vala:978 src/window.vala:992
 msgid "Power on"
 msgstr "Ligar"
 
-#: src/window.vala:963
+#: src/window.vala:989
 msgid "Retry"
 msgstr "Tentar de novo"
 
-#: src/window.vala:974
+#: src/window.vala:1000
 msgid "Unmute"
 msgstr "Ativar som"

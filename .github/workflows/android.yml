@@ -1,5 +1,5 @@
-# Experimental GTK on Android build, modeled after Tuba's android.yml.
-name: Android (experimental)
+# Modeled after Tuba's android.yml.
+name: Android
 
 on:
   push:

@@ -1,8 +1,8 @@
 # Mando
 
-Control your LG webOS TV from the GNOME desktop. Mando talks to the TV over your
-local network, so you need no LG account and no cloud service. It collects no
-data.
+Control your LG webOS TV from your Linux computer or Android phone. Mando
+talks to the TV over your local network, so you need no LG account and no cloud
+service. It collects no data.
 
 ![GNOME 51](https://img.shields.io/badge/runtime-GNOME%2051-4a86cf)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
@@ -21,11 +21,22 @@ data.
 
 ## Requirements
 
-- An LG TV with webOS 3.0 or newer, on the same network as your computer
+- An LG TV with webOS 3.0 or newer, on the same network as your computer or phone
+- On phones, Android 12 or newer and a 64-bit ARM processor
 - To turn the TV on: *Mobile TV On* or *Turn on via Wi-Fi*, under
   General → Devices → TV Management on the TV
 
-## Build
+## Install on Android
+
+Mando has no stable release yet. To install the nightly build and keep it up to
+date, add this repository to the F-Droid app:
+
+    https://cleomenezesjr.github.io/mando/fdroid/repo
+
+Nightly builds have a higher version code than releases, so uninstall Mando
+before you switch from nightly to a release.
+
+## Build for Linux
 
 You need `org.gnome.Sdk//51` and the `org.flatpak.Builder` app.
 
@@ -43,7 +54,7 @@ meson compile -C build
 sudo meson install -C build
 ```
 
-## Android (experimental)
+## Build for Android
 
 [pixiewood](https://github.com/sp1ritCS/gtk-android-builder) builds GTK and the
 other libraries for Android. The setup follows
@@ -54,17 +65,7 @@ meson 1.9 or newer:
 make android android_sdk="$ANDROID_HOME" release=1
 ```
 
-GitHub Actions builds the Flatpak (x86_64 and aarch64) and an APK on each
-push to `main`. It signs the APK when the repository has the secrets
-`ANDROID_KEYSTORE` (a PKCS12 file in base64) and `ANDROID_KEYSTORE_KEY` (its
-password).
-
-To follow the latest code, add this repository to the F-Droid app:
-
-    https://cleomenezesjr.github.io/mando/fdroid/repo
-
-Nightly builds have a higher version code than releases, so uninstall Mando
-before you switch from nightly to a release.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for signing, nightly builds and releases.
 
 ## Troubleshooting
 

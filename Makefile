@@ -16,7 +16,7 @@ install:
 uninstall:
 	sudo ninja uninstall -C builddir
 
-# Experimental: build an Android APK with pixiewood (gtk-android-builder).
+# Build an Android APK with pixiewood (gtk-android-builder).
 # Needs: pixiewood installed, the Android SDK, meson >= 1.9 and ninja in PATH.
 # pixiewood needs the metainfo namespace, but gettext finds no strings with it.
 android:

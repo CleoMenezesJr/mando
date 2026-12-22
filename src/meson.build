@@ -26,8 +26,7 @@ deps = [
     dependency ('libsecret-1'),
 ]
 
-# Required for the experimental GTK on Android builds (pixiewood).
-# The kwarg only exists on meson >= 1.9, so it is applied conditionally.
+# pixiewood needs android_exe_type, which only exists on meson >= 1.9.
 exe_kwargs = {}
 if android
     deps += dependency ('gioopenssl')
