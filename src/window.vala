@@ -18,8 +18,8 @@ private class TvInput : GLib.Object {
 public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Adw.ViewSwitcher top_switcher;
     [GtkChild] private unowned Adw.ViewSwitcherBar bottom_switcher_bar;
-    [GtkChild] private unowned Gtk.Image status_icon;
-    [GtkChild] private unowned Gtk.Label status_label;
+    [GtkChild] private unowned Adw.ButtonContent status_content;
+    [GtkChild] private unowned Gtk.Button status_button;
     [GtkChild] private unowned Gtk.Button power_button;
     [GtkChild] private unowned Gtk.MenuButton input_button;
     [GtkChild] private unowned Adw.ToastOverlay toast_overlay;
@@ -160,6 +160,7 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void wire_buttons () {
+        status_button.action_name = "win.settings";
         status_page_button.clicked.connect (on_status_action);
 
         power_button.clicked.connect (on_power_clicked);
@@ -295,7 +296,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void wire_actions () {
         var settings_action = new GLib.SimpleAction ("settings", null);
-        settings_action.activate.connect (() => open_setup (true));
+        settings_action.activate.connect (() => open_setup (app_settings.get_string ("tv-host") != ""));
         add_action (settings_action);
 
         var reconnect_action = new GLib.SimpleAction ("reconnect", null);
@@ -442,7 +443,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 if (name != null && host == app_settings.get_string ("tv-host")) {
                     app_settings.set_string ("tv-name", name);
                     if (ui_state == UiState.CONNECTED) {
-                        status_label.label = short_tv_label ();
+                        status_content.label = short_tv_label ();
                     }
                 }
                 return;
@@ -814,8 +815,8 @@ public class AppWindow : Adw.ApplicationWindow {
         switch (state) {
             case UiState.CONNECTED:
                 content_stack.visible_child = main_box;
-                status_icon.icon_name = "network-wireless-symbolic";
-                status_label.label = short_tv_label ();
+                status_content.icon_name = "network-wireless-symbolic";
+                status_content.label = short_tv_label ();
                 power_button.tooltip_text = "Power off";
                 break;
 
@@ -827,8 +828,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = true;
                 status_spinner_label.label = "Connecting…";
                 status_page_button.visible = false;
-                status_icon.icon_name = "network-wireless-symbolic";
-                status_label.label = "Connecting…";
+                status_content.icon_name = "network-wireless-symbolic";
+                status_content.label = "Connecting…";
                 power_button.tooltip_text = "Power";
                 break;
 
@@ -840,8 +841,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = true;
                 status_spinner_label.label = "Waiting for you to accept…";
                 status_page_button.visible = false;
-                status_icon.icon_name = "network-wireless-symbolic";
-                status_label.label = "Pairing…";
+                status_content.icon_name = "network-wireless-symbolic";
+                status_content.label = "Pairing…";
                 power_button.tooltip_text = "Power";
                 break;
 
@@ -854,8 +855,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
                 status_page_button.label = app_settings.get_string ("tv-host") != "" ? "Retry" : "Set Up TV";
-                status_icon.icon_name = "network-wireless-offline-symbolic";
-                status_label.label = "Not connected";
+                status_content.icon_name = "network-wireless-offline-symbolic";
+                status_content.label = "Not connected";
                 power_button.tooltip_text = "Power on";
                 break;
         }

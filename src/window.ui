@@ -15,10 +15,6 @@
     </section>
     <section>
       <item>
-        <attribute name="label">TV _Settings</attribute>
-        <attribute name="action">win.settings</attribute>
-      </item>
-      <item>
         <attribute name="label">_About Mando</attribute>
         <attribute name="action">app.about</attribute>
       </item>
@@ -41,23 +37,15 @@
               </object>
             </property>
             <child type="start">
-              <object class="GtkBox">
-                <property name="spacing">6</property>
-                <property name="margin-start">6</property>
-                <child>
-                  <object class="GtkImage" id="status_icon">
+              <object class="GtkButton" id="status_button">
+                <property name="tooltip-text">TV settings</property>
+                <property name="child">
+                  <object class="AdwButtonContent" id="status_content">
+                    <property name="can-shrink">true</property>
                     <property name="icon-name">network-wireless-offline-symbolic</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkLabel" id="status_label">
                     <property name="label">Not connected</property>
-                    <property name="ellipsize">end</property>
-                    <style>
-                      <class name="heading"/>
-                    </style>
                   </object>
-                </child>
+                </property>
               </object>
             </child>
             <child type="end">
