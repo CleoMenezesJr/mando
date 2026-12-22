@@ -65,7 +65,8 @@ jobs:
 
       - name: Meson + Ninja from pip
         run: |
-          echo "meson" > requirements.txt
+          # meson 1.13 passes an empty -rpath in cross builds and breaks linking.
+          echo "meson>=1.9,<1.13" > requirements.txt
           echo "ninja" >> requirements.txt
           echo "$PWD/pixiewood" >> "$GITHUB_PATH"
           python -m pip install -r requirements.txt
