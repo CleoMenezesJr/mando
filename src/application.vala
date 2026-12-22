@@ -6,6 +6,10 @@ public class App : Adw.Application {
     protected override void startup () {
         base.startup ();
 
+        #if ANDROID
+        follow_accent_color ();
+        #endif
+
         var quit_action = new GLib.SimpleAction ("quit", null);
         quit_action.activate.connect (() => quit ());
         add_action (quit_action);
@@ -16,6 +20,25 @@ public class App : Adw.Application {
         about_action.activate.connect (show_about);
         add_action (about_action);
     }
+
+    #if ANDROID
+    // libadwaita rounds the system accent to one of its nine colors. Use the exact one.
+    private void follow_accent_color () {
+        var display = Gdk.Display.get_default ();
+        var provider = new Gtk.CssProvider ();
+        Gtk.StyleContext.add_provider_for_display (display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+        display.notify["accent-color"].connect (() => load_accent_color (display, provider));
+        load_accent_color (display, provider);
+    }
+
+    private void load_accent_color (Gdk.Display display, Gtk.CssProvider provider) {
+        Gdk.RGBA? color = null;
+        display.get ("accent-color", out color);
+        if (color != null) {
+            provider.load_from_string (":root { --accent-bg-color: %s; }".printf (color.to_string ()));
+        }
+    }
+    #endif
 
     protected override void activate () {
         var win = active_window as AppWindow;
