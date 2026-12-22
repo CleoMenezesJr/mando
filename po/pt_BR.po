@@ -1,0 +1,563 @@
+# Brazilian Portuguese translation for Mando.
+# Copyright (C) 2026 Cleo Menezes Jr.
+# This file is distributed under the same license as the Mando package.
+msgid ""
+msgstr ""
+"Project-Id-Version: Mando\n"
+"Report-Msgid-Bugs-To: https://github.com/CleoMenezesJr/mando/issues\n"
+"POT-Creation-Date: 2026-12-22 17:00-0300\n"
+"PO-Revision-Date: 2026-12-22 17:00-0300\n"
+"Last-Translator: Cleo Menezes Jr. <cleomenezesjr@users.noreply.github.com>\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: data/io.github.cleomenezesjr.Mando.desktop.in:3
+msgid "Mando"
+msgstr "Mando"
+
+#: data/io.github.cleomenezesjr.Mando.desktop.in:4
+msgid "Remote Control"
+msgstr "Controle remoto"
+
+#: data/io.github.cleomenezesjr.Mando.desktop.in:5
+msgid "Control your LG webOS TV over the network"
+msgstr "Controle sua TV LG webOS pela rede"
+
+#: data/io.github.cleomenezesjr.Mando.desktop.in:10
+msgid "TV;Remote;WebOS;LG;Control;"
+msgstr "TV;Televisão;Remoto;WebOS;LG;Controle;"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:7
+msgid "Remote for LG webOS TVs"
+msgstr "Controle para TVs LG webOS"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:12
+msgid ""
+"Control your LG webOS TV from your computer. Mando talks to the TV over your "
+"local network, so you need no LG account and no cloud service. It collects "
+"no data."
+msgstr ""
+"Controle sua TV LG webOS pelo computador. O Mando fala com a TV pela rede "
+"local, então você não precisa de conta LG nem de serviço na nuvem. Ele não "
+"coleta dados."
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:13
+msgid "With Mando you can:"
+msgstr "Com o Mando você pode:"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:15
+msgid "Find TVs on your network and pair once"
+msgstr "Encontrar TVs na rede e parear uma única vez"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:16
+msgid "Change volume and channel, mute, play, pause and seek"
+msgstr ""
+"Mudar volume e canal, silenciar, reproduzir, pausar, retroceder e avançar"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:17
+msgid "Move around with a D-pad or drive the TV cursor with a touchpad"
+msgstr "Navegar com o direcional ou mover o cursor da TV com o touchpad"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:18
+msgid "Open the TV's quick settings and switch inputs"
+msgstr "Abrir as configurações rápidas da TV e trocar de entrada"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:19
+msgid "Launch the apps installed on the TV"
+msgstr "Abrir os aplicativos instalados na TV"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:20
+msgid "Type text into the TV from your keyboard"
+msgstr "Digitar textos na TV com o seu teclado"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:21
+msgid "Press number and color keys"
+msgstr "Usar as teclas numéricas e coloridas"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:22
+msgid "Turn the TV off, and on again with Wake-on-LAN"
+msgstr "Desligar a TV e ligá-la de novo com Wake-on-LAN"
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:24
+msgid ""
+"You need an LG TV with webOS 3.0 or newer on the same network. To turn the "
+"TV on from Mando, enable \"Mobile TV On\" or \"Turn on via Wi-Fi\" in the "
+"TV's settings."
+msgstr ""
+"Você precisa de uma TV LG com webOS 3.0 ou mais recente na mesma rede. Para "
+"ligar a TV pelo Mando, ative \"Mobile TV On\" ou \"Turn on via Wi-Fi\" nas "
+"configurações da TV."
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:25
+msgid ""
+"LG Electronics does not make or endorse Mando. webOS is a trademark of LG "
+"Electronics Inc."
+msgstr ""
+"A LG Electronics não produz nem endossa o Mando. webOS é uma marca "
+"registrada da LG Electronics Inc."
+
+#: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:39
+msgid "Initial release."
+msgstr "Primeira versão."
+
+#: src/keypad-dialog.vala:5
+msgid "Numbers & Colors"
+msgstr "Números e cores"
+
+#: src/keypad-dialog.vala:23
+msgid "Dash"
+msgstr "Traço"
+
+#: src/keypad-dialog.vala:25
+msgid "Asterisk"
+msgstr "Asterisco"
+
+#: src/keypad-dialog.vala:29 src/window.ui:450
+msgid "Red button"
+msgstr "Botão vermelho"
+
+#: src/keypad-dialog.vala:30 src/window.ui:461
+msgid "Green button"
+msgstr "Botão verde"
+
+#: src/keypad-dialog.vala:31 src/window.ui:472
+msgid "Yellow button"
+msgstr "Botão amarelo"
+
+#: src/keypad-dialog.vala:32 src/window.ui:483
+msgid "Blue button"
+msgstr "Botão azul"
+
+#: src/setup-dialog.vala:13 src/window.vala:519
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: src/setup-dialog.vala:22
+msgid "Connected"
+msgstr "Conectada"
+
+#: src/setup-dialog.vala:51 src/window.ui:662 src/window.vala:826
+#: src/window.vala:883
+msgid "Set Up TV"
+msgstr "Configurar TV"
+
+#: src/setup-dialog.vala:57 src/setup-dialog.vala:120
+msgid "Searching the network…"
+msgstr "Buscando na rede…"
+
+#: src/setup-dialog.vala:61
+msgid "Search Again"
+msgstr "Buscar novamente"
+
+#: src/setup-dialog.vala:68
+msgid "Nearby TVs"
+msgstr "TVs próximas"
+
+#: src/setup-dialog.vala:69
+msgid "Choose a TV to connect."
+msgstr "Escolha uma TV para conectar."
+
+#: src/setup-dialog.vala:74
+msgid "TV IP address"
+msgstr "Endereço IP da TV"
+
+#: src/setup-dialog.vala:79
+msgid "TV MAC address (optional)"
+msgstr "Endereço MAC da TV (opcional)"
+
+#: src/setup-dialog.vala:84
+msgid "Manual Setup"
+msgstr "Configuração manual"
+
+#: src/setup-dialog.vala:85
+msgid "Type the TV address and press Enter"
+msgstr "Digite o endereço da TV e pressione Enter"
+
+#: src/setup-dialog.vala:120
+msgid "Searching for other TVs…"
+msgstr "Buscando outras TVs…"
+
+#: src/setup-dialog.vala:143
+msgid "Enter the TV IP address."
+msgstr "Digite o endereço IP da TV."
+
+#: src/setup-dialog.vala:148
+msgid "The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF."
+msgstr "O endereço MAC precisa ter 12 dígitos, como AA:BB:CC:DD:EE:FF."
+
+#: src/setup-dialog.vala:168
+#, c-format
+msgid "Search failed: %s"
+msgstr "A busca falhou: %s"
+
+#: src/setup-dialog.vala:177
+msgid ""
+"No TV found. Turn the TV on and connect it to this network, or add it in "
+"Manual Setup below."
+msgstr ""
+"Nenhuma TV encontrada. Ligue a TV e conecte-a a esta rede, ou adicione-a em "
+"Configuração manual, abaixo."
+
+#: src/webos/connection.vala:52 src/webos/connection.vala:376
+msgid "Connection closed"
+msgstr "Conexão encerrada"
+
+#: src/webos/connection.vala:84
+msgid "Could not reach the TV"
+msgstr "Não foi possível acessar a TV"
+
+#: src/webos/connection.vala:264
+msgid "Pairing failed"
+msgstr "O pareamento falhou"
+
+#: src/webos/connection.vala:269
+msgid "TV error"
+msgstr "Erro da TV"
+
+#: src/webos/connection.vala:321
+msgid "Not connected to the TV"
+msgstr "Sem conexão com a TV"
+
+#: src/webos/connection.vala:339
+msgid "Request timed out"
+msgstr "A TV demorou demais para responder"
+
+#: src/window.ui:8
+msgid "_Reconnect"
+msgstr "_Reconectar"
+
+#: src/window.ui:12
+msgid "_Forget Pairing"
+msgstr "_Esquecer pareamento"
+
+#: src/window.ui:18
+msgid "_About Mando"
+msgstr "_Sobre o Mando"
+
+#: src/window.ui:41
+msgid "TV settings"
+msgstr "Configurações da TV"
+
+#: src/window.ui:46 src/window.vala:885
+msgid "Not connected"
+msgstr "Desconectado"
+
+#: src/window.ui:54
+msgid "Menu"
+msgstr "Menu"
+
+#: src/window.ui:62 src/window.vala:859 src/window.vala:872
+msgid "Power"
+msgstr "Ligar ou desligar"
+
+#: src/window.ui:90
+msgid "Remote"
+msgstr "Controle"
+
+#: src/window.ui:113 src/window.vala:618
+msgid "Live TV"
+msgstr "TV ao vivo"
+
+#: src/window.ui:115
+msgid "Choose TV input"
+msgstr "Escolher entrada da TV"
+
+#: src/window.ui:140
+msgid "D-pad"
+msgstr "Direcional"
+
+#: src/window.ui:147
+msgid "Touchpad"
+msgstr "Touchpad"
+
+#: src/window.ui:164
+msgid "Up"
+msgstr "Cima"
+
+#: src/window.ui:180
+msgid "Left"
+msgstr "Esquerda"
+
+#: src/window.ui:195
+msgid "OK"
+msgstr "OK"
+
+#: src/window.ui:196
+msgid "Select"
+msgstr "Selecionar"
+
+#: src/window.ui:212
+msgid "Right"
+msgstr "Direita"
+
+#: src/window.ui:228
+msgid "Down"
+msgstr "Baixo"
+
+#: src/window.ui:264
+msgid "Back"
+msgstr "Voltar"
+
+#: src/window.ui:276
+msgid "Home"
+msgstr "Início"
+
+#: src/window.ui:288
+msgid "Quick settings on the TV"
+msgstr "Configurações rápidas na TV"
+
+#: src/window.ui:315
+msgid "Volume down"
+msgstr "Diminuir volume"
+
+#: src/window.ui:326 src/window.vala:897
+msgid "Mute"
+msgstr "Silenciar"
+
+#: src/window.ui:337
+msgid "Volume up"
+msgstr "Aumentar volume"
+
+#: src/window.ui:357
+msgid "Channel down"
+msgstr "Canal anterior"
+
+#: src/window.ui:368
+msgid "Channel up"
+msgstr "Próximo canal"
+
+#: src/window.ui:388
+msgid "Rewind"
+msgstr "Retroceder"
+
+#: src/window.ui:399
+msgid "Play"
+msgstr "Reproduzir"
+
+#: src/window.ui:411
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/window.ui:422
+msgid "Stop"
+msgstr "Parar"
+
+#: src/window.ui:433
+msgid "Fast forward"
+msgstr "Avançar"
+
+#: src/window.ui:497
+msgid "Number and color keys"
+msgstr "Teclas numéricas e coloridas"
+
+#: src/window.ui:501
+msgid "Numbers"
+msgstr "Números"
+
+#: src/window.ui:519
+msgid "Apps"
+msgstr "Aplicativos"
+
+#: src/window.ui:530
+msgid "Loading Apps"
+msgstr "Carregando aplicativos"
+
+#: src/window.ui:531
+msgid "Reading the app list from the TV…"
+msgstr "Lendo a lista de aplicativos da TV…"
+
+#: src/window.ui:570
+msgid "No Apps Found"
+msgstr "Nenhum aplicativo encontrado"
+
+#: src/window.ui:571
+msgid "Mando could not read the app list from the TV."
+msgstr "O Mando não conseguiu ler a lista de aplicativos da TV."
+
+#: src/window.ui:574
+msgid "Try Again"
+msgstr "Tentar novamente"
+
+#: src/window.ui:593
+msgid "Text"
+msgstr "Texto"
+
+#: src/window.ui:599
+msgid "Send Text"
+msgstr "Enviar texto"
+
+#: src/window.ui:600
+msgid "Open a text field on the TV first, then type below and press Enter."
+msgstr ""
+"Primeiro abra um campo de texto na TV, depois digite abaixo e pressione "
+"Enter."
+
+#: src/window.ui:603
+msgid "Text to send"
+msgstr "Texto para enviar"
+
+#: src/window.ui:611
+msgid "TV Keys"
+msgstr "Teclas da TV"
+
+#: src/window.ui:614
+msgid "Enter"
+msgstr "Enter"
+
+#: src/window.ui:620
+msgid "Backspace"
+msgstr "Apagar"
+
+#: src/window.ui:637 src/window.vala:879
+msgid "Not Connected"
+msgstr "Desconectado"
+
+#: src/window.ui:638 src/window.vala:880
+msgid "Connect to an LG webOS TV on your network."
+msgstr "Conecte-se a uma TV LG webOS na sua rede."
+
+#: src/window.ui:655 src/window.vala:855 src/window.vala:858
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: src/window.vala:143 src/window.vala:144
+msgid "Accept the pairing request on the TV."
+msgstr "Aceite o pedido de pareamento na TV."
+
+#: src/window.vala:152
+msgid "The TV is off. Press the power button to wake it."
+msgstr "A TV está desligada. Pressione o botão de ligar para acordá-la."
+
+#: src/window.vala:154 src/window.vala:156
+#, c-format
+msgid "Disconnected: %s"
+msgstr "Desconectado: %s"
+
+#: src/window.vala:374
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Conectando a %s…"
+
+#: src/window.vala:393
+msgid "The TV looks off. Turning it on…"
+msgstr "A TV parece desligada. Ligando…"
+
+#: src/window.vala:402 src/window.vala:403
+#, c-format
+msgid "Could not reach %s: %s"
+msgstr "Não foi possível acessar %s: %s"
+
+#: src/window.vala:462
+msgid "Reconnecting to the TV cursor. Try again in a second."
+msgstr "Reconectando ao cursor da TV. Tente de novo em um segundo."
+
+#: src/window.vala:504
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/window.vala:511
+msgid "Turn off the TV?"
+msgstr "Desligar a TV?"
+
+#: src/window.vala:511
+msgid "Turn Off"
+msgstr "Desligar"
+
+#: src/window.vala:518
+msgid "The TV stays paired, so you can connect again at any time."
+msgstr ""
+"A TV continua pareada, então você pode se conectar de novo quando quiser."
+
+#: src/window.vala:519
+#, c-format
+msgid "Disconnect from %s?"
+msgstr "Desconectar de %s?"
+
+#: src/window.vala:520
+#, c-format
+msgid "Disconnected from %s."
+msgstr "Desconectado de %s."
+
+#: src/window.vala:521
+msgid "Connect"
+msgstr "Conectar"
+
+#: src/window.vala:526
+msgid ""
+"To connect again, you will have to accept the pairing request on the TV."
+msgstr ""
+"Para se conectar de novo, você terá que aceitar o pedido de pareamento na TV."
+
+#: src/window.vala:527
+#, c-format
+msgid "Forget %s?"
+msgstr "Esquecer %s?"
+
+#: src/window.vala:527
+msgid "Forget"
+msgstr "Esquecer"
+
+#: src/window.vala:529
+msgid "Pairing removed. Set up your TV again."
+msgstr "Pareamento removido. Configure sua TV novamente."
+
+#: src/window.vala:543
+msgid "Enter the TV's MAC address to turn it on from here"
+msgstr "Digite o endereço MAC da TV para ligá-la por aqui"
+
+#: src/window.vala:549
+msgid "Turning the TV on…"
+msgstr "Ligando a TV…"
+
+#: src/window.vala:673
+msgid "Inputs"
+msgstr "Entradas"
+
+#: src/window.vala:707
+msgid "Unavailable"
+msgstr "Indisponível"
+
+#: src/window.vala:743
+#, c-format
+msgid "Could not switch input: %s"
+msgstr "Não foi possível trocar de entrada: %s"
+
+#: src/window.vala:826
+msgid "Settings"
+msgstr "Configurações"
+
+#: src/window.vala:846
+msgid "Power off"
+msgstr "Desligar"
+
+#: src/window.vala:852
+msgid "Connecting"
+msgstr "Conectando"
+
+#: src/window.vala:865
+msgid "Confirm Pairing"
+msgstr "Confirmar pareamento"
+
+#: src/window.vala:868
+msgid "Waiting for you to accept…"
+msgstr "Aguardando você aceitar…"
+
+#: src/window.vala:871
+msgid "Pairing…"
+msgstr "Pareando…"
+
+#: src/window.vala:883
+msgid "Retry"
+msgstr "Tentar de novo"
+
+#: src/window.vala:886
+msgid "Power on"
+msgstr "Ligar"
+
+#: src/window.vala:894
+msgid "Unmute"
+msgstr "Ativar som"

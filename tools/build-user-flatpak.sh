@@ -20,11 +20,9 @@ if [ ! -f "$BUILD_DIR/metadata" ]; then
 fi
 
 # 2. Configure, compile and install into the sandbox
-if [ ! -f "$BUILD_DIR/_build/build.ninja" ]; then
-    rm -rf "$BUILD_DIR/_build"
-    flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \
-        meson setup --prefix=/app "$BUILD_DIR/_build"
-fi
+# --reconfigure makes meson notice languages added to po/LINGUAS.
+flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \
+    meson setup --reconfigure --prefix=/app "$BUILD_DIR/_build"
 flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \
     meson compile -C "$BUILD_DIR/_build"
 flatpak build --filesystem="$(pwd)" "$BUILD_DIR" \

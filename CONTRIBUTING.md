@@ -30,13 +30,13 @@
 - Translate whole sentences. Do not join pieces with `+`.
 - List new files with text in `po/POTFILES`.
 
-To add a language, such as Brazilian Portuguese:
+To add a language, such as French:
 
 ```sh
 meson setup build
 meson compile -C build io.github.cleomenezesjr.Mando-pot
-msginit -i po/io.github.cleomenezesjr.Mando.pot -o po/pt_BR.po -l pt_BR.UTF-8
-echo pt_BR >> po/LINGUAS
+msginit -i po/io.github.cleomenezesjr.Mando.pot -o po/fr.po -l fr.UTF-8
+echo fr >> po/LINGUAS
 meson setup --reconfigure build
 ```
 
