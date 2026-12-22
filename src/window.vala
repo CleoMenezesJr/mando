@@ -513,6 +513,29 @@ public class AppWindow : Adw.ApplicationWindow {
         }
     }
 
+    private void confirm_disconnect () {
+        var dialog = new Adw.AlertDialog (
+            "Disconnect from %s?".printf (tv_label ()),
+            "The TV stays paired, so you can connect again at any time."
+        );
+        dialog.add_response ("cancel", "Cancel");
+        dialog.add_response ("disconnect", "Disconnect");
+        dialog.set_response_appearance ("disconnect", Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.choose.begin (this, null, (obj, res) => {
+            if (dialog.choose.end (res) == "disconnect") {
+                disconnect_from_tv ();
+            }
+        });
+    }
+
+    private void disconnect_from_tv () {
+        attempt.cancel ();
+        connection.disconnect_ws ();
+        pointer = null;
+        update_ui_state (UiState.DISCONNECTED, "Disconnected from %s.".printf (tv_label ()));
+        status_page_button.label = "Connect";
+    }
+
     private void wake_tv () {
         var mac = app_settings.get_string ("tv-mac");
         if (mac == "") {
@@ -796,6 +819,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 }
                 connect_to_tv (host, mac, name);
             });
+            setup_dialog.disconnect_requested.connect (confirm_disconnect);
         }
         setup_dialog.prepare (
             settings ? "Settings" : "Set Up TV",

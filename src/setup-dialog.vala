@@ -1,26 +1,32 @@
 private class TvRow : Adw.ActionRow {
+    public signal void disconnect_clicked ();
+
     public string host;
-    private Gtk.Label connected_label;
+    private string location;
+    private Gtk.Button disconnect_button;
 
     public TvRow (string host, string location) {
         this.host = host;
         title = host;
-        subtitle = location.replace ("http://", "").replace ("https://", "");
+        this.location = location.replace ("http://", "").replace ("https://", "");
         add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
 
-        connected_label = new Gtk.Label ("Connected");
-        connected_label.add_css_class ("accent");
-        add_suffix (connected_label);
+        disconnect_button = new Gtk.Button.with_label ("Disconnect");
+        disconnect_button.valign = Gtk.Align.CENTER;
+        disconnect_button.clicked.connect (() => disconnect_clicked ());
+        add_suffix (disconnect_button);
     }
 
     public void set_connected (bool connected) {
         activatable = !connected;
-        connected_label.visible = connected;
+        subtitle = connected ? "Connected" : location;
+        disconnect_button.visible = connected;
     }
 }
 
 public class SetupDialog : Adw.Dialog {
     public signal void connect_requested (string host, string mac, string name);
+    public signal void disconnect_requested ();
 
     private Adw.PreferencesGroup tvs_group;
     private Adw.ActionRow searching_row;
@@ -163,6 +169,7 @@ public class SetupDialog : Adw.Dialog {
         foreach (var tv in tvs) {
             var row = new TvRow (tv.host, tv.location);
             row.set_connected (tv.host == connected_host);
+            row.disconnect_clicked.connect (() => disconnect_requested ());
 
             string found_host = tv.host;
             string found_location = tv.location;
