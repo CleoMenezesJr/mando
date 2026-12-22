@@ -385,8 +385,8 @@ public class AppWindow : Adw.ApplicationWindow {
         var shortcut = new Gtk.Shortcut (
             Gtk.ShortcutTrigger.parse_string (accelerator),
             new Gtk.CallbackAction ((widget, args) => {
-                var focus = focus_widget;
-                if (focus is Gtk.Editable || focus is Gtk.TextView) {
+                // back_button is always visible on the remote page, even in touchpad mode.
+                if (visible_dialog != null || !back_button.get_mapped ()) {
                     return false;
                 }
                 button.activate ();
