@@ -16,10 +16,10 @@ private class TvInput : GLib.Object {
 
 [GtkTemplate (ui = "/io/github/cleomenezesjr/Mando/window.ui")]
 public class AppWindow : Adw.ApplicationWindow {
-    [GtkChild] private unowned Gtk.Stack title_stack;
+    [GtkChild] private unowned Adw.ViewSwitcher top_switcher;
     [GtkChild] private unowned Adw.ViewSwitcherBar bottom_switcher_bar;
-    [GtkChild] private unowned Adw.ButtonContent status_content;
-    [GtkChild] private unowned Gtk.Button status_button;
+    [GtkChild] private unowned Gtk.Image status_icon;
+    [GtkChild] private unowned Gtk.Label status_label;
     [GtkChild] private unowned Gtk.Button power_button;
     [GtkChild] private unowned Gtk.MenuButton input_button;
     [GtkChild] private unowned Adw.ToastOverlay toast_overlay;
@@ -110,9 +110,7 @@ public class AppWindow : Adw.ApplicationWindow {
         input_button.popover = input_popover;
 
         var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 450sp"));
-        var title_value = GLib.Value (typeof (string));
-        title_value.set_string ("title");
-        breakpoint.add_setter (title_stack, "visible-child-name", title_value);
+        breakpoint.add_setter (top_switcher, "visible", false);
         breakpoint.add_setter (bottom_switcher_bar, "reveal", true);
         add_breakpoint (breakpoint);
 
@@ -162,7 +160,6 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void wire_buttons () {
-        status_button.clicked.connect (() => open_setup (false));
         status_page_button.clicked.connect (on_status_action);
 
         power_button.clicked.connect (on_power_clicked);
@@ -349,7 +346,7 @@ public class AppWindow : Adw.ApplicationWindow {
         controller.add_shortcut (shortcut);
     }
 
-    public void connect_to_tv (string host, string mac = "") {
+    public void connect_to_tv (string host, string mac = "", string name = "") {
         var busy = ui_state == UiState.CONNECTING || ui_state == UiState.PAIRING;
         if (busy && host == app_settings.get_string ("tv-host")) {
             return;
@@ -372,11 +369,14 @@ public class AppWindow : Adw.ApplicationWindow {
                 effective_mac = app_settings.get_string ("tv-mac");
             }
         }
+        if (name != "" || host != app_settings.get_string ("tv-host")) {
+            app_settings.set_string ("tv-name", name);
+        }
         app_settings.set_string ("tv-host", host);
         app_settings.set_string ("tv-mac", effective_mac);
 
-        update_ui_state (UiState.CONNECTING, "Reaching the TV at %s…".printf (host));
-        setup_dialog?.set_status ("Connecting to %s…".printf (host));
+        update_ui_state (UiState.CONNECTING, tv_label ());
+        setup_dialog?.set_status ("Connecting to %s…".printf (tv_label ()));
         GLib.debug ("mando: connecting to %s\n", host);
 
         do_websocket_connect (host, effective_mac);
@@ -404,8 +404,8 @@ public class AppWindow : Adw.ApplicationWindow {
                     });
                     return;
                 }
-                update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (host, e.message));
-                setup_dialog?.set_status ("Could not reach %s: %s".printf (host, e.message));
+                update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (tv_label (), e.message));
+                setup_dialog?.set_status ("Could not reach %s: %s".printf (tv_label (), e.message));
             }
         });
     }
@@ -418,6 +418,38 @@ public class AppWindow : Adw.ApplicationWindow {
         load_apps ();
         load_inputs ();
         request_pointer ();
+        if (app_settings.get_string ("tv-name") == "") {
+            find_tv_name.begin (connection.host);
+        }
+    }
+
+    private string tv_label () {
+        var name = app_settings.get_string ("tv-name");
+        return name != "" ? name : app_settings.get_string ("tv-host");
+    }
+
+    private string short_tv_label () {
+        return tv_label ().replace ("[LG] webOS TV ", "");
+    }
+
+    private async void find_tv_name (string host) {
+        try {
+            foreach (var tv in yield Webos.Discovery.search ()) {
+                if (tv.host != host) {
+                    continue;
+                }
+                var name = yield Webos.Discovery.fetch_tv_name (tv.location);
+                if (name != null && host == app_settings.get_string ("tv-host")) {
+                    app_settings.set_string ("tv-name", name);
+                    if (ui_state == UiState.CONNECTED) {
+                        status_label.label = short_tv_label ();
+                    }
+                }
+                return;
+            }
+        } catch (GLib.Error e) {
+            GLib.debug ("mando: TV name lookup failed: %s\n", e.message);
+        }
     }
 
     private void on_push (string uri, Json.Object payload) {
@@ -760,11 +792,11 @@ public class AppWindow : Adw.ApplicationWindow {
     private void open_setup (bool settings) {
         if (setup_dialog == null) {
             setup_dialog = new SetupDialog ();
-            setup_dialog.connect_requested.connect ((host, mac) => {
+            setup_dialog.connect_requested.connect ((host, mac, name) => {
                 if (setup_dialog.visible) {
                     setup_dialog.close ();
                 }
-                connect_to_tv (host, mac);
+                connect_to_tv (host, mac, name);
             });
         }
         setup_dialog.prepare (
@@ -782,8 +814,8 @@ public class AppWindow : Adw.ApplicationWindow {
         switch (state) {
             case UiState.CONNECTED:
                 content_stack.visible_child = main_box;
-                status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = connection.host != "" ? connection.host : "Connected";
+                status_icon.icon_name = "network-wireless-symbolic";
+                status_label.label = short_tv_label ();
                 power_button.tooltip_text = "Power off";
                 break;
 
@@ -795,8 +827,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = true;
                 status_spinner_label.label = "Connecting…";
                 status_page_button.visible = false;
-                status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = "Connecting…";
+                status_icon.icon_name = "network-wireless-symbolic";
+                status_label.label = "Connecting…";
                 power_button.tooltip_text = "Power";
                 break;
 
@@ -808,8 +840,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = true;
                 status_spinner_label.label = "Waiting for you to accept…";
                 status_page_button.visible = false;
-                status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = "Pairing…";
+                status_icon.icon_name = "network-wireless-symbolic";
+                status_label.label = "Pairing…";
                 power_button.tooltip_text = "Power";
                 break;
 
@@ -822,8 +854,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
                 status_page_button.label = app_settings.get_string ("tv-host") != "" ? "Retry" : "Set Up TV";
-                status_content.icon_name = "network-wireless-offline-symbolic";
-                status_content.label = "Not connected";
+                status_icon.icon_name = "network-wireless-offline-symbolic";
+                status_label.label = "Not connected";
                 power_button.tooltip_text = "Power on";
                 break;
         }

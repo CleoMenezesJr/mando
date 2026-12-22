@@ -35,42 +35,29 @@
         <child type="top">
           <object class="AdwHeaderBar" id="header_bar">
             <property name="title-widget">
-              <object class="GtkStack" id="title_stack">
-                <property name="transition-type">crossfade</property>
-                <property name="hhomogeneous">false</property>
-                <child>
-                  <object class="GtkStackPage">
-                    <property name="name">switcher</property>
-                    <property name="child">
-                      <object class="AdwViewSwitcher" id="top_switcher">
-                        <property name="stack">view_stack</property>
-                        <property name="policy">wide</property>
-                      </object>
-                    </property>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkStackPage">
-                    <property name="name">title</property>
-                    <property name="child">
-                      <object class="AdwWindowTitle" id="narrow_title">
-                        <property name="title">Mando</property>
-                      </object>
-                    </property>
-                  </object>
-                </child>
+              <object class="AdwViewSwitcher" id="top_switcher">
+                <property name="stack">view_stack</property>
+                <property name="policy">wide</property>
               </object>
             </property>
             <child type="start">
-              <object class="GtkButton" id="status_button">
-                <property name="tooltip-text">TV connection</property>
-                <property name="child">
-                  <object class="AdwButtonContent" id="status_content">
-                    <property name="can-shrink">true</property>
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <property name="margin-start">6</property>
+                <child>
+                  <object class="GtkImage" id="status_icon">
                     <property name="icon-name">network-wireless-offline-symbolic</property>
-                    <property name="label">Not connected</property>
                   </object>
-                </property>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="status_label">
+                    <property name="label">Not connected</property>
+                    <property name="ellipsize">end</property>
+                    <style>
+                      <class name="heading"/>
+                    </style>
+                  </object>
+                </child>
               </object>
             </child>
             <child type="end">

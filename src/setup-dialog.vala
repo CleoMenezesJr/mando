@@ -1,5 +1,5 @@
 public class SetupDialog : Adw.Dialog {
-    public signal void connect_requested (string host, string mac);
+    public signal void connect_requested (string host, string mac, string name);
 
     private Adw.PreferencesGroup tvs_group;
     private Adw.ActionRow searching_row;
@@ -101,23 +101,26 @@ public class SetupDialog : Adw.Dialog {
             set_status ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF.");
             return;
         }
-        connect_requested (host, mac);
+        connect_requested (host, mac, "");
     }
 
     private async void find_tvs () {
         clear_tv_rows ();
         searching_row.visible = true;
+        search_again_row.sensitive = false;
 
         Webos.DiscoveredTv[] tvs = {};
         try {
             tvs = yield Webos.Discovery.search ();
         } catch (GLib.Error e) {
             searching_row.visible = false;
+            search_again_row.sensitive = true;
             set_status ("Search failed: %s".printf (e.message));
             return;
         }
 
         searching_row.visible = false;
+        search_again_row.sensitive = true;
 
         if (tvs.length == 0) {
             set_status (
@@ -139,7 +142,7 @@ public class SetupDialog : Adw.Dialog {
             string found_location = tv.location;
             row.activated.connect (() => {
                 GLib.debug ("mando: TV row activated: %s\n", found_host);
-                connect_requested (found_host, "");
+                connect_requested (found_host, "", row.title != found_host ? row.title : "");
             });
 
             tvs_group.remove (search_again_row);
