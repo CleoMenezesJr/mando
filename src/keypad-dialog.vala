@@ -3,7 +3,7 @@ public class KeypadDialog : Adw.Dialog {
 
     construct {
         title = _ ("Numbers & Colors");
-        content_width = 340;
+        content_width = 450;
 
         var grid = new Gtk.Grid ();
         grid.row_spacing = 10;

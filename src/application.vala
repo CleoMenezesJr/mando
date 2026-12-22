@@ -50,6 +50,7 @@ public class App : Adw.Application {
 
     private void show_about () {
         var dialog = new Adw.AboutDialog ();
+        dialog.content_width = 450;
         dialog.application_name = "Mando";
         dialog.application_icon = Config.APP_ID;
         dialog.version = Config.VERSION;

@@ -49,7 +49,7 @@ public class SetupDialog : Adw.Dialog {
 
     construct {
         title = _ ("Set Up TV");
-        content_width = 440;
+        content_width = 450;
 
         searching_spinner = new Adw.Spinner ();
 
