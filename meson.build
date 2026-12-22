@@ -11,6 +11,7 @@ project (
 
 app_id = 'io.github.cleomenezesjr.Mando'
 gnome = import ('gnome')
+i18n = import ('i18n')
 android = host_machine.system () == 'android'
 
 # Vala passes callbacks with looser types than clang accepts.
@@ -38,6 +39,8 @@ endif
 conf = configuration_data ()
 conf.set ('APP_ID', app_id)
 conf.set ('VERSION', meson.project_version ())
+conf.set ('LOCALEDIR', get_option ('prefix') / get_option ('localedir'))
+add_project_arguments ('-DGETTEXT_PACKAGE="@0@"'.format (app_id), language: 'c')
 config_vapi = configure_file (
     input: 'src' / 'config.vapi.in',
     output: 'config.vala',
@@ -46,6 +49,7 @@ config_vapi = configure_file (
 
 subdir ('data')
 subdir ('src')
+subdir ('po')
 
 gnome.post_install (
     glib_compile_schemas: true,

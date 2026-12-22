@@ -49,7 +49,7 @@ namespace Webos {
             register_emitted_pairing = false;
             ws = conn;
             ws.message.connect (on_message);
-            ws.closed.connect (() => { cleanup ("Connection closed"); });
+            ws.closed.connect (() => { cleanup (_ ("Connection closed")); });
             ws.error.connect ((e) => { cleanup (e.message); });
             send_register ();
         }
@@ -81,7 +81,7 @@ namespace Webos {
             }
 
             if (conn == null) {
-                throw last_error != null ? last_error : new GLib.IOError.CONNECTION_REFUSED ("Could not reach the TV");
+                throw last_error ?? new GLib.IOError.CONNECTION_REFUSED (_ ("Could not reach the TV"));
             }
 
             return conn;
@@ -261,12 +261,12 @@ namespace Webos {
                     );
                     if (id == "register_0") {
                         fail_registration (
-                            obj.get_string_member_with_default ("error", "Pairing failed")
+                            obj.get_string_member_with_default ("error", _ ("Pairing failed"))
                         );
                     } else {
                         complete_pending_error (
                             id,
-                            obj.get_string_member_with_default ("error", "TV error")
+                            obj.get_string_member_with_default ("error", _ ("TV error"))
                         );
                     }
                     break;
@@ -318,7 +318,7 @@ namespace Webos {
 
         public async Json.Object send (string uri, Json.Object? payload = null) throws GLib.Error {
             if (!is_connected) {
-                throw new GLib.IOError.NOT_CONNECTED ("Not connected to the TV");
+                throw new GLib.IOError.NOT_CONNECTED (_ ("Not connected to the TV"));
             }
 
             var id = "req-%d".printf (++seq);
@@ -336,7 +336,7 @@ namespace Webos {
                 }
                 pending.remove (id);
                 uri_by_id.remove (id);
-                p.error = new GLib.IOError.TIMED_OUT ("Request timed out");
+                p.error = new GLib.IOError.TIMED_OUT (_ ("Request timed out"));
                 if (p.callback != null) {
                     p.callback ();
                 }
@@ -373,7 +373,7 @@ namespace Webos {
                 ws.close (1000, "bye");
                 ws = null;
             }
-            cleanup ("Connection closed");
+            cleanup (_ ("Connection closed"));
         }
 
         private Json.Object build_request (string type, string uri, string id, Json.Object? payload) {

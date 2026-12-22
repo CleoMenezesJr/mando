@@ -24,6 +24,25 @@
 - Prefer libadwaita widgets and style classes to custom CSS.
 - Icon-only buttons need a tooltip.
 
+## Translations
+
+- Wrap text the user sees in `_ ()`, and set `translatable="yes"` in `window.ui`.
+- Translate whole sentences. Do not join pieces with `+`.
+- List new files with text in `po/POTFILES`.
+
+To add a language, such as Brazilian Portuguese:
+
+```sh
+meson setup build
+meson compile -C build io.github.cleomenezesjr.Mando-pot
+msginit -i po/io.github.cleomenezesjr.Mando.pot -o po/pt_BR.po -l pt_BR.UTF-8
+echo pt_BR >> po/LINGUAS
+meson setup --reconfigure build
+```
+
+To refresh the translations after the text changes, run
+`meson compile -C build io.github.cleomenezesjr.Mando-update-po`.
+
 ## TV protocol
 
 - `ssap://`, `com.webos.*` and `urn:lge-com:*` names belong to LG. Never rename

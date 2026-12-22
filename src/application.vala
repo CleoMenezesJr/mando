@@ -8,10 +8,6 @@ public class App : Adw.Application {
         Object (application_id: Config.APP_ID, flags: GLib.ApplicationFlags.DEFAULT_FLAGS);
     }
 
-    construct {
-        GLib.Intl.setlocale (GLib.LocaleCategory.ALL, "");
-    }
-
     protected override void startup () {
         base.startup ();
 

@@ -2,7 +2,7 @@ public class KeypadDialog : Adw.Dialog {
     public signal void key_pressed (string name);
 
     construct {
-        title = "Numbers & Colors";
+        title = _ ("Numbers & Colors");
         content_width = 340;
 
         var grid = new Gtk.Grid ();
@@ -20,16 +20,16 @@ public class KeypadDialog : Adw.Dialog {
         add_key (grid, 0, 2, "7", "7", null);
         add_key (grid, 1, 2, "8", "8", null);
         add_key (grid, 2, 2, "9", "9", null);
-        add_key (grid, 0, 3, "–", "DASH", "Dash");
+        add_key (grid, 0, 3, "–", "DASH", _ ("Dash"));
         add_key (grid, 1, 3, "0", "0", null);
-        add_key (grid, 2, 3, "*", "ASTERISK", "Asterisk");
+        add_key (grid, 2, 3, "*", "ASTERISK", _ ("Asterisk"));
 
         var colors = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
         colors.homogeneous = true;
-        colors.append (make_color_button ("Red", "RED", "color-red"));
-        colors.append (make_color_button ("Green", "GREEN", "color-green"));
-        colors.append (make_color_button ("Yellow", "YELLOW", "color-yellow"));
-        colors.append (make_color_button ("Blue", "BLUE", "color-blue"));
+        colors.append (make_color_button (_ ("Red button"), "RED", "color-red"));
+        colors.append (make_color_button (_ ("Green button"), "GREEN", "color-green"));
+        colors.append (make_color_button (_ ("Yellow button"), "YELLOW", "color-yellow"));
+        colors.append (make_color_button (_ ("Blue button"), "BLUE", "color-blue"));
 
         var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 18);
         content.margin_top = 18;
@@ -63,8 +63,8 @@ public class KeypadDialog : Adw.Dialog {
         button.height_request = 40;
         button.add_css_class ("color-button");
         button.add_css_class (color_class);
-        button.tooltip_text = label + " button";
-        button.update_property (Gtk.AccessibleProperty.LABEL, label + " button", -1);
+        button.tooltip_text = label;
+        button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
         button.set_child (ColorDots.create (color_class.substring (6)));
         button.clicked.connect (() => key_pressed (name));
         return button;

@@ -1,15 +1,17 @@
-install_data (
-    app_id + '.metainfo.xml',
+i18n.merge_file (
+    input: app_id + '.metainfo.xml.in',
+    output: app_id + '.metainfo.xml',
+    po_dir: '..' / 'po',
+    install: true,
     install_dir: get_option ('datadir') / 'metainfo',
 )
 
-desktop_file = configure_file (
+i18n.merge_file (
+    type: 'desktop',
     input: app_id + '.desktop.in',
     output: app_id + '.desktop',
-    copy: true,
-)
-install_data (
-    desktop_file,
+    po_dir: '..' / 'po',
+    install: true,
     install_dir: get_option ('datadir') / 'applications',
 )
 

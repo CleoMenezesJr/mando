@@ -1,0 +1,7 @@
+data/io.github.cleomenezesjr.Mando.desktop.in
+data/io.github.cleomenezesjr.Mando.metainfo.xml.in
+src/keypad-dialog.vala
+src/setup-dialog.vala
+src/webos/connection.vala
+src/window.ui
+src/window.vala

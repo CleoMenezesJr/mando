@@ -140,8 +140,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
         connection.pairing_required.connect (() => {
             GLib.debug ("mando: pairing required (confirm on TV)\n");
-            update_ui_state (UiState.PAIRING, "Accept the pairing request on the TV.");
-            setup_dialog?.set_status ("Accept the pairing request on the TV.");
+            update_ui_state (UiState.PAIRING, _ ("Accept the pairing request on the TV."));
+            setup_dialog?.set_status (_ ("Accept the pairing request on the TV."));
         });
 
         connection.disconnected.connect ((reason) => {
@@ -149,11 +149,11 @@ public class AppWindow : Adw.ApplicationWindow {
             pointer = null;
             if (expect_disconnect) {
                 expect_disconnect = false;
-                update_ui_state (UiState.DISCONNECTED, "The TV is off. Press the power button to wake it.");
+                update_ui_state (UiState.DISCONNECTED, _ ("The TV is off. Press the power button to wake it."));
             } else {
-                update_ui_state (UiState.DISCONNECTED, "Disconnected: %s".printf (reason));
+                update_ui_state (UiState.DISCONNECTED, _ ("Disconnected: %s").printf (reason));
             }
-            setup_dialog?.set_status ("Disconnected: %s".printf (reason));
+            setup_dialog?.set_status (_ ("Disconnected: %s").printf (reason));
         });
 
         connection.push.connect (on_push);
@@ -371,7 +371,7 @@ public class AppWindow : Adw.ApplicationWindow {
         app_settings.set_string ("tv-mac", effective_mac);
 
         update_ui_state (UiState.CONNECTING, tv_label ());
-        setup_dialog?.set_status ("Connecting to %s…".printf (tv_label ()));
+        setup_dialog?.set_status (_ ("Connecting to %s…").printf (tv_label ()));
         GLib.debug ("mando: connecting to %s\n", host);
 
         do_websocket_connect (host, effective_mac);
@@ -390,7 +390,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 GLib.debug ("mando: connect failed: %s\n", e.message);
                 if (mac != "") {
                     Webos.Wol.send (mac, host);
-                    update_ui_state (UiState.CONNECTING, "The TV looks off. Turning it on…");
+                    update_ui_state (UiState.CONNECTING, _ ("The TV looks off. Turning it on…"));
                     GLib.Timeout.add_seconds (10, () => {
                         if (!cancellable.is_cancelled ()) {
                             do_websocket_connect (host, "");
@@ -399,8 +399,8 @@ public class AppWindow : Adw.ApplicationWindow {
                     });
                     return;
                 }
-                update_ui_state (UiState.DISCONNECTED, "Could not reach %s: %s".printf (tv_label (), e.message));
-                setup_dialog?.set_status ("Could not reach %s: %s".printf (tv_label (), e.message));
+                update_ui_state (UiState.DISCONNECTED, _ ("Could not reach %s: %s").printf (tv_label (), e.message));
+                setup_dialog?.set_status (_ ("Could not reach %s: %s").printf (tv_label (), e.message));
             }
         });
     }
@@ -459,7 +459,7 @@ public class AppWindow : Adw.ApplicationWindow {
         if (pointer != null && pointer.is_ready) {
             pointer.button (key);
         } else {
-            show_toast ("Reconnecting to the TV cursor. Try again in a second.");
+            show_toast (_ ("Reconnecting to the TV cursor. Try again in a second."));
             request_pointer ();
         }
     }
@@ -501,32 +501,32 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private async bool confirm (string heading, string? body, string action) {
         var dialog = new Adw.AlertDialog (heading, body);
-        dialog.add_response ("cancel", "Cancel");
+        dialog.add_response ("cancel", _ ("Cancel"));
         dialog.add_response ("confirm", action);
         dialog.set_response_appearance ("confirm", Adw.ResponseAppearance.DESTRUCTIVE);
         return (yield dialog.choose (this, null)) == "confirm";
     }
 
     private async void turn_off_tv () {
-        if (yield confirm ("Turn off the TV?", null, "Turn Off")) {
+        if (yield confirm (_ ("Turn off the TV?"), null, _ ("Turn Off"))) {
             expect_disconnect = true;
             connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
         }
     }
 
     private async void disconnect_tv () {
-        var body = "The TV stays paired, so you can connect again at any time.";
-        if (yield confirm ("Disconnect from %s?".printf (tv_label ()), body, "Disconnect")) {
-            close_connection ("Disconnected from %s.".printf (tv_label ()));
-            status_page_button.label = "Connect";
+        var body = _ ("The TV stays paired, so you can connect again at any time.");
+        if (yield confirm (_ ("Disconnect from %s?").printf (tv_label ()), body, _ ("Disconnect"))) {
+            close_connection (_ ("Disconnected from %s.").printf (tv_label ()));
+            status_page_button.label = _ ("Connect");
         }
     }
 
     private async void forget_pairing () {
-        var body = "To connect again, you will have to accept the pairing request on the TV.";
-        if (yield confirm ("Forget %s?".printf (tv_label ()), body, "Forget")) {
+        var body = _ ("To connect again, you will have to accept the pairing request on the TV.");
+        if (yield confirm (_ ("Forget %s?").printf (tv_label ()), body, _ ("Forget"))) {
             Webos.Keyring.clear.begin (app_settings.get_string ("tv-host"));
-            close_connection ("Pairing removed. Set up your TV again.");
+            close_connection (_ ("Pairing removed. Set up your TV again."));
         }
     }
 
@@ -540,13 +540,13 @@ public class AppWindow : Adw.ApplicationWindow {
     private void wake_tv () {
         var mac = app_settings.get_string ("tv-mac");
         if (mac == "") {
-            show_toast ("Enter the TV's MAC address to turn it on from here");
+            show_toast (_ ("Enter the TV's MAC address to turn it on from here"));
             open_setup (true);
             return;
         }
 
         Webos.Wol.send (mac, connection.host != "" ? connection.host : app_settings.get_string ("tv-host"));
-        update_ui_state (UiState.DISCONNECTED, "Turning the TV on…");
+        update_ui_state (UiState.DISCONNECTED, _ ("Turning the TV on…"));
 
         GLib.Timeout.add_seconds (12, () => {
             if (ui_state == UiState.DISCONNECTED) {
@@ -615,7 +615,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 var payload = connection.send.end (res);
                 var devices = payload.get_array_member ("devices");
                 var loaded = new GenericArray<TvInput> ();
-                loaded.add (new TvInput ("Live TV", Webos.Commands.LIVE_TV_APP, "", true, true));
+                loaded.add (new TvInput (_ ("Live TV"), Webos.Commands.LIVE_TV_APP, "", true, true));
 
                 var parsed = new GenericArray<TvInput> ();
                 if (devices != null) {
@@ -670,7 +670,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 return;
             }
         }
-        input_button.label = "Inputs";
+        input_button.label = _ ("Inputs");
     }
 
     private void rebuild_input_popover () {
@@ -704,7 +704,7 @@ public class AppWindow : Adw.ApplicationWindow {
             if (input.app_id == current_app_id) {
                 box.append (new Gtk.Image.from_icon_name ("object-select-symbolic"));
             } else if (!available) {
-                var unavailable = new Gtk.Label ("Unavailable");
+                var unavailable = new Gtk.Label (_ ("Unavailable"));
                 unavailable.add_css_class ("dim-label");
                 unavailable.add_css_class ("caption");
                 box.append (unavailable);
@@ -740,7 +740,7 @@ public class AppWindow : Adw.ApplicationWindow {
             try {
                 connection.send.end (res);
             } catch (GLib.Error e) {
-                show_toast ("Could not switch input: %s".printf (e.message));
+                show_toast (_ ("Could not switch input: %s").printf (e.message));
             }
         });
     }
@@ -823,7 +823,7 @@ public class AppWindow : Adw.ApplicationWindow {
             setup_dialog.disconnect_requested.connect (() => disconnect_tv.begin ());
         }
         setup_dialog.prepare (
-            settings ? "Settings" : "Set Up TV",
+            settings ? _ ("Settings") : _ ("Set Up TV"),
             app_settings.get_string ("tv-host"),
             app_settings.get_string ("tv-mac")
         );
@@ -843,47 +843,47 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = main_box;
                 status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = tv_label ();
-                power_button.tooltip_text = "Power off";
+                power_button.tooltip_text = _ ("Power off");
                 break;
 
             case UiState.CONNECTING:
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-symbolic";
-                status_page.title = "Connecting";
+                status_page.title = _ ("Connecting");
                 status_page.description = message;
                 status_busy_box.visible = true;
-                status_spinner_label.label = "Connecting…";
+                status_spinner_label.label = _ ("Connecting…");
                 status_page_button.visible = false;
                 status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = "Connecting…";
-                power_button.tooltip_text = "Power";
+                status_content.label = _ ("Connecting…");
+                power_button.tooltip_text = _ ("Power");
                 break;
 
             case UiState.PAIRING:
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "dialog-password-symbolic";
-                status_page.title = "Confirm Pairing";
+                status_page.title = _ ("Confirm Pairing");
                 status_page.description = message;
                 status_busy_box.visible = true;
-                status_spinner_label.label = "Waiting for you to accept…";
+                status_spinner_label.label = _ ("Waiting for you to accept…");
                 status_page_button.visible = false;
                 status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = "Pairing…";
-                power_button.tooltip_text = "Power";
+                status_content.label = _ ("Pairing…");
+                power_button.tooltip_text = _ ("Power");
                 break;
 
             case UiState.DISCONNECTED:
             default:
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-offline-symbolic";
-                status_page.title = "Not Connected";
-                status_page.description = message != "" ? message : "Connect to an LG webOS TV on your network.";
+                status_page.title = _ ("Not Connected");
+                status_page.description = message != "" ? message : _ ("Connect to an LG webOS TV on your network.");
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
-                status_page_button.label = app_settings.get_string ("tv-host") != "" ? "Retry" : "Set Up TV";
+                status_page_button.label = app_settings.get_string ("tv-host") != "" ? _ ("Retry") : _ ("Set Up TV");
                 status_content.icon_name = "network-wireless-offline-symbolic";
-                status_content.label = "Not connected";
-                power_button.tooltip_text = "Power on";
+                status_content.label = _ ("Not connected");
+                power_button.tooltip_text = _ ("Power on");
                 break;
         }
     }
@@ -891,10 +891,10 @@ public class AppWindow : Adw.ApplicationWindow {
     private void update_mute_icon () {
         if (muted) {
             mute_button.add_css_class ("suggested-action");
-            mute_button.tooltip_text = "Unmute";
+            mute_button.tooltip_text = _ ("Unmute");
         } else {
             mute_button.remove_css_class ("suggested-action");
-            mute_button.tooltip_text = "Mute";
+            mute_button.tooltip_text = _ ("Mute");
         }
     }
 

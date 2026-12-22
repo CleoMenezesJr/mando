@@ -10,7 +10,7 @@ private class TvRow : Adw.ActionRow {
         title = host;
         add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
 
-        disconnect_button = new Gtk.Button.with_label ("Disconnect");
+        disconnect_button = new Gtk.Button.with_label (_ ("Disconnect"));
         disconnect_button.valign = Gtk.Align.CENTER;
         disconnect_button.clicked.connect (() => disconnect_clicked ());
         add_suffix (disconnect_button);
@@ -19,7 +19,7 @@ private class TvRow : Adw.ActionRow {
     public void set_connected (bool connected) {
         activatable = !connected;
         disconnect_button.visible = connected;
-        subtitle = connected ? "Connected" : address;
+        subtitle = connected ? _ ("Connected") : address;
     }
 
     public void set_location (string location) {
@@ -48,41 +48,41 @@ public class SetupDialog : Adw.Dialog {
     private GenericArray<TvRow> tv_rows = new GenericArray<TvRow> ();
 
     construct {
-        title = "Set Up TV";
+        title = _ ("Set Up TV");
         content_width = 440;
 
         searching_spinner = new Adw.Spinner ();
 
         searching_row = new Adw.ActionRow ();
-        searching_row.title = "Searching the network…";
+        searching_row.title = _ ("Searching the network…");
         searching_row.add_suffix (searching_spinner);
 
         search_again_row = new Adw.ButtonRow ();
-        search_again_row.title = "Search Again";
+        search_again_row.title = _ ("Search Again");
         search_again_row.start_icon_name = "view-refresh-symbolic";
         search_again_row.activated.connect (() => {
             find_tvs.begin ();
         });
 
         tvs_group = new Adw.PreferencesGroup ();
-        tvs_group.title = "Nearby TVs";
-        tvs_group.description = "Choose a TV to connect.";
+        tvs_group.title = _ ("Nearby TVs");
+        tvs_group.description = _ ("Choose a TV to connect.");
         tvs_group.add (searching_row);
         tvs_group.add (search_again_row);
 
         host_row = new Adw.EntryRow ();
-        host_row.title = "TV IP address";
+        host_row.title = _ ("TV IP address");
         host_row.show_apply_button = true;
         host_row.apply.connect (on_apply);
 
         mac_row = new Adw.EntryRow ();
-        mac_row.title = "TV MAC address (optional)";
+        mac_row.title = _ ("TV MAC address (optional)");
         mac_row.show_apply_button = true;
         mac_row.apply.connect (on_apply);
 
         manual_row = new Adw.ExpanderRow ();
-        manual_row.title = "Manual Setup";
-        manual_row.subtitle = "Type the TV address and press Enter";
+        manual_row.title = _ ("Manual Setup");
+        manual_row.subtitle = _ ("Type the TV address and press Enter");
         manual_row.add_row (host_row);
         manual_row.add_row (mac_row);
 
@@ -117,7 +117,7 @@ public class SetupDialog : Adw.Dialog {
     public void set_connected_tv (string host, string name) {
         connected_host = host;
         connected_name = name;
-        searching_row.title = connected_host != "" ? "Searching for other TVs…" : "Searching the network…";
+        searching_row.title = connected_host != "" ? _ ("Searching for other TVs…") : _ ("Searching the network…");
         if (host != "") {
             ensure_row (host).title = name;
         }
@@ -140,12 +140,12 @@ public class SetupDialog : Adw.Dialog {
     private void on_apply () {
         var host = host_row.text.strip ();
         if (host == "") {
-            set_status ("Enter the TV IP address.");
+            set_status (_ ("Enter the TV IP address."));
             return;
         }
         var mac = mac_row.text.strip ();
         if (mac != "" && !Webos.Wol.is_mac (mac)) {
-            set_status ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF.");
+            set_status (_ ("The MAC address needs 12 digits, like AA:BB:CC:DD:EE:FF."));
             return;
         }
         connect_requested (host, mac, "");
@@ -165,7 +165,7 @@ public class SetupDialog : Adw.Dialog {
         } catch (GLib.Error e) {
             searching_row.visible = false;
             search_again_row.sensitive = true;
-            set_status ("Search failed: %s".printf (e.message));
+            set_status (_ ("Search failed: %s").printf (e.message));
             return;
         }
 
@@ -174,8 +174,8 @@ public class SetupDialog : Adw.Dialog {
 
         if (tv_rows.length == 0 && tvs.length == 0) {
             set_status (
-                "No TV found. Turn the TV on and connect it to this network, " +
-                "or add it in Manual Setup below.");
+                _ ("No TV found. Turn the TV on and connect it to this network, or add it in Manual Setup below.")
+            );
             return;
         }
 
