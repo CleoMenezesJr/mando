@@ -55,6 +55,8 @@ button.color-button:active { background-color: color-mix(in srgb, var(--button-c
 }
 
 .touchpad {
+  /* It draws no text. window.vala reads the window color from here on Android. */
+  color: var(--window-bg-color);
   background-color: var(--view-bg-color);
   border: 1px solid var(--border-color);
   border-radius: 12px;

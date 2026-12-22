@@ -31,6 +31,7 @@ deps = [
 exe_kwargs = {}
 if android
     deps += dependency ('gioopenssl')
+    sources += files ('android-bars.c')
 endif
 if meson.version ().version_compare ('>= 1.9')
     exe_kwargs += {'android_exe_type': 'application'}

@@ -1,3 +1,8 @@
+#if ANDROID
+[CCode (cname = "mando_set_bars_color")]
+extern void set_bars_color (Gdk.Surface surface, Gdk.RGBA color);
+#endif
+
 private class TvInput : GLib.Object {
     public string label;
     public string app_id;
@@ -130,6 +135,11 @@ public class AppWindow : Adw.ApplicationWindow {
             add_layout ("(%s) and (%s)".printf (NARROW, size.condition), true, size.css_class);
         }
 
+        #if ANDROID
+        notify["is-active"].connect (paint_system_bars);
+        Adw.StyleManager.get_default ().notify["dark"].connect (paint_system_bars);
+        #endif
+
         wire_connection ();
         wire_buttons ();
         wire_actions ();
@@ -161,6 +171,18 @@ public class AppWindow : Adw.ApplicationWindow {
         }
         add_breakpoint (breakpoint);
     }
+
+    #if ANDROID
+    private void paint_system_bars () {
+        // GTK repaints them on the same events, so go after it.
+        GLib.Idle.add (() => {
+            if (get_surface () != null) {
+                set_bars_color (get_surface (), touchpad_area.get_color ());
+            }
+            return Source.REMOVE;
+        });
+    }
+    #endif
 
     private void wire_connection () {
         connection.registered.connect (() => {
