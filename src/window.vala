@@ -429,10 +429,6 @@ public class AppWindow : Adw.ApplicationWindow {
         return name != "" ? name : app_settings.get_string ("tv-host");
     }
 
-    private string short_tv_label () {
-        return tv_label ().replace ("[LG] webOS TV ", "");
-    }
-
     private async void find_tv_name (string host) {
         try {
             foreach (var tv in yield Webos.Discovery.search ()) {
@@ -443,7 +439,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 if (name != null && host == app_settings.get_string ("tv-host")) {
                     app_settings.set_string ("tv-name", name);
                     if (ui_state == UiState.CONNECTED) {
-                        status_content.label = short_tv_label ();
+                        status_content.label = tv_label ();
                     }
                 }
                 return;
@@ -816,7 +812,7 @@ public class AppWindow : Adw.ApplicationWindow {
             case UiState.CONNECTED:
                 content_stack.visible_child = main_box;
                 status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = short_tv_label ();
+                status_content.label = tv_label ();
                 power_button.tooltip_text = "Power off";
                 break;
 
