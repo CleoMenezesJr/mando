@@ -309,13 +309,7 @@ public class AppWindow : Adw.ApplicationWindow {
         add_action (reconnect_action);
 
         var forget_action = new GLib.SimpleAction ("forget", null);
-        forget_action.activate.connect (() => {
-            attempt.cancel ();
-            var host = app_settings.get_string ("tv-host");
-            Webos.Keyring.clear.begin (host);
-            connection.disconnect_ws ();
-            update_ui_state (UiState.DISCONNECTED, "Pairing removed. Set up your TV again.");
-        });
+        forget_action.activate.connect (() => forget_pairing.begin ());
         add_action (forget_action);
     }
 
@@ -499,42 +493,48 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void on_power_clicked () {
         if (ui_state == UiState.CONNECTED) {
-            var dialog = new Adw.AlertDialog ("Turn off the TV?", null);
-            dialog.add_response ("cancel", "Cancel");
-            dialog.add_response ("off", "Turn off");
-            dialog.set_response_appearance ("off", Adw.ResponseAppearance.DESTRUCTIVE);
-            dialog.choose.begin (this, null, (obj, res) => {
-                if (dialog.choose.end (res) == "off") {
-                    expect_disconnect = true;
-                    connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
-                }
-            });
+            turn_off_tv.begin ();
         } else if (ui_state == UiState.DISCONNECTED) {
             wake_tv ();
         }
     }
 
-    private void confirm_disconnect () {
-        var dialog = new Adw.AlertDialog (
-            "Disconnect from %s?".printf (tv_label ()),
-            "The TV stays paired, so you can connect again at any time."
-        );
+    private async bool confirm (string heading, string? body, string action) {
+        var dialog = new Adw.AlertDialog (heading, body);
         dialog.add_response ("cancel", "Cancel");
-        dialog.add_response ("disconnect", "Disconnect");
-        dialog.set_response_appearance ("disconnect", Adw.ResponseAppearance.DESTRUCTIVE);
-        dialog.choose.begin (this, null, (obj, res) => {
-            if (dialog.choose.end (res) == "disconnect") {
-                disconnect_from_tv ();
-            }
-        });
+        dialog.add_response ("confirm", action);
+        dialog.set_response_appearance ("confirm", Adw.ResponseAppearance.DESTRUCTIVE);
+        return (yield dialog.choose (this, null)) == "confirm";
     }
 
-    private void disconnect_from_tv () {
+    private async void turn_off_tv () {
+        if (yield confirm ("Turn off the TV?", null, "Turn Off")) {
+            expect_disconnect = true;
+            connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
+        }
+    }
+
+    private async void disconnect_tv () {
+        var body = "The TV stays paired, so you can connect again at any time.";
+        if (yield confirm ("Disconnect from %s?".printf (tv_label ()), body, "Disconnect")) {
+            close_connection ("Disconnected from %s.".printf (tv_label ()));
+            status_page_button.label = "Connect";
+        }
+    }
+
+    private async void forget_pairing () {
+        var body = "To connect again, you will have to accept the pairing request on the TV.";
+        if (yield confirm ("Forget %s?".printf (tv_label ()), body, "Forget")) {
+            Webos.Keyring.clear.begin (app_settings.get_string ("tv-host"));
+            close_connection ("Pairing removed. Set up your TV again.");
+        }
+    }
+
+    private void close_connection (string message) {
         attempt.cancel ();
         connection.disconnect_ws ();
         pointer = null;
-        update_ui_state (UiState.DISCONNECTED, "Disconnected from %s.".printf (tv_label ()));
-        status_page_button.label = "Connect";
+        update_ui_state (UiState.DISCONNECTED, message);
     }
 
     private void wake_tv () {
@@ -820,7 +820,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 }
                 connect_to_tv (host, mac, name);
             });
-            setup_dialog.disconnect_requested.connect (confirm_disconnect);
+            setup_dialog.disconnect_requested.connect (() => disconnect_tv.begin ());
         }
         setup_dialog.prepare (
             settings ? "Settings" : "Set Up TV",
@@ -833,6 +833,9 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void update_ui_state (UiState state, string message) {
         ui_state = state;
+        var has_tv = app_settings.get_string ("tv-host") != "";
+        ((GLib.SimpleAction) lookup_action ("reconnect")).set_enabled (has_tv);
+        ((GLib.SimpleAction) lookup_action ("forget")).set_enabled (has_tv);
         setup_dialog?.set_connected_tv (state == UiState.CONNECTED ? connection.host : "", tv_label ());
 
         switch (state) {
