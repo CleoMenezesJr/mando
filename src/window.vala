@@ -69,6 +69,7 @@ public class AppWindow : Adw.ApplicationWindow {
         CONNECTING,
         PAIRING,
         CONNECTED,
+        TV_OFF,
     }
 
     private struct KeySize {
@@ -176,7 +177,7 @@ public class AppWindow : Adw.ApplicationWindow {
         connection.disconnected.connect ((reason) => {
             GLib.debug ("mando: disconnected: %s\n", reason);
             pointer = null;
-            if (expect_disconnect) {
+            if (expect_disconnect || ui_state == UiState.TV_OFF) {
                 expect_disconnect = false;
                 update_ui_state (UiState.DISCONNECTED, _ ("The TV is off. Press the power button to wake it."));
             } else if (ui_state == UiState.CONNECTED) {
@@ -457,6 +458,7 @@ public class AppWindow : Adw.ApplicationWindow {
         update_ui_state (UiState.CONNECTED, "");
         connection.subscribe (Webos.Commands.GET_VOLUME);
         connection.subscribe (Webos.Commands.FOREGROUND_APP);
+        connection.subscribe (Webos.Commands.POWER_STATE);
 
         load_apps ();
         load_inputs ();
@@ -500,6 +502,18 @@ public class AppWindow : Adw.ApplicationWindow {
             current_app_id = payload.get_string_member_with_default ("appId", "");
             rebuild_input_popover ();
             update_input_button ();
+        } else if (uri == Webos.Commands.POWER_STATE) {
+            on_power_state (payload.get_string_member_with_default ("state", ""));
+        }
+    }
+
+    // In standby the TV still accepts connections, so being connected does not mean it is on.
+    private void on_power_state (string state) {
+        GLib.debug ("mando: power state: %s\n", state);
+        if (state == "Active Standby" || state == "Suspend" || state == "Power Off") {
+            update_ui_state (UiState.TV_OFF, "");
+        } else if (state != "" && ui_state != UiState.CONNECTED) {
+            update_ui_state (UiState.CONNECTED, "");
         }
     }
 
@@ -531,6 +545,11 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void on_status_action () {
+        if (ui_state == UiState.TV_OFF) {
+            wake_tv ();
+            return;
+        }
+
         var host = app_settings.get_string ("tv-host");
         if (host != "") {
             connect_to_tv (host, app_settings.get_string ("tv-mac"));
@@ -542,7 +561,7 @@ public class AppWindow : Adw.ApplicationWindow {
     private void on_power_clicked () {
         if (ui_state == UiState.CONNECTED) {
             turn_off_tv.begin ();
-        } else if (ui_state == UiState.DISCONNECTED) {
+        } else if (ui_state == UiState.DISCONNECTED || ui_state == UiState.TV_OFF) {
             wake_tv ();
         }
     }
@@ -597,7 +616,7 @@ public class AppWindow : Adw.ApplicationWindow {
         update_ui_state (UiState.DISCONNECTED, _ ("Turning the TV on…"));
 
         GLib.Timeout.add_seconds (12, () => {
-            if (ui_state == UiState.DISCONNECTED) {
+            if (ui_state == UiState.DISCONNECTED || ui_state == UiState.TV_OFF) {
                 connect_to_tv (app_settings.get_string ("tv-host"));
             }
             return Source.REMOVE;
@@ -918,6 +937,19 @@ public class AppWindow : Adw.ApplicationWindow {
                 status_content.icon_name = "network-wireless-symbolic";
                 status_content.label = _ ("Pairing…");
                 power_button.tooltip_text = _ ("Power");
+                break;
+
+            case UiState.TV_OFF:
+                content_stack.visible_child = status_page;
+                status_page.icon_name = "system-shutdown-symbolic";
+                status_page.title = _ ("The TV Is Off");
+                status_page.description = tv_label ();
+                status_busy_box.visible = false;
+                status_page_button.visible = true;
+                status_page_button.label = _ ("Turn On");
+                status_content.icon_name = "network-wireless-symbolic";
+                status_content.label = tv_label ();
+                power_button.tooltip_text = _ ("Power on");
                 break;
 
             case UiState.DISCONNECTED:

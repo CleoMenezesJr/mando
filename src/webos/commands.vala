@@ -17,6 +17,7 @@ namespace Webos {
         public const string MEDIA_REWIND = "ssap://media.controls/rewind";
         public const string MEDIA_FAST_FORWARD = "ssap://media.controls/fastForward";
 
+        public const string POWER_STATE = "ssap://com.webos.service.tvpower/power/getPowerState";
         public const string POWER_OFF = "ssap://system/turnOff";
 
         public const string LIVE_TV_APP = "com.webos.app.livetv";
