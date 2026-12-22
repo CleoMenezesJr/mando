@@ -11,3 +11,5 @@ requirements.txt
 vapi/
 __pycache__/
 *.swp
+*.p12
+*.jks

@@ -54,8 +54,10 @@ meson 1.9 or newer:
 make android android_studio=<mini-studio checkout> android_sdk="$ANDROID_HOME" release=1
 ```
 
-GitHub Actions builds the Flatpak (x86_64 and aarch64) and an unsigned APK on
-each push to `main`.
+GitHub Actions builds the Flatpak (x86_64 and aarch64) and an APK on each
+push to `main`. It signs the APK when the repository has the secrets
+`ANDROID_KEYSTORE` (a PKCS12 file in base64) and `ANDROID_KEYSTORE_KEY` (its
+password).
 
 ## Troubleshooting
 

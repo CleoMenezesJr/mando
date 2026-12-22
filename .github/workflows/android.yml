@@ -118,9 +118,25 @@ jobs:
           tail -n 40 build.log >> summary.log
           echo "::error title=Build log::$(sed 's/%/%25/g' summary.log | sed ':a;N;$!ba;s/\n/%0A/g')"
 
+      - name: Sign APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_KEY: ${{ secrets.ANDROID_KEYSTORE_KEY }}
+          ANDROID_KEYSTORE_LOCATION: ${{ runner.temp }}/mando.p12
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::ANDROID_KEYSTORE is not set, so phones will refuse this APK"
+            mkdir -p apks
+            cp .pixiewood/android/app/build/outputs/apk/release/*.apk apks/
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_LOCATION"
+          make android_sign
+          for apk in apks/*.apk; do apksigner verify --print-certs "$apk"; done
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: webos-remote-android
-          path: .pixiewood/android/app/build/outputs/apk/release/
+          name: mando-android
+          path: apks/*.apk
           if-no-files-found: warn
