@@ -35,10 +35,7 @@ namespace Webos {
             get { return ws != null && ws.state == Soup.WebsocketState.OPEN; }
         }
 
-        /**
-         * Connects to the TV and starts registration. Returns after the
-         * register request is sent; the outcome arrives via signals.
-         */
+        // Returns before the TV answers: `registered` or `disconnected` brings the outcome.
         public async void open (string host, GLib.Cancellable cancellable) throws GLib.Error {
             var key = yield Keyring.load (host);
             var conn = yield connect_ws (host, cancellable);
@@ -277,7 +274,7 @@ namespace Webos {
                         if (key != "") {
                             handle_registered (payload);
                         } else if (!register_emitted_pairing) {
-                            // The TV is showing a pairing prompt.
+                            // An answer without a key means the TV is asking the user.
                             register_emitted_pairing = true;
                             pairing_required ();
                         }

@@ -62,7 +62,7 @@ Put one change in each commit and write the subject as an order, such as
 ## Android builds
 
 GitHub Actions builds and signs an APK on each push to `main` and on each `v*`
-tag. Everything lives in `build-aux/android`:
+tag. The files are in `build-aux/android`:
 
 - `pixiewood.xml` pins the version of each library. To update one, change its
   `revision` and test the APK on a phone.
