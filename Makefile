@@ -26,6 +26,8 @@ android:
 	rm -rf .pixiewood
 	pixiewood prepare $(if $(release),--release,) --sdk=$(android_sdk) ./build-aux/android/pixiewood.xml
 	pixiewood generate
+	# Compressed libraries halve the APK, which IzzyOnDroid limits to 30 MB.
+	echo 'android { packaging { jniLibs { useLegacyPackaging = true } } }' >> .pixiewood/android/app/build.gradle
 	$(if $(nightly),sed -i 's/versionCode .*/versionCode $(nightly)/; s/versionName "\(.*\)"/versionName "\1-nightly"/' .pixiewood/android/app/build.gradle)
 	pixiewood build
 	sed -i 's|xmlns="https://specifications.freedesktop.org/metainfo/1.0" ||' ./data/io.github.cleomenezesjr.Mando.metainfo.xml.in
