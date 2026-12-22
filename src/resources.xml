@@ -4,7 +4,10 @@
     <file preprocess="xml-stripblanks" alias="window.ui">window.ui</file>
     <file alias="style.css">style.css</file>
   </gresource>
-  <!-- Android has no icon theme, so ship the icons that GTK and libadwaita lack. -->
+  <!-- Android has no icon theme, so ship the app icon and those that GTK and libadwaita lack. -->
+  <gresource prefix="/io/github/cleomenezesjr/Mando/icons/scalable/apps/">
+    <file preprocess="xml-stripblanks" alias="io.github.cleomenezesjr.Mando.svg">../data/icons/hicolor/scalable/apps/io.github.cleomenezesjr.Mando.svg</file>
+  </gresource>
   <gresource prefix="/io/github/cleomenezesjr/Mando/icons/scalable/actions/">
     <file preprocess="xml-stripblanks" alias="edit-undo-symbolic.svg">icons/edit-undo-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="go-home-symbolic.svg">icons/go-home-symbolic.svg</file>
