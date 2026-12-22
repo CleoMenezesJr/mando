@@ -247,7 +247,7 @@ namespace Webos {
             var obj = root.get_object ();
             var msg_type = obj.get_string_member_with_default ("type", "");
             var id = obj.get_string_member_with_default ("id", "");
-            var payload = obj.get_object_member ("payload");
+            var payload = obj.has_member ("payload") ? obj.get_object_member ("payload") : null;
 
             switch (msg_type) {
                 case "registered":

@@ -662,11 +662,11 @@ public class AppWindow : Adw.ApplicationWindow {
                 node.set_object (payload);
                 var json = Json.to_string (node, false);
                 GLib.debug ("mando: listApps: %s\n", json.length > 400 ? json.substring (0, 400) : json);
-                var launch_points = payload.get_array_member ("launchPoints");
-                if (launch_points == null) {
+                if (!payload.has_member ("launchPoints")) {
                     apps_stack.visible_child_name = "empty";
                     return;
                 }
+                var launch_points = payload.get_array_member ("launchPoints");
                 var model = new GLib.ListStore (typeof (Webos.AppInfo));
 
                 for (uint i = 0; i < launch_points.get_length (); i++) {
@@ -706,7 +706,7 @@ public class AppWindow : Adw.ApplicationWindow {
         connection.send.begin (Webos.Commands.EXTERNAL_INPUTS, null, (obj, res) => {
             try {
                 var payload = connection.send.end (res);
-                var devices = payload.get_array_member ("devices");
+                var devices = payload.has_member ("devices") ? payload.get_array_member ("devices") : null;
                 var loaded = new GenericArray<TvInput> ();
                 loaded.add (new TvInput (_ ("Live TV"), Webos.Commands.LIVE_TV_APP, "", true, true));
 
