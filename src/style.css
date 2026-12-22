@@ -3,6 +3,37 @@
   --window-bg-color: color-mix(in oklab, var(--accent-color), var(--view-bg-color) 95%);
 }
 
+/* Keys grow on tall windows. The window's breakpoints choose the size. */
+.remote {
+  --key-size: 56px;
+  border-spacing: calc(var(--key-size) * 0.3);
+}
+
+.remote.large-keys {
+  --key-size: 64px;
+  -gtk-icon-size: 18px;
+}
+
+.remote.larger-keys {
+  --key-size: 70px;
+  -gtk-icon-size: 20px;
+}
+
+.remote button.circular {
+  min-width: var(--key-size);
+  min-height: var(--key-size);
+}
+
+.remote .media button.circular:not(.suggested-action) {
+  min-width: calc(var(--key-size) - 8px);
+  min-height: calc(var(--key-size) - 8px);
+}
+
+.remote button.color-button {
+  min-width: calc(var(--key-size) * 1.25 - 16px);
+  min-height: calc(var(--key-size) * 0.7);
+}
+
 /* The physical remote's colored buttons: fixed colors, not the user's accent. */
 .color-red { --button-color: var(--accent-red); }
 .color-green { --button-color: var(--accent-green); }

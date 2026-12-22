@@ -95,13 +95,15 @@
                                 <property name="child">
                                   <object class="GtkBox" id="remote_page">
                                     <property name="orientation">vertical</property>
-                                    <property name="spacing">16</property>
                                     <property name="margin-top">12</property>
                                     <property name="margin-bottom">16</property>
                                     <property name="margin-start">12</property>
                                     <property name="margin-end">12</property>
+                                    <style>
+                                      <class name="remote"/>
+                                    </style>
                                     <property name="halign">center</property>
-                                    <property name="valign">start</property>
+                                    <property name="valign">center</property>
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">horizontal</property>
@@ -162,8 +164,6 @@
                                                   <object class="GtkButton" id="dpad_up_button">
                                                     <property name="icon-name">go-up-symbolic</property>
                                                     <property name="tooltip-text" translatable="yes">Up</property>
-                                                    <property name="width-request">56</property>
-                                                    <property name="height-request">56</property>
                                                     <layout>
                                                       <property name="column">1</property>
                                                       <property name="row">0</property>
@@ -178,8 +178,6 @@
                                                   <object class="GtkButton" id="dpad_left_button">
                                                     <property name="icon-name">go-previous-symbolic</property>
                                                     <property name="tooltip-text" translatable="yes">Left</property>
-                                                    <property name="width-request">56</property>
-                                                    <property name="height-request">56</property>
                                                     <layout>
                                                       <property name="column">0</property>
                                                       <property name="row">1</property>
@@ -194,8 +192,6 @@
                                                   <object class="GtkButton" id="dpad_ok_button">
                                                     <property name="label" translatable="yes">OK</property>
                                                     <property name="tooltip-text" translatable="yes">Select</property>
-                                                    <property name="width-request">56</property>
-                                                    <property name="height-request">56</property>
                                                     <layout>
                                                       <property name="column">1</property>
                                                       <property name="row">1</property>
@@ -210,8 +206,6 @@
                                                   <object class="GtkButton" id="dpad_right_button">
                                                     <property name="icon-name">go-next-symbolic</property>
                                                     <property name="tooltip-text" translatable="yes">Right</property>
-                                                    <property name="width-request">56</property>
-                                                    <property name="height-request">56</property>
                                                     <layout>
                                                       <property name="column">2</property>
                                                       <property name="row">1</property>
@@ -226,8 +220,6 @@
                                                   <object class="GtkButton" id="dpad_down_button">
                                                     <property name="icon-name">go-down-symbolic</property>
                                                     <property name="tooltip-text" translatable="yes">Down</property>
-                                                    <property name="width-request">56</property>
-                                                    <property name="height-request">56</property>
                                                     <layout>
                                                       <property name="column">1</property>
                                                       <property name="row">2</property>
@@ -262,8 +254,6 @@
                                           <object class="GtkButton" id="back_button">
                                             <property name="icon-name">edit-undo-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Back</property>
-                                            <property name="width-request">56</property>
-                                            <property name="height-request">56</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="navigation-button"/>
@@ -274,8 +264,6 @@
                                           <object class="GtkButton" id="home_button">
                                             <property name="icon-name">go-home-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Home</property>
-                                            <property name="width-request">56</property>
-                                            <property name="height-request">56</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="navigation-button"/>
@@ -286,8 +274,6 @@
                                           <object class="GtkButton" id="quick_settings_button">
                                             <property name="icon-name">emblem-system-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Quick settings on the TV</property>
-                                            <property name="width-request">56</property>
-                                            <property name="height-request">56</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="navigation-button"/>
@@ -313,8 +299,6 @@
                                               <object class="GtkButton" id="volume_down_button">
                                                 <property name="icon-name">list-remove-symbolic</property>
                                                 <property name="tooltip-text" translatable="yes">Volume down</property>
-                                                <property name="width-request">56</property>
-                                                <property name="height-request">56</property>
                                                 <style>
                                                   <class name="circular"/>
                                                 </style>
@@ -324,8 +308,6 @@
                                               <object class="GtkButton" id="mute_button">
                                                 <property name="icon-name">audio-volume-muted-symbolic</property>
                                                 <property name="tooltip-text" translatable="yes">Mute</property>
-                                                <property name="width-request">56</property>
-                                                <property name="height-request">56</property>
                                                 <style>
                                                   <class name="circular"/>
                                                 </style>
@@ -335,8 +317,6 @@
                                               <object class="GtkButton" id="volume_up_button">
                                                 <property name="icon-name">list-add-symbolic</property>
                                                 <property name="tooltip-text" translatable="yes">Volume up</property>
-                                                <property name="width-request">56</property>
-                                                <property name="height-request">56</property>
                                                 <style>
                                                   <class name="circular"/>
                                                 </style>
@@ -355,8 +335,6 @@
                                               <object class="GtkButton" id="channel_down_button">
                                                 <property name="icon-name">go-down-symbolic</property>
                                                 <property name="tooltip-text" translatable="yes">Channel down</property>
-                                                <property name="width-request">56</property>
-                                                <property name="height-request">56</property>
                                                 <style>
                                                   <class name="circular"/>
                                                 </style>
@@ -366,8 +344,6 @@
                                               <object class="GtkButton" id="channel_up_button">
                                                 <property name="icon-name">go-up-symbolic</property>
                                                 <property name="tooltip-text" translatable="yes">Channel up</property>
-                                                <property name="width-request">56</property>
-                                                <property name="height-request">56</property>
                                                 <style>
                                                   <class name="circular"/>
                                                 </style>
@@ -382,12 +358,13 @@
                                         <property name="orientation">horizontal</property>
                                         <property name="spacing">12</property>
                                         <property name="halign">center</property>
+                                        <style>
+                                          <class name="media"/>
+                                        </style>
                                         <child>
                                           <object class="GtkButton" id="rewind_button">
                                             <property name="icon-name">media-seek-backward-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Rewind</property>
-                                            <property name="width-request">48</property>
-                                            <property name="height-request">48</property>
                                             <style>
                                               <class name="circular"/>
                                             </style>
@@ -397,8 +374,6 @@
                                           <object class="GtkButton" id="play_button">
                                             <property name="icon-name">media-playback-start-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Play</property>
-                                            <property name="width-request">56</property>
-                                            <property name="height-request">56</property>
                                             <style>
                                               <class name="circular"/>
                                               <class name="suggested-action"/>
@@ -409,8 +384,6 @@
                                           <object class="GtkButton" id="pause_button">
                                             <property name="icon-name">media-playback-pause-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Pause</property>
-                                            <property name="width-request">48</property>
-                                            <property name="height-request">48</property>
                                             <style>
                                               <class name="circular"/>
                                             </style>
@@ -420,8 +393,6 @@
                                           <object class="GtkButton" id="stop_button">
                                             <property name="icon-name">media-playback-stop-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Stop</property>
-                                            <property name="width-request">48</property>
-                                            <property name="height-request">48</property>
                                             <style>
                                               <class name="circular"/>
                                             </style>
@@ -431,8 +402,6 @@
                                           <object class="GtkButton" id="forward_button">
                                             <property name="icon-name">media-seek-forward-symbolic</property>
                                             <property name="tooltip-text" translatable="yes">Fast forward</property>
-                                            <property name="width-request">48</property>
-                                            <property name="height-request">48</property>
                                             <style>
                                               <class name="circular"/>
                                             </style>
@@ -448,8 +417,6 @@
                                         <child>
                                           <object class="GtkButton" id="red_button">
                                             <property name="tooltip-text" translatable="yes">Red button</property>
-                                            <property name="width-request">70</property>
-                                            <property name="height-request">40</property>
                                             <style>
                                               <class name="color-button"/>
                                               <class name="color-red"/>
@@ -459,8 +426,6 @@
                                         <child>
                                           <object class="GtkButton" id="green_button">
                                             <property name="tooltip-text" translatable="yes">Green button</property>
-                                            <property name="width-request">70</property>
-                                            <property name="height-request">40</property>
                                             <style>
                                               <class name="color-button"/>
                                               <class name="color-green"/>
@@ -470,8 +435,6 @@
                                         <child>
                                           <object class="GtkButton" id="yellow_button">
                                             <property name="tooltip-text" translatable="yes">Yellow button</property>
-                                            <property name="width-request">70</property>
-                                            <property name="height-request">40</property>
                                             <style>
                                               <class name="color-button"/>
                                               <class name="color-yellow"/>
@@ -481,8 +444,6 @@
                                         <child>
                                           <object class="GtkButton" id="blue_button">
                                             <property name="tooltip-text" translatable="yes">Blue button</property>
-                                            <property name="width-request">70</property>
-                                            <property name="height-request">40</property>
                                             <style>
                                               <class name="color-button"/>
                                               <class name="color-blue"/>
@@ -501,7 +462,6 @@
                                             <property name="label" translatable="yes">Numbers</property>
                                           </object>
                                         </property>
-                                        <property name="height-request">48</property>
                                         <style>
                                           <class name="pill"/>
                                         </style>
@@ -547,14 +507,14 @@
                                             <property name="valign">start</property>
                                             <property name="homogeneous">true</property>
                                             <property name="min-children-per-line">3</property>
-                                            <property name="max-children-per-line">5</property>
+                                            <property name="max-children-per-line">8</property>
                                             <property name="selection-mode">none</property>
                                             <property name="margin-top">12</property>
                                             <property name="margin-bottom">24</property>
                                             <property name="margin-start">12</property>
                                             <property name="margin-end">12</property>
                                             <property name="row-spacing">12</property>
-                                            <property name="column-spacing">12</property>
+                                            <property name="column-spacing">6</property>
                                           </object>
                                         </property>
                                       </object>

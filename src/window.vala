@@ -32,6 +32,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button mute_button;
     [GtkChild] private unowned Gtk.Button volume_down_button;
     [GtkChild] private unowned Gtk.Button volume_up_button;
+    [GtkChild] private unowned Gtk.Box remote_page;
     [GtkChild] private unowned Gtk.Stack mode_stack;
     [GtkChild] private unowned Gtk.Grid dpad_grid;
     [GtkChild] private unowned Gtk.DrawingArea touchpad_area;
@@ -69,6 +70,17 @@ public class AppWindow : Adw.ApplicationWindow {
         PAIRING,
         CONNECTED,
     }
+
+    private struct KeySize {
+        public string condition;
+        public string css_class;
+    }
+
+    private const string NARROW = "max-width: 450sp";
+    private const KeySize[] KEY_SIZES = {
+        { "min-width: 380sp and min-height: 830sp", "large-keys" },
+        { "min-width: 410sp and min-height: 880sp", "larger-keys" },
+    };
 
     private GLib.Settings app_settings;
     private Webos.Connection connection;
@@ -109,10 +121,13 @@ public class AppWindow : Adw.ApplicationWindow {
         input_popover.map.connect (load_inputs);
         input_button.popover = input_popover;
 
-        var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse ("max-width: 450sp"));
-        breakpoint.add_setter (top_switcher, "visible", false);
-        breakpoint.add_setter (bottom_switcher_bar, "reveal", true);
-        add_breakpoint (breakpoint);
+        add_layout (NARROW, true, null);
+        foreach (var size in KEY_SIZES) {
+            add_layout (size.condition, false, size.css_class);
+        }
+        foreach (var size in KEY_SIZES) {
+            add_layout ("(%s) and (%s)".printf (NARROW, size.condition), true, size.css_class);
+        }
 
         wire_connection ();
         wire_buttons ();
@@ -130,6 +145,20 @@ public class AppWindow : Adw.ApplicationWindow {
                 return Source.REMOVE;
             });
         }
+    }
+
+    // Only the last matching breakpoint applies, so each one sets the whole layout.
+    private void add_layout (string condition, bool narrow, string? key_size) {
+        var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse (condition));
+        if (narrow) {
+            breakpoint.add_setter (top_switcher, "visible", false);
+            breakpoint.add_setter (bottom_switcher_bar, "reveal", true);
+        }
+        if (key_size != null) {
+            breakpoint.apply.connect (() => remote_page.add_css_class (key_size));
+            breakpoint.unapply.connect (() => remote_page.remove_css_class (key_size));
+        }
+        add_breakpoint (breakpoint);
     }
 
     private void wire_connection () {
@@ -150,6 +179,9 @@ public class AppWindow : Adw.ApplicationWindow {
             if (expect_disconnect) {
                 expect_disconnect = false;
                 update_ui_state (UiState.DISCONNECTED, _ ("The TV is off. Press the power button to wake it."));
+            } else if (ui_state == UiState.CONNECTED) {
+                reconnect ();
+                return;
             } else {
                 update_ui_state (UiState.DISCONNECTED, _ ("Disconnected: %s").printf (reason));
             }
@@ -179,9 +211,6 @@ public class AppWindow : Adw.ApplicationWindow {
         channel_up_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_UP));
         channel_down_button.clicked.connect (() => connection.send_forget (Webos.Commands.CHANNEL_DOWN));
 
-            } else if (ui_state == UiState.CONNECTED) {
-                reconnect ();
-                return;
         dpad_up_button.clicked.connect (() => send_pointer_button ("UP"));
         dpad_down_button.clicked.connect (() => send_pointer_button ("DOWN"));
         dpad_left_button.clicked.connect (() => send_pointer_button ("LEFT"));
@@ -406,6 +435,24 @@ public class AppWindow : Adw.ApplicationWindow {
         });
     }
 
+    private void connect_later (string host, uint seconds, int retries) {
+        var cancellable = attempt;
+        GLib.Timeout.add_seconds (seconds, () => {
+            if (!cancellable.is_cancelled ()) {
+                do_websocket_connect (host, "", retries);
+            }
+            return Source.REMOVE;
+        });
+    }
+
+    // Does not wake the TV: someone may have just turned it off.
+    private void reconnect () {
+        attempt.cancel ();
+        attempt = new GLib.Cancellable ();
+        update_ui_state (UiState.CONNECTING, _ ("Connection lost. Reconnecting…"));
+        connect_later (connection.host, 1, 4);
+    }
+
     private void on_registered () {
         update_ui_state (UiState.CONNECTED, "");
         connection.subscribe (Webos.Commands.GET_VOLUME);
@@ -435,24 +482,6 @@ public class AppWindow : Adw.ApplicationWindow {
                     app_settings.set_string ("tv-name", name);
                     if (ui_state == UiState.CONNECTED) {
                         status_content.label = tv_label ();
-    private void connect_later (string host, uint seconds, int retries) {
-        var cancellable = attempt;
-        GLib.Timeout.add_seconds (seconds, () => {
-            if (!cancellable.is_cancelled ()) {
-                do_websocket_connect (host, "", retries);
-            }
-            return Source.REMOVE;
-        });
-    }
-
-    // Does not wake the TV: someone may have just turned it off.
-    private void reconnect () {
-        attempt.cancel ();
-        attempt = new GLib.Cancellable ();
-        update_ui_state (UiState.CONNECTING, _ ("Connection lost. Reconnecting…"));
-        connect_later (connection.host, 1, 4);
-    }
-
                         setup_dialog?.set_connected_tv (host, name);
                     }
                 }
@@ -770,8 +799,6 @@ public class AppWindow : Adw.ApplicationWindow {
         var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
         box.margin_top = 12;
         box.margin_bottom = 12;
-        box.margin_start = 6;
-        box.margin_end = 6;
         box.halign = Gtk.Align.CENTER;
 
         var image = new Gtk.Image ();
@@ -780,7 +807,9 @@ public class AppWindow : Adw.ApplicationWindow {
 
         var label = new Gtk.Label (info.title);
         label.ellipsize = Pango.EllipsizeMode.END;
-        label.max_width_chars = 12;
+        label.max_width_chars = 10;
+        label.wrap = true;
+        label.lines = 2;
         label.justify = Gtk.Justification.CENTER;
 
         box.append (image);
