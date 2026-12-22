@@ -107,6 +107,11 @@ jobs:
 
           rm -rf "$VAPI_TMP"
 
+      - name: Pack the translations
+        run: |
+          sed -i 's/"--tags", "runtime"/"--tags", "runtime,i18n"/' pixiewood/pixiewood
+          grep -q '"runtime,i18n"' pixiewood/pixiewood
+
       - name: Build APK
         shell: bash
         run: make android android_studio=./mini android_sdk="${ANDROID_HOME}" release=1 2>&1 | tee build.log
