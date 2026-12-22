@@ -1,0 +1,16 @@
+Control your LG webOS TV. Mando talks to the TV over your local network, so you need no LG account and no cloud service. It collects no data.
+
+With Mando you can:
+
+* Find TVs on your network and pair once
+* Change volume and channel, mute, play, pause and seek
+* Move around with a D-pad or drive the TV cursor with a touchpad
+* Open the TV's quick settings and switch inputs
+* Launch the apps installed on the TV
+* Type text into the TV from your keyboard
+* Press number and color keys
+* Turn the TV off, and on again with Wake-on-LAN
+
+You need an LG TV with webOS 3.0 or newer on the same network. To turn the TV on from Mando, enable "Mobile TV On" or "Turn on via Wi-Fi" in the TV's settings.
+
+LG Electronics does not make or endorse Mando. webOS is a trademark of LG Electronics Inc.

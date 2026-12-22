@@ -1,0 +1,16 @@
+Controla tu TV LG webOS. Mando se comunica con la TV por la red local, así que no necesitas cuenta de LG ni servicios en la nube. No recopila datos.
+
+Con Mando puedes:
+
+* Encontrar TV en tu red y emparejarlas una sola vez
+* Cambiar volumen y canal, silenciar, reproducir, pausar, retroceder y avanzar
+* Navegar con las flechas o mover el cursor de la TV con el panel táctil
+* Abrir los ajustes rápidos de la TV y cambiar de entrada
+* Abrir las aplicaciones instaladas en la TV
+* Escribir texto en la TV con tu teclado
+* Usar las teclas numéricas y de colores
+* Apagar la TV y volver a encenderla con Wake-on-LAN
+
+Necesitas una TV LG con webOS 3.0 o posterior en la misma red. Para encender la TV desde Mando, activa "Mobile TV On" o "Turn on via Wi-Fi" en los ajustes de la TV.
+
+LG Electronics no produce ni respalda Mando. webOS es una marca registrada de LG Electronics Inc.
