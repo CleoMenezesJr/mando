@@ -485,9 +485,7 @@ public class AppWindow : Adw.ApplicationWindow {
         load_apps ();
         load_inputs ();
         request_pointer ();
-        if (app_settings.get_string ("tv-name") == "") {
-            find_tv_name.begin (connection.host);
-        }
+        find_tv_name.begin (connection.host);
     }
 
     private string tv_label () {
