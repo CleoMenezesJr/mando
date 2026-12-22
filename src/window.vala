@@ -518,7 +518,12 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void on_push (string uri, Json.Object payload) {
         if (uri == Webos.Commands.GET_VOLUME) {
-            muted = payload.get_boolean_member_with_default ("muted", muted);
+            // Newer webOS versions nest the values and rename "muted".
+            if (payload.has_member ("volumeStatus")) {
+                muted = payload.get_object_member ("volumeStatus").get_boolean_member_with_default ("muteStatus", muted);
+            } else {
+                muted = payload.get_boolean_member_with_default ("muted", muted);
+            }
             update_mute_icon ();
         } else if (uri == Webos.Commands.FOREGROUND_APP) {
             current_app_id = payload.get_string_member_with_default ("appId", "");
