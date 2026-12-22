@@ -29,6 +29,7 @@
     <binary>io.github.cleomenezesjr.Mando</binary>
   </provides>
   <recommends>
+    <internet>always</internet>
     <control>keyboard</control>
     <control>pointing</control>
     <control>touch</control>
