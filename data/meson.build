@@ -17,7 +17,6 @@ install_data (
     app_id + '.gschema.xml',
     install_dir: get_option ('datadir') / 'glib-2.0' / 'schemas',
 )
-gnome.compile_schemas ()
 
 install_data (
     'icons' / 'hicolor' / 'scalable' / 'apps' / (app_id + '.svg'),

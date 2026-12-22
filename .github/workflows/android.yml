@@ -107,11 +107,15 @@ jobs:
           rm -rf "$VAPI_TMP"
 
       - name: Build APK
-        run: make android android_studio=./mini android_sdk="${ANDROID_HOME}" release=1
+        shell: bash
+        run: make android android_studio=./mini android_sdk="${ANDROID_HOME}" release=1 2>&1 | tee build.log
 
-      - name: Meson log (on failure)
-        if: always()
-        run: cat .pixiewood/bin-aarch64/meson-logs/meson-log.txt || true
+      - name: Show the error
+        if: failure()
+        run: |
+          grep -n 'ERROR\|error:\|FAILED' build.log | tail -n 15 > summary.log || true
+          tail -n 40 build.log >> summary.log
+          echo "::error title=Build log::$(sed 's/%/%25/g' summary.log | sed ':a;N;$!ba;s/\n/%0A/g')"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7

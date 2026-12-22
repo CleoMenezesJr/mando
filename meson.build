@@ -11,6 +11,29 @@ project (
 
 app_id = 'io.github.cleomenezesjr.Mando'
 gnome = import ('gnome')
+android = host_machine.system () == 'android'
+
+# Vala passes callbacks with looser types than clang accepts.
+if meson.get_compiler ('c').get_id () == 'clang'
+    add_project_arguments ('-Wno-incompatible-function-pointer-types', language: 'c')
+endif
+
+if android
+    # Dependencies built as subprojects do not tell valac which VAPI to load.
+    add_project_arguments (
+        [
+            '--define=ANDROID',
+            '--vapidir=' + meson.project_source_root () / 'vapi',
+            '--pkg=gtk4',
+            '--pkg=libadwaita-1',
+            '--pkg=libsoup-3.0',
+            '--pkg=json-glib-1.0',
+            '--pkg=libsecret-1',
+        ],
+        language: 'vala',
+    )
+    subproject ('glib-networking', default_options: ['default_library=static'])
+endif
 
 conf = configuration_data ()
 conf.set ('APP_ID', app_id)
@@ -26,6 +49,6 @@ subdir ('src')
 
 gnome.post_install (
     glib_compile_schemas: true,
-    gtk_update_icon_cache: true,
+    gtk_update_icon_cache: not android,
     update_desktop_database: true,
 )

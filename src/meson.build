@@ -29,6 +29,9 @@ deps = [
 # Required for the experimental GTK on Android builds (pixiewood).
 # The kwarg only exists on meson >= 1.9, so it is applied conditionally.
 exe_kwargs = {}
+if android
+    deps += dependency ('gioopenssl')
+endif
 if meson.version ().version_compare ('>= 1.9')
     exe_kwargs += {'android_exe_type': 'application'}
 endif
@@ -49,14 +52,16 @@ executable (
     kwargs: exe_kwargs,
 )
 
-test (
-    'protocol',
-    executable (
-        'protocol-test',
-        'protocol-test.vala',
-        'webos/commands.vala',
-        'webos/discovery.vala',
-        dependencies: [dependency ('gio-2.0'), dependency ('libsoup-3.0')],
-        build_by_default: false,
-    ),
-)
+if not android
+    test (
+        'protocol',
+        executable (
+            'protocol-test',
+            'protocol-test.vala',
+            'webos/commands.vala',
+            'webos/discovery.vala',
+            dependencies: [dependency ('gio-2.0'), dependency ('libsoup-3.0')],
+            build_by_default: false,
+        ),
+    )
+endif
