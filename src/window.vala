@@ -538,6 +538,7 @@ public class AppWindow : Adw.ApplicationWindow {
         if (state == "Active Standby" || state == "Suspend" || state == "Power Off") {
             update_ui_state (UiState.TV_OFF, "");
         } else if (state != "" && ui_state != UiState.CONNECTED) {
+            expect_disconnect = false;
             update_ui_state (UiState.CONNECTED, "");
         }
     }
