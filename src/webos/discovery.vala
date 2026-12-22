@@ -15,8 +15,6 @@ namespace Webos {
         public static async DiscoveredTv[] search (GLib.Cancellable? cancellable = null) throws GLib.Error {
             var socket = new Socket (SocketFamily.IPV4, SocketType.DATAGRAM, SocketProtocol.UDP);
 
-            // Non-blocking: we drain whatever arrived after each wait,
-            // and must never block on receive when nothing arrived.
             socket.set_blocking (false);
             try {
                 socket.bind (
@@ -57,11 +55,8 @@ namespace Webos {
                     next_send = now + 2000000L;
                 }
 
-                try {
-                    socket.condition_timed_wait (GLib.IOCondition.IN, 250000, cancellable);
-                } catch (GLib.Error e) {
-                    break;
-                }
+                GLib.Timeout.add (100, search.callback);
+                yield;
 
                 while (true) {
                     SocketAddress sender;
