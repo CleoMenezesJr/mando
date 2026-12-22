@@ -8,7 +8,6 @@ builddir/
 /subprojects/
 apks/
 requirements.txt
-vapi/
 __pycache__/
 *.swp
 *.p12

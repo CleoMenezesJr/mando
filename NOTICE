@@ -31,6 +31,9 @@ Mando follows the protocol documented by these projects:
 The icons in src/icons come from adwaita-icon-theme by the GNOME Project,
 under LGPL-3.0 or CC-BY-SA-3.0.
 
+The bindings in build-aux/android/vapi are generated from libadwaita and
+libsecret, under LGPL-2.1-or-later.
+
 Mando links to GTK 4, libadwaita, libsoup, json-glib and libsecret, all under
 LGPL-2.1-or-later.
 

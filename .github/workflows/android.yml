@@ -1,7 +1,4 @@
 # Experimental GTK on Android build, modeled after Tuba's android.yml.
-# Pixiewood builds the dependency stack from the wrap files in
-# build-aux/android/subprojects/, so we need fresh VAPIs (Debian sid),
-# recent meson/ninja (pip) and the Android SDK.
 name: Android (experimental)
 
 on:
@@ -27,12 +24,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: sp1ritCS/gtk-android-builder
+          ref: 7f3ce36566cb1436323d9a5d50d082bf5f1fd93d
           path: pixiewood
-
-      - uses: actions/checkout@v7
-        with:
-          repository: sp1ritCS/mini-studio
-          path: mini
 
       - name: Dependencies
         run: |
@@ -75,42 +68,6 @@ jobs:
           echo "$PWD/pixiewood" >> "$GITHUB_PATH"
           python -m pip install -r requirements.txt
 
-      - name: Fetch up-to-date VAPIs (Debian sid)
-        run: |
-          set -euo pipefail
-
-          VAPI_PACKAGES="libadwaita-1-dev libsecret-1-dev"
-          VAPI_TMP="${RUNNER_TEMP}/vapi-fetch"
-          rm -rf "$VAPI_TMP"
-          mkdir -p "$VAPI_TMP/lists" "$VAPI_TMP/archives" "$VAPI_TMP/extract" ./vapi
-          echo "deb [trusted=yes] http://deb.debian.org/debian sid main" > "$VAPI_TMP/sid.list"
-
-          sudo apt-get \
-            -o Dir::Etc::SourceList="$VAPI_TMP/sid.list" \
-            -o Dir::Etc::SourceParts=/dev/null \
-            -o Dir::State::Lists="$VAPI_TMP/lists" \
-            -o Acquire::AllowInsecureRepositories=true \
-            update
-
-          for pkg in $VAPI_PACKAGES; do
-            (
-              cd "$VAPI_TMP/archives"
-              sudo apt-get \
-                -o Dir::Etc::SourceList="$VAPI_TMP/sid.list" \
-                -o Dir::Etc::SourceParts=/dev/null \
-                -o Dir::State::Lists="$VAPI_TMP/lists" \
-                --yes --allow-unauthenticated download "$pkg"
-            )
-          done
-
-          for deb in "$VAPI_TMP"/archives/*.deb; do
-            dpkg-deb -x "$deb" "$VAPI_TMP/extract"
-          done
-
-          find "$VAPI_TMP/extract" -name '*.vapi' -exec cp -v {} ./vapi/ \;
-
-          rm -rf "$VAPI_TMP"
-
       - name: Pack the translations
         run: |
           sed -i 's/"--tags", "runtime"/"--tags", "runtime,i18n"/' pixiewood/pixiewood
@@ -118,7 +75,7 @@ jobs:
 
       - name: Build APK
         shell: bash
-        run: make android android_studio=./mini android_sdk="${ANDROID_HOME}" release=1 2>&1 | tee build.log
+        run: make android android_sdk="${ANDROID_HOME}" release=1 2>&1 | tee build.log
 
       - name: Show the error
         if: failure()

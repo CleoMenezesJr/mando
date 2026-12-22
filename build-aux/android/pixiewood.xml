@@ -6,19 +6,19 @@
   <style>
     <theme name="adw"/>
     <icon type="generate">
-      <drawable target="foreground" scale=".5" type="svg" path="src://data/icons/hicolor/scalable/apps/io.github.cleomenezesjr.Mando.svg"/>
+      <drawable target="foreground" type="avd" path="src://build-aux/android/icon/foreground.xml"/>
       <color target="background">#FFFFFF</color>
-      <drawable target="monochrome" scale=".5" type="svg" path="src://data/icons/hicolor/symbolic/apps/io.github.cleomenezesjr.Mando-symbolic.svg"/>
+      <drawable target="monochrome" type="avd" path="src://build-aux/android/icon/monochrome.xml"/>
     </icon>
   </style>
   <dependencies>
-    <glib>
+    <glib revision="e712095f35f4f4d6398eece956869268b8c7c17c">
       <patch>hack</patch>
       <patch>pthread-restrictions</patch>
     </glib>
-    <fontconfig />
-    <gtk />
-    <libadwaita />
+    <fontconfig revision="ae86e0bdf03d1440523af008e0bac7b58837dba7"/>
+    <gtk revision="9fae511e7704325280fa6e5a3ad2d48a6bb5ed52"/>
+    <libadwaita revision="50e4639160e8fa82d10c9dfd9219171f8c90318d"/>
   </dependencies>
   <build target="io.github.cleomenezesjr.Mando">
     <architectures>

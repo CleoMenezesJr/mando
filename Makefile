@@ -1,7 +1,6 @@
 PREFIX ?= /usr
 
 android_sdk ?=
-android_studio ?=
 
 .PHONY: all install uninstall build android android_sign
 
@@ -18,15 +17,14 @@ uninstall:
 	sudo ninja uninstall -C builddir
 
 # Experimental: build an Android APK with pixiewood (gtk-android-builder).
-# Needs: pixiewood installed, Android SDK (+ android_studio dir, e.g. mini-studio),
-# meson >= 1.9 and ninja in PATH.
+# Needs: pixiewood installed, the Android SDK, meson >= 1.9 and ninja in PATH.
 # pixiewood needs the metainfo namespace, but gettext finds no strings with it.
 android:
 	sed -i 's|<component |<component xmlns="https://specifications.freedesktop.org/metainfo/1.0" |' ./data/io.github.cleomenezesjr.Mando.metainfo.xml.in
 	rm -rf subprojects/
 	cp -r build-aux/android/subprojects/ .
 	rm -rf .pixiewood
-	pixiewood prepare $(if $(release),--release,) --android-studio=$(android_studio) --sdk=$(android_sdk) ./build-aux/android/pixiewood.xml
+	pixiewood prepare $(if $(release),--release,) --sdk=$(android_sdk) ./build-aux/android/pixiewood.xml
 	pixiewood generate
 	pixiewood build
 	sed -i 's|xmlns="https://specifications.freedesktop.org/metainfo/1.0" ||' ./data/io.github.cleomenezesjr.Mando.metainfo.xml.in

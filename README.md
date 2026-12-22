@@ -51,7 +51,7 @@ other libraries for Android. The setup follows
 meson 1.9 or newer:
 
 ```sh
-make android android_studio=<mini-studio checkout> android_sdk="$ANDROID_HOME" release=1
+make android android_sdk="$ANDROID_HOME" release=1
 ```
 
 GitHub Actions builds the Flatpak (x86_64 and aarch64) and an APK on each

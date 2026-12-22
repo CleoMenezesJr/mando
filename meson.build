@@ -24,7 +24,7 @@ if android
     add_project_arguments (
         [
             '--define=ANDROID',
-            '--vapidir=' + meson.project_source_root () / 'vapi',
+            '--vapidir=' + meson.project_source_root () / 'build-aux' / 'android' / 'vapi',
             '--pkg=gtk4',
             '--pkg=libadwaita-1',
             '--pkg=libsoup-3.0',
