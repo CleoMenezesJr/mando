@@ -307,6 +307,18 @@
                                             </style>
                                           </object>
                                         </child>
+                                        <child>
+                                          <object class="GtkButton" id="quick_settings_button">
+                                            <property name="icon-name">emblem-system-symbolic</property>
+                                            <property name="tooltip-text">Quick settings on the TV</property>
+                                            <property name="width-request">56</property>
+                                            <property name="height-request">56</property>
+                                            <style>
+                                              <class name="circular"/>
+                                              <class name="navigation-button"/>
+                                            </style>
+                                          </object>
+                                        </child>
                                       </object>
                                     </child>
                                     <child>

@@ -13,7 +13,7 @@ protocol directly, over the local network. No cloud, no account, no telemetry.
 
 - Pair once; the TV remembers the app afterwards
 - Volume (+/− and mute), channels, media transport controls
-- Navigation pad, Back and Home via the TV pointer socket
+- Navigation pad, Back, Home and quick settings via the TV pointer socket
 - App grid with real icons; launch anything
 - Type text on the TV (focus a field there first)
 - Power off; power on with Wake-on-LAN

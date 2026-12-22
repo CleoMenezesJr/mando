@@ -45,6 +45,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button dpad_ok_button;
     [GtkChild] private unowned Gtk.Button back_button;
     [GtkChild] private unowned Gtk.Button home_button;
+    [GtkChild] private unowned Gtk.Button quick_settings_button;
     [GtkChild] private unowned Gtk.Button rewind_button;
     [GtkChild] private unowned Gtk.Button play_button;
     [GtkChild] private unowned Gtk.Button pause_button;
@@ -187,6 +188,7 @@ public class AppWindow : Adw.ApplicationWindow {
         dpad_ok_button.clicked.connect (() => send_pointer_button ("ENTER"));
         back_button.clicked.connect (() => send_pointer_button ("BACK"));
         home_button.clicked.connect (() => send_pointer_button ("HOME"));
+        quick_settings_button.clicked.connect (() => send_pointer_button ("MENU"));
 
         rewind_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_REWIND));
         play_button.clicked.connect (() => connection.send_forget (Webos.Commands.MEDIA_PLAY));
