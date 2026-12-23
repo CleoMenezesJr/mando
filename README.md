@@ -31,7 +31,9 @@ service. It collects no data.
 Mando has no stable release yet. To install the nightly build and keep it up to
 date, add this repository to the F-Droid app:
 
-    https://cleomenezesjr.github.io/mando/fdroid/repo
+    https://cleomenezesjr.github.io/mando/fdroid/repo?fingerprint=DB90C0CAF0C89EE5ECD7D79F26E76772B9CE5D10C0DF2820109E2BAB2EF1E55E
+
+F-Droid uses the fingerprint to check that the repository is the real one.
 
 Nightly builds have a higher version code than releases, so uninstall Mando
 before you switch from nightly to a release.
