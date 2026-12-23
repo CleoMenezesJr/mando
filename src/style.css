@@ -3,7 +3,7 @@
   --window-bg-color: color-mix(in oklab, var(--accent-color), var(--view-bg-color) 90%);
 }
 
-/* Keys grow on tall windows. The window's breakpoints choose the size. */
+/* Keys grow on tall windows. The breakpoints in window.vala choose the size. */
 .remote {
   --key-size: 56px;
   border-spacing: calc(var(--key-size) * 0.3);

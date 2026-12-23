@@ -37,6 +37,7 @@ public class AppWindow : Adw.ApplicationWindow {
     [GtkChild] private unowned Gtk.Button mute_button;
     [GtkChild] private unowned Gtk.Button volume_down_button;
     [GtkChild] private unowned Gtk.Button volume_up_button;
+    [GtkChild] private unowned Adw.BreakpointBin remote_bin;
     [GtkChild] private unowned Gtk.Box remote_page;
     [GtkChild] private unowned Gtk.Stack mode_stack;
     [GtkChild] private unowned Gtk.Grid dpad_grid;
@@ -84,8 +85,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private const string NARROW = "max-width: 450sp";
     private const KeySize[] KEY_SIZES = {
-        { "min-width: 380sp and min-height: 830sp", "large-keys" },
-        { "min-width: 410sp and min-height: 880sp", "larger-keys" },
+        { "min-width: 380sp and min-height: 738sp", "large-keys" },
+        { "min-width: 410sp and min-height: 788sp", "larger-keys" },
     };
 
     private GLib.Settings app_settings;
@@ -127,13 +128,7 @@ public class AppWindow : Adw.ApplicationWindow {
         input_popover.map.connect (load_inputs);
         input_button.popover = input_popover;
 
-        add_layout (NARROW, true, null);
-        foreach (var size in KEY_SIZES) {
-            add_layout (size.condition, false, size.css_class);
-        }
-        foreach (var size in KEY_SIZES) {
-            add_layout ("(%s) and (%s)".printf (NARROW, size.condition), true, size.css_class);
-        }
+        add_breakpoints ();
 
         #if ANDROID
         notify["is-active"].connect (paint_system_bars);
@@ -158,18 +153,21 @@ public class AppWindow : Adw.ApplicationWindow {
         }
     }
 
-    // Only the last matching breakpoint applies, so each one sets the whole layout.
-    private void add_layout (string condition, bool narrow, string? key_size) {
-        var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse (condition));
-        if (narrow) {
-            breakpoint.add_setter (top_switcher, "visible", false);
-            breakpoint.add_setter (bottom_switcher_bar, "reveal", true);
+    private void add_breakpoints () {
+        var narrow = new Adw.Breakpoint (Adw.BreakpointCondition.parse (NARROW));
+        narrow.add_setter (top_switcher, "visible", false);
+        narrow.add_setter (bottom_switcher_bar, "reveal", true);
+        add_breakpoint (narrow);
+
+        // A breakpoint change drops the focus inside its container. The on-screen keyboard changes
+        // the window height and closes without focus, so keep height conditions off the window.
+        foreach (var size in KEY_SIZES) {
+            var css_class = size.css_class;
+            var breakpoint = new Adw.Breakpoint (Adw.BreakpointCondition.parse (size.condition));
+            breakpoint.apply.connect (() => remote_page.add_css_class (css_class));
+            breakpoint.unapply.connect (() => remote_page.remove_css_class (css_class));
+            remote_bin.add_breakpoint (breakpoint);
         }
-        if (key_size != null) {
-            breakpoint.apply.connect (() => remote_page.add_css_class (key_size));
-            breakpoint.unapply.connect (() => remote_page.remove_css_class (key_size));
-        }
-        add_breakpoint (breakpoint);
     }
 
     #if ANDROID
