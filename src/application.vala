@@ -31,11 +31,17 @@ public class App : Adw.Application {
         load_accent_color (display, provider);
     }
 
+    // Android accents are too muted to show in the window tint, so raise their chroma to that of GNOME's.
+    private const string ACCENT_CSS = """:root {
+        --accent-bg-color: %s;
+        --tint-color: oklch(from var(--accent-color) l min(calc(c * 2), 0.16) h);
+    }""";
+
     private void load_accent_color (Gdk.Display display, Gtk.CssProvider provider) {
         Gdk.RGBA? color = null;
         display.get ("accent-color", out color);
         if (color != null) {
-            provider.load_from_string (":root { --accent-bg-color: %s; }".printf (color.to_string ()));
+            provider.load_from_string (ACCENT_CSS.printf (color.to_string ()));
         }
     }
     #endif

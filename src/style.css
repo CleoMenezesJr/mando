@@ -1,6 +1,7 @@
 /* Tint the window with the user's accent color, as Dippi does. */
 :root {
-  --window-bg-color: color-mix(in oklab, var(--accent-color), var(--view-bg-color) 90%);
+  --tint-color: var(--accent-color);
+  --window-bg-color: color-mix(in oklab, var(--tint-color), var(--view-bg-color) 90%);
 }
 
 /* Keys grow on tall windows. The breakpoints in window.vala choose the size. */
