@@ -967,7 +967,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-symbolic";
                 status_page.title = _ ("Connecting");
-                status_page.description = message;
+                status_page.description = GLib.Markup.escape_text (message);
                 status_busy_box.visible = true;
                 status_spinner_label.label = _ ("Connecting…");
                 status_page_button.visible = false;
@@ -980,7 +980,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "dialog-password-symbolic";
                 status_page.title = _ ("Confirm Pairing");
-                status_page.description = message;
+                status_page.description = GLib.Markup.escape_text (message);
                 status_busy_box.visible = true;
                 status_spinner_label.label = _ ("Waiting for you to accept…");
                 status_page_button.visible = false;
@@ -993,7 +993,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "system-shutdown-symbolic";
                 status_page.title = _ ("The TV Is Off");
-                status_page.description = tv_label ();
+                status_page.description = GLib.Markup.escape_text (tv_label ());
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
                 status_page_button.label = _ ("Turn On");
@@ -1007,7 +1007,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-offline-symbolic";
                 status_page.title = _ ("Not Connected");
-                status_page.description = message != "" ? message : _ ("Connect to an LG webOS TV on your network.");
+                status_page.description = message != "" ? GLib.Markup.escape_text (message) : _ ("Connect to an LG webOS TV on your network.");
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
                 status_page_button.label = app_settings.get_string ("tv-host") != "" ? _ ("Retry") : _ ("Set Up TV");

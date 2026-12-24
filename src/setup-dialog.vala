@@ -7,6 +7,7 @@ private class TvRow : Adw.ActionRow {
 
     public TvRow (string host) {
         this.host = host;
+        use_markup = false;
         title = host;
         add_prefix (new Gtk.Image.from_icon_name ("video-display-symbolic"));
 

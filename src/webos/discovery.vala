@@ -167,7 +167,7 @@ namespace Webos {
             return colon >= 0 ? host_port.substring (0, colon) : host_port;
         }
 
-        private static string? extract_tag (string xml, string tag) {
+        public static string? extract_tag (string xml, string tag) {
             var open = "<" + tag + ">";
             var close = "</" + tag + ">";
             var start = xml.index_of (open);
@@ -179,7 +179,11 @@ namespace Webos {
             if (end < 0) {
                 return null;
             }
-            return xml.substring (start, end - start).strip ();
+            // "&amp;" goes last, so that "&amp;lt;" becomes "&lt;" and not "<".
+            return xml.substring (start, end - start).strip ()
+                .replace ("&lt;", "<").replace ("&gt;", ">")
+                .replace ("&quot;", "\"").replace ("&apos;", "'")
+                .replace ("&amp;", "&");
         }
     }
 }
