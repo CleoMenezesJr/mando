@@ -55,7 +55,7 @@ namespace Webos {
             return null;
         }
 
-        private static uint8[]? magic_packet (string mac) {
+        public static uint8[]? magic_packet (string mac) {
             var clean = mac.replace (":", "").replace ("-", "").down ();
             if (clean.length != 12) {
                 return null;

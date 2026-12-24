@@ -28,6 +28,7 @@ jobs:
           bundle: io.github.cleomenezesjr.Mando.flatpak
           manifest-path: io.github.cleomenezesjr.Mando.yml
           arch: ${{ matrix.arch }}
+          run-tests: true
           cache: true
           restore-cache: true
           save-cache: true

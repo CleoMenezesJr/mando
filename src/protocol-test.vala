@@ -10,4 +10,15 @@ void main () {
     assert (Webos.Commands.POWER_STATE == "ssap://com.webos.service.tvpower/power/getPowerState");
     assert (Webos.Commands.LAUNCH_APP == "ssap://system.launcher/launch");
     assert (Webos.Commands.LIVE_TV_APP == "com.webos.app.livetv");
+
+    assert (Webos.Wol.is_mac ("AA:BB:CC:DD:EE:0f"));
+    assert (!Webos.Wol.is_mac ("00:00:00:00:00:00"));
+
+    var packet = Webos.Wol.magic_packet ("AA:bb:CC:DD:EE:0f");
+    assert (packet.length == 102);
+    assert (packet[0] == 0xff && packet[5] == 0xff);
+    assert (packet[6] == 0xaa && packet[7] == 0xbb && packet[101] == 0x0f);
+
+    assert (Webos.Discovery.extract_tag ("<n>Ana &amp; Leo</n>", "n") == "Ana & Leo");
+    assert (Webos.Discovery.extract_tag ("<n>&amp;lt;</n>", "n") == "&lt;");
 }
