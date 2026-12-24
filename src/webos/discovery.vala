@@ -2,17 +2,22 @@ namespace Webos {
     public class DiscoveredTv : GLib.Object {
         public string host { get; construct; }
         public string location { get; construct; }
+        public string mac { get; construct; }
 
-        public DiscoveredTv (string host, string location) {
-            Object (host: host, location: location);
+        public DiscoveredTv (string host, string location, string mac) {
+            Object (host: host, location: location, mac: mac);
         }
     }
 
     class Discovery {
         public const string SEARCH_TARGET = "urn:lge-com:service:webos-second-screen:1";
+        // Answers to this one carry the MAC address that wakes the TV.
+        public const string DIAL_TARGET = "urn:dial-multiscreen-org:service:dial:1";
         public const int SEARCH_SECONDS = 6;
 
-        public static async DiscoveredTv[] search (GLib.Cancellable? cancellable = null) throws GLib.Error {
+        public static async DiscoveredTv[] search (
+            GLib.Cancellable? cancellable = null, string target = SEARCH_TARGET
+        ) throws GLib.Error {
             var socket = new Socket (SocketFamily.IPV4, SocketType.DATAGRAM, SocketProtocol.UDP);
 
             socket.set_blocking (false);
@@ -31,7 +36,7 @@ namespace Webos {
                 "HOST: 239.255.255.250:1900\r\n" +
                 "MAN: \"ssdp:discover\"\r\n" +
                 "MX: 2\r\n" +
-                "ST: " + SEARCH_TARGET + "\r\n\r\n";
+                "ST: " + target + "\r\n\r\n";
 
             var multicast = new InetSocketAddress (new InetAddress.from_string ("239.255.255.250"), 1900);
             var found = new GenericArray<DiscoveredTv> ();
@@ -75,7 +80,7 @@ namespace Webos {
 
                     buffer[size] = '\0';
                     var response = (string) buffer;
-                    if (!is_webos_response (response)) {
+                    if (!is_webos_response (response) && !response.down ().contains (target)) {
                         continue;
                     }
 
@@ -87,7 +92,7 @@ namespace Webos {
                     if (contains_host (found, host)) {
                         continue;
                     }
-                    found.add (new DiscoveredTv (host, location));
+                    found.add (new DiscoveredTv (host, location, wake_mac (response)));
                 }
             }
 
@@ -135,6 +140,16 @@ namespace Webos {
         private static bool is_webos_response (string response) {
             var lowered = response.down ();
             return lowered.contains ("webos-second-screen") || lowered.contains ("lge-com");
+        }
+
+        // The header looks like "WAKEUP: MAC=aa:bb:cc:dd:ee:ff;Timeout=60".
+        public static string wake_mac (string response) {
+            foreach (var part in extract_header (response, "wakeup").split (";")) {
+                if (part.strip ().down ().has_prefix ("mac=")) {
+                    return part.strip ().substring (4);
+                }
+            }
+            return "";
         }
 
         private static bool contains_host (GenericArray<DiscoveredTv> array, string host) {

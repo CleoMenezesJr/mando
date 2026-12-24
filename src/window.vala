@@ -434,6 +434,9 @@ public class AppWindow : Adw.ApplicationWindow {
         if (name != "" || host != app_settings.get_string ("tv-host")) {
             app_settings.set_string ("tv-name", name);
         }
+        if (host != app_settings.get_string ("tv-host")) {
+            app_settings.set_string ("tv-wifi-mac", "");
+        }
         app_settings.set_string ("tv-host", host);
         app_settings.set_string ("tv-mac", effective_mac);
 
@@ -456,7 +459,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 }
                 GLib.debug ("mando: connect failed: %s\n", e.message);
                 if (mac != "") {
-                    Webos.Wol.send (mac, host);
+                    send_wake (host);
                     update_ui_state (UiState.CONNECTING, _ ("The TV looks off. Turning it on…"));
                     connect_later (host, 10, 0);
                 } else if (retries > 0) {
@@ -505,27 +508,62 @@ public class AppWindow : Adw.ApplicationWindow {
         find_tv_mac.begin (connection.host);
     }
 
-    // Android hides the ARP table, so ask the TV for the address that wakes it.
+    // Android hides the ARP table, so ask the TV for the addresses that wake it.
     private async void find_tv_mac (string host) {
         if (Webos.Wol.is_mac (app_settings.get_string ("tv-mac"))) {
             return;
         }
+
+        string[] macs = {};
         try {
-            var status = yield connection.send (Webos.Commands.NETWORK_STATUS);
             var info = yield connection.send (Webos.Commands.NETWORK_INFO);
-            var wired = status.has_member ("wired")
-                && status.get_object_member ("wired").get_string_member_with_default ("state", "") == "connected";
-            var member = wired ? "wiredInfo" : "wifiInfo";
-            if (!info.has_member (member)) {
-                return;
-            }
-            var mac = info.get_object_member (member).get_string_member_with_default ("macAddress", "");
-            if (Webos.Wol.is_mac (mac) && host == app_settings.get_string ("tv-host")) {
-                app_settings.set_string ("tv-mac", mac.up ());
+            // The TV does not say which card it uses, so keep both.
+            foreach (var card in new string[] { "wiredInfo", "wifiInfo" }) {
+                if (info.has_member (card)) {
+                    macs += info.get_object_member (card).get_string_member_with_default ("macAddress", "");
+                }
             }
         } catch (GLib.Error e) {
             GLib.debug ("mando: TV MAC lookup failed: %s\n", e.message);
         }
+
+        if (!save_macs (host, macs)) {
+            // Some TVs refuse that request, but announce the address on the network.
+            macs = {};
+            try {
+                foreach (var tv in yield Webos.Discovery.search (null, Webos.Discovery.DIAL_TARGET)) {
+                    if (tv.host == host) {
+                        macs += tv.mac;
+                    }
+                }
+            } catch (GLib.Error e) {
+                GLib.debug ("mando: TV MAC search failed: %s\n", e.message);
+            }
+            save_macs (host, macs);
+        }
+    }
+
+    private bool save_macs (string host, string[] macs) {
+        string[] valid = {};
+        foreach (var mac in macs) {
+            if (Webos.Wol.is_mac (mac)) {
+                valid += mac.up ();
+            }
+        }
+        if (valid.length == 0) {
+            return false;
+        }
+        // The user may have changed the TV or typed an address meanwhile.
+        if (host == app_settings.get_string ("tv-host") && !Webos.Wol.is_mac (app_settings.get_string ("tv-mac"))) {
+            app_settings.set_string ("tv-mac", valid[0]);
+            app_settings.set_string ("tv-wifi-mac", valid.length > 1 ? valid[1] : "");
+        }
+        return true;
+    }
+
+    private void send_wake (string host) {
+        Webos.Wol.send (app_settings.get_string ("tv-mac"), host);
+        Webos.Wol.send (app_settings.get_string ("tv-wifi-mac"), host);
     }
 
     private string tv_label () {
@@ -686,7 +724,7 @@ public class AppWindow : Adw.ApplicationWindow {
             return;
         }
 
-        Webos.Wol.send (mac, connection.host != "" ? connection.host : app_settings.get_string ("tv-host"));
+        send_wake (app_settings.get_string ("tv-host"));
         update_ui_state (UiState.DISCONNECTED, _ ("Turning the TV on…"));
 
         attempt.cancel ();

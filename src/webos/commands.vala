@@ -18,7 +18,6 @@ namespace Webos {
         public const string MEDIA_FAST_FORWARD = "ssap://media.controls/fastForward";
 
         public const string POWER_STATE = "ssap://com.webos.service.tvpower/power/getPowerState";
-        public const string NETWORK_STATUS = "ssap://com.webos.service.connectionmanager/getStatus";
         public const string NETWORK_INFO = "ssap://com.webos.service.connectionmanager/getinfo";
 
         public const string POWER_OFF = "ssap://system/turnOff";

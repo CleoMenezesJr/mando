@@ -11,6 +11,11 @@
       <summary>TV MAC address</summary>
       <description>MAC address used to wake the TV with Wake-on-LAN.</description>
     </key>
+    <key name="tv-wifi-mac" type="s">
+      <default>''</default>
+      <summary>TV Wi-Fi MAC address</summary>
+      <description>Second address to wake, for TVs with both a wired and a Wi-Fi card.</description>
+    </key>
     <key name="tv-name" type="s">
       <default>''</default>
       <summary>TV name</summary>
