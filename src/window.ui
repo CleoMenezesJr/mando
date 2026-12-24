@@ -563,7 +563,7 @@
                                 <child>
                                   <object class="AdwPreferencesGroup">
                                     <property name="title" translatable="yes">Send Text</property>
-                                    <property name="description" translatable="yes">Open a text field on the TV first, then type below and press Enter.</property>
+                                    <property name="description" translatable="yes">Open a text field on the TV first, then type below and press Enter. Apps with their own on-screen keyboard, such as YouTube, do not receive this text.</property>
                                     <child>
                                       <object class="AdwEntryRow" id="text_entry">
                                         <property name="title" translatable="yes">Text to send</property>

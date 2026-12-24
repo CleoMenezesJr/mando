@@ -387,9 +387,13 @@ msgid "Send Text"
 msgstr "Enviar texto"
 
 #: src/window.ui:560
-msgid "Open a text field on the TV first, then type below and press Enter."
+msgid ""
+"Open a text field on the TV first, then type below and press Enter. Apps with "
+"their own on-screen keyboard, such as YouTube, do not receive this text."
 msgstr ""
-"Primero abre un campo de texto en la TV, luego escribe abajo y pulsa Intro."
+"Primero abre un campo de texto en la TV, luego escribe abajo y pulsa Intro. "
+"Las aplicaciones con teclado propio en pantalla, como YouTube, no reciben este "
+"texto."
 
 #: src/window.ui:563
 msgid "Text to send"
