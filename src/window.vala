@@ -502,6 +502,30 @@ public class AppWindow : Adw.ApplicationWindow {
         load_inputs ();
         request_pointer ();
         find_tv_name.begin (connection.host);
+        find_tv_mac.begin (connection.host);
+    }
+
+    // Android hides the ARP table, so ask the TV for the address that wakes it.
+    private async void find_tv_mac (string host) {
+        if (Webos.Wol.is_mac (app_settings.get_string ("tv-mac"))) {
+            return;
+        }
+        try {
+            var status = yield connection.send (Webos.Commands.NETWORK_STATUS);
+            var info = yield connection.send (Webos.Commands.NETWORK_INFO);
+            var wired = status.has_member ("wired")
+                && status.get_object_member ("wired").get_string_member_with_default ("state", "") == "connected";
+            var member = wired ? "wiredInfo" : "wifiInfo";
+            if (!info.has_member (member)) {
+                return;
+            }
+            var mac = info.get_object_member (member).get_string_member_with_default ("macAddress", "");
+            if (Webos.Wol.is_mac (mac) && host == app_settings.get_string ("tv-host")) {
+                app_settings.set_string ("tv-mac", mac.up ());
+            }
+        } catch (GLib.Error e) {
+            GLib.debug ("mando: TV MAC lookup failed: %s\n", e.message);
+        }
     }
 
     private string tv_label () {
@@ -655,8 +679,10 @@ public class AppWindow : Adw.ApplicationWindow {
     private void wake_tv () {
         var mac = app_settings.get_string ("tv-mac");
         if (mac == "") {
-            show_toast (_ ("Enter the TV's MAC address to turn it on from here"));
-            open_setup (true);
+            update_ui_state (
+                UiState.DISCONNECTED,
+                _ ("To turn the TV on from here, connect once while it is on, or add its MAC address in Settings.")
+            );
             return;
         }
 

@@ -515,8 +515,12 @@ msgid "Pairing removed. Set up your TV again."
 msgstr "Pareamento removido. Configure sua TV novamente."
 
 #: src/window.vala:636
-msgid "Enter the TV's MAC address to turn it on from here"
-msgstr "Digite o endereço MAC da TV para ligá-la por aqui"
+msgid ""
+"To turn the TV on from here, connect once while it is on, or add its MAC "
+"address in Settings."
+msgstr ""
+"Para ligar a TV por aqui, conecte-se uma vez com ela ligada ou adicione o "
+"endereço MAC em Configurações."
 
 #: src/window.vala:642
 msgid "Turning the TV on…"
