@@ -99,6 +99,8 @@ public class AppWindow : Adw.ApplicationWindow {
     private GLib.Cancellable attempt = new GLib.Cancellable ();
     private bool expect_disconnect = false;
     private bool muted = false;
+    private int64 volume = -1;
+    private Adw.Toast volume_toast = new Adw.Toast ("") { timeout = 2 };
     private bool touchpad_dragged = false;
     private int touchpad_last_x = 0;
     private int touchpad_last_y = 0;
@@ -497,6 +499,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void on_registered () {
         update_ui_state (UiState.CONNECTED, "");
+        volume = -1;
         connection.subscribe (Webos.Commands.GET_VOLUME);
         connection.subscribe (Webos.Commands.FOREGROUND_APP);
         connection.subscribe (Webos.Commands.POWER_STATE);
@@ -596,9 +599,12 @@ public class AppWindow : Adw.ApplicationWindow {
         if (uri == Webos.Commands.GET_VOLUME) {
             // Newer webOS versions nest the values and rename "muted".
             if (payload.has_member ("volumeStatus")) {
-                muted = payload.get_object_member ("volumeStatus").get_boolean_member_with_default ("muteStatus", muted);
+                var status = payload.get_object_member ("volumeStatus");
+                muted = status.get_boolean_member_with_default ("muteStatus", muted);
+                show_volume (status.get_int_member_with_default ("volume", volume));
             } else {
                 muted = payload.get_boolean_member_with_default ("muted", muted);
+                show_volume (payload.get_int_member_with_default ("volume", volume));
             }
             update_mute_icon ();
         } else if (uri == Webos.Commands.FOREGROUND_APP) {
@@ -1097,6 +1103,15 @@ public class AppWindow : Adw.ApplicationWindow {
             mute_button.remove_css_class ("suggested-action");
             mute_button.tooltip_text = _ ("Mute");
         }
+    }
+
+    private void show_volume (int64 level) {
+        // The first level only says where the TV was.
+        if (volume >= 0 && level != volume) {
+            volume_toast.title = _ ("Volume %d").printf ((int) level);
+            toast_overlay.add_toast (volume_toast);
+        }
+        volume = level;
     }
 
     private void show_toast (string message) {

@@ -578,3 +578,8 @@ msgstr "Reintentar"
 #: src/window.vala:1000
 msgid "Unmute"
 msgstr "Activar sonido"
+
+#: src/window.vala
+#, c-format
+msgid "Volume %d"
+msgstr "Volumen %d"
