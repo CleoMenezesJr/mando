@@ -47,7 +47,8 @@ namespace Webos {
             ws = conn;
             // A TV that loses power never closes the connection.
             ws.keepalive_interval = 10;
-            ws.keepalive_pong_timeout = 5;
+            // By name, because the valac that builds the APK does not know this property.
+            ws.set ("keepalive-pong-timeout", 5);
             ws.message.connect (on_message);
             ws.closed.connect (() => { cleanup (_ ("Connection closed")); });
             ws.error.connect ((e) => { cleanup (e.message); });
