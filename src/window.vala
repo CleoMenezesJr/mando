@@ -397,7 +397,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
     public void connect_to_tv (string host, string mac = "", string name = "") {
         var busy = ui_state == UiState.CONNECTING || ui_state == UiState.PAIRING;
-        if (busy && host == app_settings.get_string ("tv-host")) {
+        var same_mac = mac == "" || mac == app_settings.get_string ("tv-mac");
+        if (busy && same_mac && host == app_settings.get_string ("tv-host")) {
             return;
         }
 
