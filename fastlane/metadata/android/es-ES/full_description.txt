@@ -1,4 +1,4 @@
-Controla tu TV LG webOS. Mando se comunica con la TV por la red local, así que no necesitas cuenta de LG ni servicios en la nube. No recopila datos.
+Mando es una app para GNOME y Android que controla tu TV LG webOS. Se comunica con la TV por la red local, así que no necesitas cuenta de LG ni servicios en la nube. No recopila datos.
 
 Con Mando puedes:
 

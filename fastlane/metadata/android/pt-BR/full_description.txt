@@ -1,4 +1,4 @@
-Controle sua TV LG webOS. O Mando fala com a TV pela rede local, então você não precisa de conta LG nem de serviço na nuvem. Ele não coleta dados.
+O Mando é um app para GNOME e Android que controla sua TV LG webOS. Ele fala com a TV pela rede local, então você não precisa de conta LG nem de serviço na nuvem. Ele não coleta dados.
 
 Com o Mando você pode:
 

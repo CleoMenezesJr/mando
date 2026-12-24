@@ -37,13 +37,13 @@ msgstr "Controle para TVs LG webOS"
 
 #: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:12
 msgid ""
-"Control your LG webOS TV from your computer or phone. Mando talks to the TV "
-"over your local network, so you need no LG account and no cloud service. It "
-"collects no data."
+"Mando is an app for GNOME and Android that controls your LG webOS TV. It "
+"talks to the TV over your local network, so you need no LG account and no "
+"cloud service. It collects no data."
 msgstr ""
-"Controle sua TV LG webOS pelo computador ou celular. O Mando fala com a TV "
-"pela rede local, então você não precisa de conta LG nem de serviço na nuvem. "
-"Ele não coleta dados."
+"O Mando é um app para GNOME e Android que controla sua TV LG webOS. Ele "
+"fala com a TV pela rede local, então você não precisa de conta LG nem de "
+"serviço na nuvem. Ele não coleta dados."
 
 #: data/io.github.cleomenezesjr.Mando.metainfo.xml.in:13
 msgid "With Mando you can:"

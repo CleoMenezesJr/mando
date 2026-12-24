@@ -1,6 +1,6 @@
 # Mando
 
-Control your LG webOS TV from your Linux computer or Android phone. Mando
+Mando is an app for GNOME and Android that controls your LG webOS TV. It
 talks to the TV over your local network, so you need no LG account and no cloud
 service. It collects no data.
 

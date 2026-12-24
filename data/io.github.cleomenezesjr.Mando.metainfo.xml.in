@@ -9,7 +9,7 @@
     <name translate="no">Cleo Menezes Jr.</name>
   </developer>
   <description>
-    <p>Control your LG webOS TV from your computer or phone. Mando talks to the TV over your local network, so you need no LG account and no cloud service. It collects no data.</p>
+    <p>Mando is an app for GNOME and Android that controls your LG webOS TV. It talks to the TV over your local network, so you need no LG account and no cloud service. It collects no data.</p>
     <p>With Mando you can:</p>
     <ul>
       <li>Find TVs on your network and pair once</li>
