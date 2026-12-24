@@ -104,10 +104,6 @@ msgstr ""
 msgid "Initial release."
 msgstr "Primera versión."
 
-#: src/keypad-dialog.vala:5
-msgid "Numbers & Colors"
-msgstr "Números y colores"
-
 #: src/keypad-dialog.vala:23
 msgid "Dash"
 msgstr "Guion"
@@ -116,19 +112,19 @@ msgstr "Guion"
 msgid "Asterisk"
 msgstr "Asterisco"
 
-#: src/keypad-dialog.vala:29 src/window.ui:419
+#: src/window.ui:419
 msgid "Red button"
 msgstr "Botón rojo"
 
-#: src/keypad-dialog.vala:30 src/window.ui:428
+#: src/window.ui:428
 msgid "Green button"
 msgstr "Botón verde"
 
-#: src/keypad-dialog.vala:31 src/window.ui:437
+#: src/window.ui:437
 msgid "Yellow button"
 msgstr "Botón amarillo"
 
-#: src/keypad-dialog.vala:32 src/window.ui:446
+#: src/window.ui:446
 msgid "Blue button"
 msgstr "Botón azul"
 
@@ -351,8 +347,8 @@ msgid "Fast forward"
 msgstr "Avanzar"
 
 #: src/window.ui:458
-msgid "Number and color keys"
-msgstr "Teclas numéricas y de colores"
+msgid "Number keys"
+msgstr "Teclas numéricas"
 
 #: src/window.ui:462
 msgid "Numbers"

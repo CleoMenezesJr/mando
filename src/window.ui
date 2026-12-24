@@ -459,7 +459,7 @@
                                         <child>
                                           <object class="GtkButton" id="numbers_button">
                                             <property name="halign">center</property>
-                                            <property name="tooltip-text" translatable="yes">Number and color keys</property>
+                                            <property name="tooltip-text" translatable="yes">Number keys</property>
                                             <property name="child">
                                               <object class="AdwButtonContent">
                                                 <property name="icon-name">input-dialpad-symbolic</property>
