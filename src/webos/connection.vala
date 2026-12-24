@@ -45,6 +45,9 @@ namespace Webos {
             client_key = key;
             register_emitted_pairing = false;
             ws = conn;
+            // A TV that loses power never closes the connection.
+            ws.keepalive_interval = 10;
+            ws.keepalive_pong_timeout = 5;
             ws.message.connect (on_message);
             ws.closed.connect (() => { cleanup (_ ("Connection closed")); });
             ws.error.connect ((e) => { cleanup (e.message); });
