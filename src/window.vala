@@ -109,6 +109,9 @@ public class AppWindow : Adw.ApplicationWindow {
     private int touchpad_last_y = 0;
     private double scroll_x = 0;
     private double scroll_y = 0;
+    private Gtk.GestureZoom two_fingers;
+    private double fingers_x = 0;
+    private double fingers_y = 0;
 
     private HashTable<string, string> app_titles;
     private GenericArray<TvInput> inputs = new GenericArray<TvInput> ();
@@ -299,10 +302,19 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void setup_touchpad () {
         var drag = new Gtk.GestureDrag ();
+        // Without this it rejects the second finger, also for the gesture grouped with it.
+        drag.exclusive = true;
         drag.drag_begin.connect (on_touchpad_drag_begin);
         drag.drag_update.connect (on_touchpad_drag_update);
         drag.drag_end.connect (on_touchpad_drag_end);
         touchpad_area.add_controller (drag);
+
+        // The only GTK gesture that takes two fingers and follows the point between them.
+        two_fingers = new Gtk.GestureZoom ();
+        two_fingers.begin.connect (on_two_fingers_begin);
+        two_fingers.update.connect (on_two_fingers_update);
+        touchpad_area.add_controller (two_fingers);
+        two_fingers.group (drag);
 
         var scroll = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.BOTH_AXES);
         scroll.scroll.connect (on_touchpad_scroll);
@@ -335,7 +347,11 @@ public class AppWindow : Adw.ApplicationWindow {
         if (Gtk.drag_check_threshold (touchpad_area, 0, 0, (int) x, (int) y)) {
             touchpad_dragged = true;
         }
-        if (pointer != null && pointer.is_ready) {
+        if (two_fingers.is_recognized ()) {
+            // Go on from here when only one finger is left.
+            touchpad_last_x = (int) x;
+            touchpad_last_y = (int) y;
+        } else if (pointer != null && pointer.is_ready) {
             int dx = (int) x - touchpad_last_x;
             int dy = (int) y - touchpad_last_y;
             if (dx != 0 || dy != 0) {
@@ -355,9 +371,32 @@ public class AppWindow : Adw.ApplicationWindow {
     private bool on_touchpad_scroll (Gtk.EventControllerScroll controller, double dx, double dy) {
         // GTK scrolls down with positive dy, the TV with negative.
         var step = controller.get_unit () == Gdk.ScrollUnit.WHEEL ? 10 : 1;
+        scroll_tv (dx * step, -dy * step);
+        return true;
+    }
+
+    private void on_two_fingers_begin (Gtk.Gesture gesture, Gdk.EventSequence? sequence) {
+        gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+        // Lifting the fingers must not click.
+        touchpad_dragged = true;
+        gesture.get_bounding_box_center (out fingers_x, out fingers_y);
+    }
+
+    private void on_two_fingers_update (Gtk.Gesture gesture, Gdk.EventSequence? sequence) {
+        double x, y;
+        if (!gesture.get_bounding_box_center (out x, out y)) {
+            return;
+        }
+        // The page follows the fingers, as on a phone.
+        scroll_tv (fingers_x - x, y - fingers_y);
+        fingers_x = x;
+        fingers_y = y;
+    }
+
+    private void scroll_tv (double dx, double dy) {
         // The TV takes whole steps, so keep the rest for the next event.
-        scroll_x += dx * step;
-        scroll_y -= dy * step;
+        scroll_x += dx;
+        scroll_y += dy;
         var whole_x = (int) scroll_x;
         var whole_y = (int) scroll_y;
         if (whole_x != 0 || whole_y != 0) {
@@ -365,7 +404,6 @@ public class AppWindow : Adw.ApplicationWindow {
             scroll_x -= whole_x;
             scroll_y -= whole_y;
         }
-        return true;
     }
 
     private void wire_actions () {
