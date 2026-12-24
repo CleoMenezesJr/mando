@@ -641,7 +641,13 @@ public class AppWindow : Adw.ApplicationWindow {
         Webos.Wol.send (mac, connection.host != "" ? connection.host : app_settings.get_string ("tv-host"));
         update_ui_state (UiState.DISCONNECTED, _ ("Turning the TV on…"));
 
+        attempt.cancel ();
+        attempt = new GLib.Cancellable ();
+        var cancellable = attempt;
         GLib.Timeout.add_seconds (12, () => {
+            if (cancellable.is_cancelled ()) {
+                return Source.REMOVE;
+            }
             if (ui_state == UiState.DISCONNECTED || ui_state == UiState.TV_OFF) {
                 connect_to_tv (app_settings.get_string ("tv-host"));
             }
