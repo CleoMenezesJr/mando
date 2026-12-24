@@ -387,7 +387,8 @@ public class AppWindow : Adw.ApplicationWindow {
                 if (visible_dialog != null || !back_button.get_mapped ()) {
                     return false;
                 }
-                button.activate ();
+                // activate () waits 250 ms and drops the keys pressed meanwhile.
+                button.clicked ();
                 return true;
             })
         );
