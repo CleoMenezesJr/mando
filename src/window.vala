@@ -771,9 +771,9 @@ public class AppWindow : Adw.ApplicationWindow {
                         continue;
                     }
                     var title = item.get_string_member_with_default ("title", id);
-                    var icon = item.get_string_member_with_default ("icon", "");
+                    var icon = item.get_string_member_with_default ("largeIcon", "");
                     if (icon == "") {
-                        icon = item.get_string_member_with_default ("largeIcon", "");
+                        icon = item.get_string_member_with_default ("icon", "");
                     }
                     app_titles[id] = title;
                     model.append (new Webos.AppInfo (id, title, icon));
