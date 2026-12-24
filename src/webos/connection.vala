@@ -261,10 +261,8 @@ namespace Webos {
                             obj.get_string_member_with_default ("error", _ ("Pairing failed"))
                         );
                     } else {
-                        complete_pending_error (
-                            id,
-                            obj.get_string_member_with_default ("error", _ ("TV error"))
-                        );
+                        var reason = obj.get_string_member_with_default ("error", _ ("TV error"));
+                        complete_pending (id, null, new GLib.IOError.FAILED ("%s", reason));
                     }
                     break;
 
@@ -328,15 +326,7 @@ namespace Webos {
 
             p.timeout_id = GLib.Timeout.add_seconds (12, () => {
                 p.timeout_id = 0;
-                if (pending.get (id) == null) {
-                    return Source.REMOVE;
-                }
-                pending.remove (id);
-                uri_by_id.remove (id);
-                p.error = new GLib.IOError.TIMED_OUT (_ ("Request timed out"));
-                if (p.callback != null) {
-                    p.callback ();
-                }
+                complete_pending (id, null, new GLib.IOError.TIMED_OUT (_ ("Request timed out")));
                 return Source.REMOVE;
             });
 
@@ -388,7 +378,7 @@ namespace Webos {
             return Json.to_string (node, false);
         }
 
-        private void complete_pending (string id, Json.Object? payload) {
+        private void complete_pending (string id, Json.Object? payload, GLib.Error? error = null) {
             var p = pending.get (id);
             if (p == null) {
                 return;
@@ -400,23 +390,7 @@ namespace Webos {
                 p.timeout_id = 0;
             }
             p.result = payload ?? new Json.Object ();
-            if (p.callback != null) {
-                p.callback ();
-            }
-        }
-
-        private void complete_pending_error (string id, string message) {
-            var p = pending.get (id);
-            if (p == null) {
-                return;
-            }
-            pending.remove (id);
-            uri_by_id.remove (id);
-            if (p.timeout_id != 0) {
-                Source.remove (p.timeout_id);
-                p.timeout_id = 0;
-            }
-            p.error = new GLib.IOError.FAILED (message);
+            p.error = error;
             if (p.callback != null) {
                 p.callback ();
             }
