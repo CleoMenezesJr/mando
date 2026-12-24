@@ -128,7 +128,8 @@ namespace Webos {
 
         public static bool is_mac (string value) {
             var clean = value.replace (":", "").replace ("-", "");
-            if (clean.length != 12) {
+            // The ARP table lists hosts that did not answer with a MAC of zeros.
+            if (clean.length != 12 || clean == "000000000000") {
                 return false;
             }
             foreach (var c in clean.to_utf8 ()) {

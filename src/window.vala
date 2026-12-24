@@ -408,7 +408,7 @@ public class AppWindow : Adw.ApplicationWindow {
         current_app_id = "";
 
         var effective_mac = mac;
-        if (effective_mac == "") {
+        if (!Webos.Wol.is_mac (effective_mac)) {
             var found = Webos.Wol.lookup_mac (host);
             if (found != null) {
                 effective_mac = found;
