@@ -102,6 +102,8 @@ public class AppWindow : Adw.ApplicationWindow {
     private bool touchpad_dragged = false;
     private int touchpad_last_x = 0;
     private int touchpad_last_y = 0;
+    private double scroll_x = 0;
+    private double scroll_y = 0;
 
     private HashTable<string, string> app_titles;
     private GenericArray<TvInput> inputs = new GenericArray<TvInput> ();
@@ -344,7 +346,16 @@ public class AppWindow : Adw.ApplicationWindow {
     private bool on_touchpad_scroll (Gtk.EventControllerScroll controller, double dx, double dy) {
         // GTK scrolls down with positive dy, the TV with negative.
         var step = controller.get_unit () == Gdk.ScrollUnit.WHEEL ? 10 : 1;
-        pointer?.scroll ((int) (dx * step), (int) (-dy * step));
+        // The TV takes whole steps, so keep the rest for the next event.
+        scroll_x += dx * step;
+        scroll_y -= dy * step;
+        var whole_x = (int) scroll_x;
+        var whole_y = (int) scroll_y;
+        if (whole_x != 0 || whole_y != 0) {
+            pointer?.scroll (whole_x, whole_y);
+            scroll_x -= whole_x;
+            scroll_y -= whole_y;
+        }
         return true;
     }
 
