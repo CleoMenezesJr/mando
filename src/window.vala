@@ -317,6 +317,7 @@ public class AppWindow : Adw.ApplicationWindow {
         // drag_update reports offsets from this point, not positions.
         touchpad_last_x = 0;
         touchpad_last_y = 0;
+        pointer_ready ();
     }
 
     private void on_touchpad_drag_update (Gtk.GestureDrag gesture, double x, double y) {
@@ -544,12 +545,18 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private void send_pointer_button (string key) {
-        if (pointer != null && pointer.is_ready) {
+        if (pointer_ready ()) {
             pointer.button (key);
-        } else {
-            show_toast (_ ("Reconnecting to the TV cursor. Try again in a second."));
-            request_pointer ();
         }
+    }
+
+    private bool pointer_ready () {
+        if (pointer != null && pointer.is_ready) {
+            return true;
+        }
+        show_toast (_ ("Reconnecting to the TV cursor. Try again in a second."));
+        request_pointer ();
+        return false;
     }
 
     private void send_text_from_entry () {
