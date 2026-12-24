@@ -424,10 +424,6 @@ msgstr "Conectando…"
 msgid "Accept the pairing request on the TV."
 msgstr "Aceite o pedido de pareamento na TV."
 
-#: src/window.vala:204
-msgid "The TV is off. Press the power button to wake it."
-msgstr "A TV está desligada. Pressione o botão de ligar para acordá-la."
-
 #: src/window.vala:209 src/window.vala:211
 #, c-format
 msgid "Disconnected: %s"
@@ -439,8 +435,8 @@ msgid "Connecting to %s…"
 msgstr "Conectando a %s…"
 
 #: src/window.vala:448
-msgid "The TV looks off. Turning it on…"
-msgstr "A TV parece desligada. Ligando…"
+msgid "The TV looks off."
+msgstr "A TV parece desligada."
 
 #: src/window.vala
 #, c-format
@@ -518,10 +514,6 @@ msgstr ""
 "Para ligar a TV por aqui, conecte-se uma vez com ela ligada ou adicione o "
 "endereço MAC em Configurações."
 
-#: src/window.vala:642
-msgid "Turning the TV on…"
-msgstr "Ligando a TV…"
-
 #: src/window.vala:766
 msgid "Inputs"
 msgstr "Entradas"
@@ -542,10 +534,6 @@ msgstr "Configurações"
 #: src/window.vala:939
 msgid "Power off"
 msgstr "Desligar"
-
-#: src/window.vala:945
-msgid "Connecting"
-msgstr "Conectando"
 
 #: src/window.vala:958
 msgid "Confirm Pairing"
@@ -583,3 +571,16 @@ msgstr "Ativar som"
 #, c-format
 msgid "Volume %d"
 msgstr "Volume %d"
+
+#: src/window.vala
+#, c-format
+msgid "Could not turn off the TV: %s"
+msgstr "Não foi possível desligar a TV: %s"
+
+#: src/window.vala
+msgid "Turning On…"
+msgstr "Ligando…"
+
+#: src/window.vala
+msgid "Turning Off…"
+msgstr "Desligando…"

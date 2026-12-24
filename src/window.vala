@@ -83,6 +83,7 @@ public class AppWindow : Adw.ApplicationWindow {
         public string css_class;
     }
 
+    private const uint WAKE_SECONDS = 45;
     private const string NARROW = "max-width: 450sp";
     private const KeySize[] KEY_SIZES = {
         { "min-width: 380sp and min-height: 738sp", "large-keys" },
@@ -98,6 +99,8 @@ public class AppWindow : Adw.ApplicationWindow {
     private UiState ui_state = UiState.DISCONNECTED;
     private GLib.Cancellable attempt = new GLib.Cancellable ();
     private bool expect_disconnect = false;
+    private bool waking = false;
+    private bool apps_may_be_late = false;
     private bool muted = false;
     private int64 volume = -1;
     private Adw.Toast volume_toast = new Adw.Toast ("") { timeout = 2 };
@@ -203,7 +206,11 @@ public class AppWindow : Adw.ApplicationWindow {
             pointer = null;
             if (expect_disconnect || ui_state == UiState.TV_OFF) {
                 expect_disconnect = false;
-                update_ui_state (UiState.DISCONNECTED, _ ("The TV is off. Press the power button to wake it."));
+                update_ui_state (UiState.TV_OFF, "");
+                return;
+            } else if (waking && ui_state == UiState.CONNECTING) {
+                connect_later (connection.host, 1, 0);
+                return;
             } else if (ui_state == UiState.CONNECTED) {
                 reconnect ();
                 return;
@@ -421,6 +428,7 @@ public class AppWindow : Adw.ApplicationWindow {
         connection.disconnect_ws ();
         pointer = null;
         expect_disconnect = false;
+        waking = false;
         current_app_id = "";
 
         var effective_mac = mac;
@@ -461,16 +469,15 @@ public class AppWindow : Adw.ApplicationWindow {
                 }
                 GLib.debug ("mando: connect failed: %s\n", e.message);
                 if (mac != "") {
-                    send_wake (host);
-                    update_ui_state (UiState.CONNECTING, _ ("The TV looks off. Turning it on…"));
-                    connect_later (host, 10, 0);
+                    wake (host, _ ("The TV looks off."));
+                } else if (waking) {
+                    connect_later (host, 1, 0);
                 } else if (retries > 0) {
                     connect_later (host, 3, retries - 1);
                 } else {
-                    // A TV that is off and one on another network look the same from here.
                     var silent = e is GLib.IOError.TIMED_OUT || e is GLib.IOError.HOST_UNREACHABLE;
                     var message = silent
-                        ? _ ("%s does not answer. It may be off or on another network.").printf (tv_label ())
+                        ? no_answer_message ()
                         : _ ("Could not reach %s: %s").printf (tv_label (), e.message);
                     update_ui_state (UiState.DISCONNECTED, message);
                     setup_dialog?.set_status (message);
@@ -483,16 +490,25 @@ public class AppWindow : Adw.ApplicationWindow {
         var cancellable = attempt;
         GLib.Timeout.add_seconds (seconds, () => {
             if (!cancellable.is_cancelled ()) {
+                if (waking) {
+                    send_wake (host);
+                }
                 do_websocket_connect (host, "", retries);
             }
             return Source.REMOVE;
         });
     }
 
+    // A TV that is off and one on another network look the same from here.
+    private string no_answer_message () {
+        return _ ("%s does not answer. It may be off or on another network.").printf (tv_label ());
+    }
+
     // Does not wake the TV: someone may have just turned it off.
     private void reconnect () {
         attempt.cancel ();
         attempt = new GLib.Cancellable ();
+        waking = false;
         update_ui_state (UiState.CONNECTING, _ ("Connection lost. Reconnecting…"));
         connect_later (connection.host, 1, 4);
     }
@@ -504,6 +520,7 @@ public class AppWindow : Adw.ApplicationWindow {
         connection.subscribe (Webos.Commands.FOREGROUND_APP);
         connection.subscribe (Webos.Commands.POWER_STATE);
 
+        apps_may_be_late = waking;
         load_apps ();
         load_inputs ();
         request_pointer ();
@@ -612,18 +629,33 @@ public class AppWindow : Adw.ApplicationWindow {
             rebuild_input_popover ();
             update_input_button ();
         } else if (uri == Webos.Commands.POWER_STATE) {
-            on_power_state (payload.get_string_member_with_default ("state", ""));
+            on_power_state (
+                payload.get_string_member_with_default ("state", ""),
+                payload.get_string_member_with_default ("processing", "")
+            );
         }
     }
 
     // In standby the TV still accepts connections, so being connected does not mean it is on.
-    private void on_power_state (string state) {
-        GLib.debug ("mando: power state: %s\n", state);
-        if (state == "Active Standby" || state == "Suspend" || state == "Power Off") {
-            update_ui_state (UiState.TV_OFF, "");
-        } else if (state != "" && ui_state != UiState.CONNECTED) {
+    private void on_power_state (string state, string processing) {
+        GLib.debug ("mando: power state: %s (%s)\n", state, processing);
+        // While it turns off, the TV is still "Active" and "processing" says what comes next.
+        var off = false;
+        foreach (var name in new string[] { "Active Standby", "Suspend", "Power Off" }) {
+            off = off || state == name || processing.contains (name);
+        }
+        if (off) {
             expect_disconnect = false;
-            update_ui_state (UiState.CONNECTED, "");
+            if (waking) {
+                update_ui_state (UiState.CONNECTING, tv_label ());
+            } else {
+                update_ui_state (UiState.TV_OFF, "");
+            }
+        } else if (state != "" && !expect_disconnect) {
+            waking = false;
+            if (ui_state != UiState.CONNECTED) {
+                update_ui_state (UiState.CONNECTED, "");
+            }
         }
     }
 
@@ -693,7 +725,20 @@ public class AppWindow : Adw.ApplicationWindow {
     private async void turn_off_tv () {
         if (yield confirm (_ ("Turn off the TV?"), null, _ ("Turn Off"))) {
             expect_disconnect = true;
-            connection.send_forget (Webos.Commands.POWER_OFF, new Json.Object ());
+            waking = false;
+            update_ui_state (UiState.CONNECTING, tv_label ());
+            try {
+                yield connection.send (Webos.Commands.POWER_OFF);
+            } catch (GLib.IOError.FAILED e) {
+                expect_disconnect = false;
+                update_ui_state (UiState.CONNECTED, "");
+                show_toast (_ ("Could not turn off the TV: %s").printf (e.message));
+                return;
+            } catch (GLib.Error e) {
+                GLib.debug ("mando: no answer to power off: %s\n", e.message);
+            }
+            // The TV takes a while to close the connection.
+            update_ui_state (UiState.TV_OFF, "");
         }
     }
 
@@ -715,6 +760,7 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void close_connection (string message) {
         attempt.cancel ();
+        waking = false;
         connection.disconnect_ws ();
         pointer = null;
         update_ui_state (UiState.DISCONNECTED, message);
@@ -730,18 +776,28 @@ public class AppWindow : Adw.ApplicationWindow {
             return;
         }
 
-        send_wake (app_settings.get_string ("tv-host"));
-        update_ui_state (UiState.DISCONNECTED, _ ("Turning the TV on…"));
+        wake (app_settings.get_string ("tv-host"), tv_label ());
+    }
 
+    // Tries to connect until the TV answers, because each model takes its own time to start.
+    private void wake (string host, string message) {
         attempt.cancel ();
         attempt = new GLib.Cancellable ();
+        connection.disconnect_ws ();
+        expect_disconnect = false;
+        waking = true;
+        update_ui_state (UiState.CONNECTING, message);
+        send_wake (host);
+        connect_later (host, 1, 0);
+
         var cancellable = attempt;
-        GLib.Timeout.add_seconds (12, () => {
-            if (cancellable.is_cancelled ()) {
+        GLib.Timeout.add_seconds (WAKE_SECONDS, () => {
+            if (cancellable.is_cancelled () || !waking) {
                 return Source.REMOVE;
             }
-            if (ui_state == UiState.DISCONNECTED || ui_state == UiState.TV_OFF) {
-                connect_to_tv (app_settings.get_string ("tv-host"));
+            waking = false;
+            if (ui_state == UiState.CONNECTING) {
+                close_connection (no_answer_message ());
             }
             return Source.REMOVE;
         });
@@ -761,7 +817,7 @@ public class AppWindow : Adw.ApplicationWindow {
                 var json = Json.to_string (node, false);
                 GLib.debug ("mando: listApps: %s\n", json.length > 400 ? json.substring (0, 400) : json);
                 if (!payload.has_member ("launchPoints")) {
-                    apps_stack.visible_child_name = "empty";
+                    show_no_apps ();
                     return;
                 }
                 var launch_points = payload.get_array_member ("launchPoints");
@@ -786,13 +842,31 @@ public class AppWindow : Adw.ApplicationWindow {
                 }
 
                 app_flowbox.bind_model (model, make_app_tile);
-                apps_stack.visible_child_name = model.n_items > 0 ? "apps" : "empty";
+                if (model.n_items > 0) {
+                    apps_stack.visible_child_name = "apps";
+                } else {
+                    show_no_apps ();
+                }
                 rebuild_input_popover ();
                 update_input_button ();
             } catch (GLib.Error e) {
                 GLib.debug ("mando: listApps failed: %s\n", e.message);
-                apps_stack.visible_child_name = "empty";
+                show_no_apps ();
             }
+        });
+    }
+
+    // A TV that is starting accepts connections before it can list its apps, so ask once more.
+    private void show_no_apps () {
+        if (!apps_may_be_late) {
+            apps_stack.visible_child_name = "empty";
+            return;
+        }
+        apps_may_be_late = false;
+        GLib.Timeout.add_seconds (5, () => {
+            load_apps ();
+            load_inputs ();
+            return Source.REMOVE;
         });
     }
 
@@ -1025,6 +1099,8 @@ public class AppWindow : Adw.ApplicationWindow {
 
     private void update_ui_state (UiState state, string message) {
         ui_state = state;
+        // The page of a TV that is off has its own button.
+        power_button.visible = state != UiState.TV_OFF;
         var has_tv = app_settings.get_string ("tv-host") != "";
         ((GLib.SimpleAction) lookup_action ("reconnect")).set_enabled (has_tv);
         ((GLib.SimpleAction) lookup_action ("forget")).set_enabled (has_tv);
@@ -1041,13 +1117,19 @@ public class AppWindow : Adw.ApplicationWindow {
             case UiState.CONNECTING:
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-symbolic";
-                status_page.title = _ ("Connecting");
+                var busy = _ ("Connecting…");
+                if (waking) {
+                    busy = _ ("Turning On…");
+                } else if (expect_disconnect) {
+                    busy = _ ("Turning Off…");
+                }
+                status_page.title = busy;
                 status_page.description = GLib.Markup.escape_text (message);
                 status_busy_box.visible = true;
-                status_spinner_label.label = _ ("Connecting…");
+                status_spinner_label.label = busy;
                 status_page_button.visible = false;
                 status_content.icon_name = "network-wireless-symbolic";
-                status_content.label = _ ("Connecting…");
+                status_content.label = busy;
                 power_button.tooltip_text = _ ("Power");
                 break;
 
