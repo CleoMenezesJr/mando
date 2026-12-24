@@ -1,5 +1,8 @@
 namespace Webos {
     public class AppInfo : GLib.Object {
+        // Shared, so the icons reuse a few connections to the TV.
+        private static Soup.Session session = new Soup.Session ();
+
         public string id { get; construct; }
         public string title { get; construct; }
         public string icon_url { get; construct; }
@@ -13,7 +16,6 @@ namespace Webos {
                 return null;
             }
 
-            var session = new Soup.Session ();
             try {
                 var msg = new Soup.Message ("GET", icon_url);
                 msg.accept_certificate.connect (() => { return true; });
