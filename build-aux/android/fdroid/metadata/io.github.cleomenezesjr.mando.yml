@@ -1,0 +1,39 @@
+Categories:
+  - Remote Controller
+License: GPL-3.0-or-later
+AuthorName: Cleo Menezes Jr.
+SourceCode: https://github.com/CleoMenezesJr/mando
+IssueTracker: https://github.com/CleoMenezesJr/mando/issues
+Changelog: https://github.com/CleoMenezesJr/mando/releases
+
+AutoName: Mando
+
+RepoType: git
+Repo: https://github.com/CleoMenezesJr/mando.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1024
+    commit: v0.1.0
+    sudo:
+      - apt-get update
+      - apt-get install -y make cmake ninja-build pkg-config bison flex gettext valac
+        glslc sassc gobject-introspection gir1.2-appstream libglib2.0-dev libglib2.0-dev-bin
+        libglib-perl libglib-object-introspection-perl libipc-run-perl libjson-perl
+        libset-scalar-perl libxml-libxml-perl libxml-libxslt-perl libxml2-utils desktop-file-utils
+        python3-packaging python3-pip
+      - pip3 install --break-system-packages meson==1.12.1
+    output: .pixiewood/android/app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+    srclibs:
+      - gtk-android-builder@7f3ce36566cb1436323d9a5d50d082bf5f1fd93d
+    prebuild: sed -i -e 's/"--tags", "runtime"/"--tags", "runtime,i18n"/' -e 's|"./gradlew"|"gradle"|'
+      $$gtk-android-builder$$/pixiewood
+    build:
+      - export PATH="$$gtk-android-builder$$:$PATH"
+      - make android android_sdk="$$SDK$$" release=1
+    ndk: r30
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1024
