@@ -462,7 +462,11 @@ public class AppWindow : Adw.ApplicationWindow {
                 } else if (retries > 0) {
                     connect_later (host, 3, retries - 1);
                 } else {
-                    var message = _ ("Could not reach %s: %s").printf (tv_label (), e.message);
+                    // A TV that is off and one on another network look the same from here.
+                    var silent = e is GLib.IOError.TIMED_OUT || e is GLib.IOError.HOST_UNREACHABLE;
+                    var message = silent
+                        ? _ ("%s does not answer. It may be off or on another network.").printf (tv_label ())
+                        : _ ("Could not reach %s: %s").printf (tv_label (), e.message);
                     update_ui_state (UiState.DISCONNECTED, message);
                     setup_dialog?.set_status (message);
                 }
@@ -1007,7 +1011,9 @@ public class AppWindow : Adw.ApplicationWindow {
                 content_stack.visible_child = status_page;
                 status_page.icon_name = "network-wireless-offline-symbolic";
                 status_page.title = _ ("Not Connected");
-                status_page.description = message != "" ? GLib.Markup.escape_text (message) : _ ("Connect to an LG webOS TV on your network.");
+                status_page.description = message != ""
+                    ? GLib.Markup.escape_text (message)
+                    : _ ("Connect to an LG webOS TV on your network.");
                 status_busy_box.visible = false;
                 status_page_button.visible = true;
                 status_page_button.label = app_settings.get_string ("tv-host") != "" ? _ ("Retry") : _ ("Set Up TV");

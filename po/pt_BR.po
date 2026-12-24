@@ -446,6 +446,11 @@ msgstr "Conectando a %s…"
 msgid "The TV looks off. Turning it on…"
 msgstr "A TV parece desligada. Ligando…"
 
+#: src/window.vala
+#, c-format
+msgid "%s does not answer. It may be off or on another network."
+msgstr "%s não responde. Pode estar desligada ou em outra rede."
+
 #: src/window.vala:453
 #, c-format
 msgid "Could not reach %s: %s"
