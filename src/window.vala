@@ -946,7 +946,8 @@ public class AppWindow : Adw.ApplicationWindow {
         setup_dialog.prepare (
             settings ? _ ("Settings") : _ ("Set Up TV"),
             app_settings.get_string ("tv-host"),
-            app_settings.get_string ("tv-mac")
+            app_settings.get_string ("tv-mac"),
+            tv_label ()
         );
         setup_dialog.set_status ("");
         setup_dialog.present (this);

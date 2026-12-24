@@ -45,6 +45,8 @@ public class SetupDialog : Adw.Dialog {
     private Gtk.Label status_label;
     private string connected_host = "";
     private string connected_name = "";
+    private string saved_host = "";
+    private string saved_name = "";
 
     private GenericArray<TvRow> tv_rows = new GenericArray<TvRow> ();
 
@@ -131,11 +133,23 @@ public class SetupDialog : Adw.Dialog {
         status_label.label = message;
     }
 
-    public void prepare (string title, string host, string mac) {
+    public void prepare (string title, string host, string mac, string name) {
         this.title = title;
+        saved_host = host;
+        saved_name = name;
+        show_saved_tv ();
         host_row.text = host;
         mac_row.text = mac;
         manual_row.expanded = host != "" || mac != "";
+    }
+
+    // A TV that is off does not answer the search.
+    private void show_saved_tv () {
+        if (saved_host != "") {
+            var row = ensure_row (saved_host);
+            row.title = saved_name;
+            row.set_location (saved_host);
+        }
     }
 
     private void on_apply () {
@@ -154,6 +168,7 @@ public class SetupDialog : Adw.Dialog {
 
     private async void find_tvs () {
         clear_tv_rows ();
+        show_saved_tv ();
         if (connected_host != "") {
             ensure_row (connected_host).title = connected_name;
         }
@@ -173,7 +188,7 @@ public class SetupDialog : Adw.Dialog {
         searching_row.visible = false;
         search_again_row.sensitive = true;
 
-        if (tv_rows.length == 0 && tvs.length == 0) {
+        if (connected_host == "" && tvs.length == 0) {
             set_status (
                 _ ("No TV found. Turn the TV on and connect it to this network, or add it in Manual Setup below.")
             );
