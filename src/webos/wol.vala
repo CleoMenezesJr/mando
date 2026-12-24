@@ -84,9 +84,6 @@ namespace Webos {
             if (c >= 'a' && c <= 'f') {
                 return c - 'a' + 10;
             }
-            if (c >= 'A' && c <= 'F') {
-                return c - 'A' + 10;
-            }
             return 0;
         }
 
