@@ -11,6 +11,9 @@ namespace Webos {
 
         private Soup.WebsocketConnection? ws = null;
         private string? client_key = null;
+        private string known_fingerprint = "";
+        // Identifies the TV's certificate. Empty when the connection is not encrypted.
+        public string fingerprint { get; private set; default = ""; }
         private int seq = 0;
         private bool register_emitted_pairing = false;
 
@@ -37,12 +40,16 @@ namespace Webos {
 
         // Returns before the TV answers: `registered` or `disconnected` brings the outcome.
         public async void open (string host, GLib.Cancellable cancellable) throws GLib.Error {
-            var key = yield Keyring.load (host);
-            var conn = yield connect_ws (host, cancellable);
+            // The fingerprint follows the key. Older pairings lack it.
+            var saved = (((yield Keyring.load (host)) ?? "") + "\n").split ("\n");
+            string seen;
+            var conn = yield connect_ws (host, saved[1], cancellable, out seen);
             cancellable.set_error_if_cancelled ();
 
             this.host = host;
-            client_key = key;
+            client_key = saved[0];
+            known_fingerprint = saved[1];
+            fingerprint = seen;
             register_emitted_pairing = false;
             ws = conn;
             // A TV that loses power never closes the connection.
@@ -56,36 +63,18 @@ namespace Webos {
         }
 
         private async Soup.WebsocketConnection connect_ws (
-            string host, GLib.Cancellable cancellable
+            string host, string known, GLib.Cancellable cancellable, out string seen
         ) throws GLib.Error {
-            Soup.WebsocketConnection? conn = null;
-            GLib.Error last_error = null;
-
-            string[] urls = {
-                "wss://%s:3001".printf (host), // TVs from 2018 onwards
-                "ws://%s:3000".printf (host),  // older firmware fallback
-            };
-
-            foreach (var url in urls) {
+            seen = "";
+            GLib.Error? last_error = null;
+            foreach (var url in TvSocket.urls (host, known)) {
                 try {
-                    var msg = new Soup.Message ("GET", url);
-                    // The TV uses a self-signed certificate.
-                    msg.accept_certificate.connect (() => { return true; });
-                    conn = yield session.websocket_connect_async (
-                        msg, null, new string[] {}, GLib.Priority.DEFAULT, cancellable
-                    );
-                    break;
+                    return yield TvSocket.open (session, url, known, cancellable, out seen);
                 } catch (GLib.Error e) {
                     last_error = e;
-                    conn = null;
                 }
             }
-
-            if (conn == null) {
-                throw last_error ?? new GLib.IOError.CONNECTION_REFUSED (_ ("Could not reach the TV"));
-            }
-
-            return conn;
+            throw last_error;
         }
 
         private void send_register () {
@@ -299,9 +288,10 @@ namespace Webos {
 
         private void handle_registered (Json.Object? payload) {
             var key = payload != null ? payload.get_string_member_with_default ("client-key", "") : "";
-            if (key != "" && key != client_key) {
+            if (key != "" && (key != client_key || fingerprint != known_fingerprint)) {
                 client_key = key;
-                Keyring.save.begin (host, key);
+                known_fingerprint = fingerprint;
+                Keyring.save.begin (host, key + "\n" + fingerprint);
             }
             registered (client_key ?? "");
         }
@@ -445,11 +435,11 @@ namespace Webos {
             }
         }
 
-        public async void save (string host, string key) {
+        public async void save (string host, string secret) {
             try {
                 yield Secret.password_storev (
                     null, attributes (host), Secret.COLLECTION_DEFAULT,
-                    "Mando pairing key", key, null
+                    "Mando pairing key", secret, null
                 );
             } catch (GLib.Error e) {
                 warning ("Could not store pairing key: %s", e.message);

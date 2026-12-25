@@ -8,12 +8,13 @@ sources = files (
     'webos/connection.vala',
     'webos/commands.vala',
     'webos/pointer.vala',
+    'webos/tv-socket.vala',
     'webos/discovery.vala',
     'webos/wol.vala',
     'webos/app-info.vala',
 )
-
 sources += gnome.compile_resources ('app-resources', 'resources.xml')
+
 deps = [
     dependency ('gtk4'),
     dependency ('libadwaita-1', version: '>= 1.7'),
@@ -51,6 +52,16 @@ if not android
             'webos/commands.vala',
             'webos/discovery.vala',
             'webos/wol.vala',
+            dependencies: [dependency ('gio-2.0'), dependency ('libsoup-3.0')],
+            build_by_default: false,
+        ),
+    )
+    test (
+        'tv-socket',
+        executable (
+            'tv-socket-test',
+            'tv-socket-test.vala',
+            'webos/tv-socket.vala',
             dependencies: [dependency ('gio-2.0'), dependency ('libsoup-3.0')],
             build_by_default: false,
         ),

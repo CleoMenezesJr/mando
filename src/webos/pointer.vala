@@ -19,10 +19,8 @@ namespace Webos {
             get { return ws != null && ws.state == Soup.WebsocketState.OPEN; }
         }
 
-        public async void open (string socket_path) throws GLib.Error {
-            var msg = new Soup.Message ("GET", socket_path);
-            msg.accept_certificate.connect (() => { return true; });
-            ws = yield session.websocket_connect_async (msg, null, new string[] {}, GLib.Priority.DEFAULT, null);
+        public async void open (string socket_path, string fingerprint) throws GLib.Error {
+            ws = yield TvSocket.open (session, socket_path, fingerprint, null, null);
             ws.closed.connect (() => { ws = null; });
             ws.error.connect (() => { ws = null; });
         }

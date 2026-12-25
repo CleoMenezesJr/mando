@@ -202,10 +202,6 @@ msgstr ""
 msgid "Connection closed"
 msgstr "Conexão encerrada"
 
-#: src/webos/connection.vala:84
-msgid "Could not reach the TV"
-msgstr "Não foi possível acessar a TV"
-
 #: src/webos/connection.vala:264
 msgid "Pairing failed"
 msgstr "O pareamento falhou"
@@ -440,6 +436,14 @@ msgstr "Conectando a %s…"
 #: src/window.vala:448
 msgid "The TV looks off."
 msgstr "A TV parece desligada."
+
+#: src/window.vala
+msgid ""
+"This is not the TV you paired with. If you reset it, choose Forget "
+"Pairing and connect again."
+msgstr ""
+"Esta não é a TV que você pareou. Se você redefiniu a TV, escolha Esquecer "
+"pareamento e conecte de novo."
 
 #: src/window.vala
 #, c-format

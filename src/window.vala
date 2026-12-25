@@ -506,7 +506,13 @@ public class AppWindow : Adw.ApplicationWindow {
                     return;
                 }
                 GLib.debug ("mando: connect failed: %s\n", e.message);
-                if (mac != "") {
+                if (e is GLib.TlsError.BAD_CERTIFICATE) {
+                    var warning = _ (
+                        "This is not the TV you paired with. If you reset it, choose Forget Pairing and connect again."
+                    );
+                    close_connection (warning);
+                    setup_dialog?.set_status (warning);
+                } else if (mac != "") {
                     wake (host, _ ("The TV looks off."));
                 } else if (waking) {
                     connect_later (host, 1, 0);
@@ -1098,7 +1104,7 @@ public class AppWindow : Adw.ApplicationWindow {
                     return;
                 }
                 var new_pointer = new Webos.Pointer ();
-                new_pointer.open.begin (path, (o2, r2) => {
+                new_pointer.open.begin (path, connection.fingerprint, (o2, r2) => {
                     try {
                         new_pointer.open.end (r2);
                         pointer = new_pointer;
