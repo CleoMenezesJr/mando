@@ -9,15 +9,14 @@ finish-args:
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
-  - --talk-name=org.freedesktop.secrets
 modules:
   - name: Mando
     buildsystem: meson
     builddir: true
     sources:
       - type: dir
+        path: .
         skip:
           - .pixiewood
           - apks
           - subprojects
-        path: .

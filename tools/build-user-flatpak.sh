@@ -32,7 +32,6 @@ flatpak build-finish \
     --socket=fallback-x11 \
     --socket=wayland \
     --device=dri \
-    --talk-name=org.freedesktop.secrets \
     "$BUILD_DIR"
 
 flatpak build-export "$REPO_DIR" "$BUILD_DIR"
