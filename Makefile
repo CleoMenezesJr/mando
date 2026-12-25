@@ -19,9 +19,7 @@ uninstall:
 
 # Build an Android APK with pixiewood (gtk-android-builder).
 # Needs: pixiewood installed, the Android SDK, meson >= 1.9 and ninja in PATH.
-# pixiewood needs the metainfo namespace, but gettext finds no strings with it.
 android:
-	sed -i 's|<component |<component xmlns="https://specifications.freedesktop.org/metainfo/1.0" |' ./data/io.github.cleomenezesjr.Mando.metainfo.xml.in
 	rm -rf subprojects/
 	cp -r build-aux/android/subprojects/ .
 	rm -rf .pixiewood
@@ -34,7 +32,6 @@ android:
 	echo 'android { packaging { jniLibs { useLegacyPackaging = true } } }' >> .pixiewood/android/app/build.gradle
 	$(if $(nightly),sed -i 's/versionCode .*/versionCode $(nightly)/; s/versionName "\(.*\)"/versionName "\1-nightly"/' .pixiewood/android/app/build.gradle)
 	pixiewood build
-	sed -i 's|xmlns="https://specifications.freedesktop.org/metainfo/1.0" ||' ./data/io.github.cleomenezesjr.Mando.metainfo.xml.in
 
 android_sign:
 	mkdir -p apks/

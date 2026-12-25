@@ -16,4 +16,8 @@ modules:
     builddir: true
     sources:
       - type: dir
+        skip:
+          - .pixiewood
+          - apks
+          - subprojects
         path: .

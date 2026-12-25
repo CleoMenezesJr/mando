@@ -1,10 +1,24 @@
-i18n.merge_file (
-    input: app_id + '.metainfo.xml.in',
-    output: app_id + '.metainfo.xml',
-    po_dir: '..' / 'po',
-    install: true,
-    install_dir: get_option ('datadir') / 'metainfo',
-)
+if android
+    # pixiewood needs the metainfo namespace, but gettext finds no strings with it.
+    configure_file (
+        input: app_id + '.metainfo.xml.in',
+        output: app_id + '.metainfo.xml',
+        command: [
+            'sed',
+            's|<component |<component xmlns="https://specifications.freedesktop.org/metainfo/1.0" |',
+            '@INPUT@',
+        ],
+        capture: true,
+    )
+else
+    i18n.merge_file (
+        input: app_id + '.metainfo.xml.in',
+        output: app_id + '.metainfo.xml',
+        po_dir: '..' / 'po',
+        install: true,
+        install_dir: get_option ('datadir') / 'metainfo',
+    )
+endif
 
 i18n.merge_file (
     type: 'desktop',

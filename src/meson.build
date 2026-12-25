@@ -1,8 +1,3 @@
-app_resources = gnome.compile_resources (
-    'app-resources',
-    'resources.xml',
-)
-
 sources = files (
     'main.vala',
     'application.vala',
@@ -18,6 +13,7 @@ sources = files (
     'webos/app-info.vala',
 )
 
+sources += gnome.compile_resources ('app-resources', 'resources.xml')
 deps = [
     dependency ('gtk4'),
     dependency ('libadwaita-1', version: '>= 1.7'),
@@ -26,13 +22,11 @@ deps = [
     dependency ('libsecret-1'),
 ]
 
-# pixiewood needs android_exe_type, which only exists on meson >= 1.9.
 exe_kwargs = {}
 if android
     deps += dependency ('gioopenssl')
     sources += files ('android-bars.c')
-endif
-if meson.version ().version_compare ('>= 1.9')
+    sources += gnome.compile_resources ('android-resources', 'android-resources.xml')
     exe_kwargs += {'android_exe_type': 'application'}
 endif
 
@@ -40,7 +34,6 @@ executable (
     app_id,
     sources,
     config_vapi,
-    app_resources,
     dependencies: deps,
     vala_args: [
         '--target-glib=2.76',
