@@ -28,6 +28,9 @@ android:
 	# GTK still reports a focused text field after leaving it, so Android opens the keyboard when the app returns.
 	sed -i 's/windowSoftInputMode="adjustResize"/windowSoftInputMode="stateHidden|adjustResize"/' $(android_manifest)
 	grep -q 'stateHidden|adjustResize' $(android_manifest)
+	# The pairing key is not encrypted on Android, so keep it out of cloud backups.
+	sed -i 's/allowBackup="true"/allowBackup="false"/' $(android_manifest)
+	grep -q 'allowBackup="false"' $(android_manifest)
 	# Compressed libraries halve the APK, which IzzyOnDroid limits to 30 MB.
 	echo 'android { packaging { jniLibs { useLegacyPackaging = true } } }' >> .pixiewood/android/app/build.gradle
 	$(if $(nightly),sed -i 's/versionCode .*/versionCode $(nightly)/; s/versionName "\(.*\)"/versionName "\1-nightly"/' .pixiewood/android/app/build.gradle)
