@@ -47,12 +47,7 @@ install_data (
 )
 
 install_data (
-    '..' / 'NOTICE',
-    install_dir: get_option ('datadir') / 'metainfo',
-    rename: app_id + '.NOTICE'
-)
-install_data (
     '..' / 'LICENSE',
-    install_dir: get_option ('datadir') / 'metainfo',
-    rename: app_id + '.LICENSE'
+    '..' / 'NOTICE',
+    install_dir: get_option ('datadir') / 'licenses' / app_id,
 )
