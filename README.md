@@ -11,6 +11,7 @@ service. It collects no data.
 
 - Find TVs on your network and pair once
 - Change volume and channel, mute, play, pause and seek
+- Hold a volume button or a D-pad arrow to repeat it
 - Move around with the D-pad or use the touchpad to drive the TV cursor
 - Open the TV's quick settings
 - Switch between Live TV and HDMI inputs

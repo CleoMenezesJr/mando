@@ -84,6 +84,7 @@ public class AppWindow : Adw.ApplicationWindow {
     }
 
     private const uint WAKE_SECONDS = 45;
+    private const uint REPEAT_MS = 150;
     private const string NARROW = "max-width: 450sp";
     private const KeySize[] KEY_SIZES = {
         { "min-width: 380sp and min-height: 738sp", "large-keys" },
@@ -105,6 +106,7 @@ public class AppWindow : Adw.ApplicationWindow {
     private int64 volume = -1;
     private Adw.Toast volume_toast = new Adw.Toast ("") { timeout = 2 };
     private bool touchpad_dragged = false;
+    private uint repeat_id = 0;
     private int touchpad_last_x = 0;
     private int touchpad_last_y = 0;
     private double scroll_x = 0;
@@ -235,6 +237,14 @@ public class AppWindow : Adw.ApplicationWindow {
         volume_down_button.clicked.connect (() => connection.send_forget (Webos.Commands.VOLUME_DOWN));
         volume_up_button.clicked.connect (() => connection.send_forget (Webos.Commands.VOLUME_UP));
 
+        Gtk.Button[] repeating = {
+            volume_down_button, volume_up_button,
+            dpad_up_button, dpad_down_button, dpad_left_button, dpad_right_button,
+        };
+        foreach (var button in repeating) {
+            repeat_while_held (button);
+        }
+
         mute_button.clicked.connect (() => {
             muted = !muted;
             update_mute_icon ();
@@ -292,6 +302,33 @@ public class AppWindow : Adw.ApplicationWindow {
                 launch_app (info.id);
             }
         });
+    }
+
+    private void repeat_while_held (Gtk.Button button) {
+        var hold = new Gtk.GestureLongPress ();
+        hold.pressed.connect (() => {
+            // Claiming cancels the button's own click, so releasing does not send one more.
+            hold.set_state (Gtk.EventSequenceState.CLAIMED);
+            stop_repeat ();
+            repeat_id = GLib.Timeout.add (REPEAT_MS, () => {
+                if (!button.get_mapped ()) {
+                    repeat_id = 0;
+                    return GLib.Source.REMOVE;
+                }
+                button.clicked ();
+                return GLib.Source.CONTINUE;
+            });
+            button.clicked ();
+        });
+        hold.end.connect (() => stop_repeat ());
+        button.add_controller (hold);
+    }
+
+    private void stop_repeat () {
+        if (repeat_id != 0) {
+            GLib.Source.remove (repeat_id);
+            repeat_id = 0;
+        }
     }
 
     private void wire_color_button (Gtk.Button button, string color) {
@@ -713,6 +750,7 @@ public class AppWindow : Adw.ApplicationWindow {
         if (pointer != null && pointer.is_ready) {
             return true;
         }
+        stop_repeat ();
         show_toast (_ ("Reconnecting to the TV cursor. Try again in a second."));
         request_pointer ();
         return false;
